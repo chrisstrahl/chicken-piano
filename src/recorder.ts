@@ -136,14 +136,39 @@ export const MAX_SAVED = 30; // per player; the oldest goes when a new one comes
 type All = Record<string, Recording[]>;
 const readAll = (storage: Store): All => readJSON<All>(storage, STORE_KEY, {});
 const writeAll = (storage: Store, all: All) => writeJSON(storage, STORE_KEY, all, false);
-// When the device is full, recordings make room for progress: the oldest one (anyone's) goes.
+// Which recording of a list gives way first: the oldest automatic one (Black-key Jam), else the oldest.
+const victim = (list: Recording[]): number => {
+  for (let i = list.length - 1; i >= 0; i--) if (list[i].auto) return i;
+  return list.length - 1;
+};
+// Recordings that had to go, per player, so the grown-ups' page can say so: { at, mine, auto }
+export type Trimmed = { at: number; mine: number; auto: number };
+export const readTrimmed = (storage: Store = browserStore()) => readJSON<Record<string, Trimmed>>(storage, KEYS.recTrimmed, {});
+export function clearTrimmed(pid: string, storage: Store = browserStore()) {
+  const t = readTrimmed(storage);
+  if (pid in t) { delete t[pid]; writeJSON(storage, KEYS.recTrimmed, t, false); }
+}
+function noteTrimmed(storage: Store, pid: string, gone: Recording[]) {
+  if (!gone.length) return;
+  const t = readTrimmed(storage), was = t[pid] || { at: 0, mine: 0, auto: 0 };
+  t[pid] = { at: Date.now(), mine: was.mine + gone.filter((r) => !r.auto).length, auto: was.auto + gone.filter((r) => r.auto).length };
+  writeJSON(storage, KEYS.recTrimmed, t, false);
+}
+// When the device is full, recordings make room for progress: an automatic one goes first (anyone's, oldest
+// first), then the oldest one of anyone's.
 export function dropOldestRecording(storage: Store): boolean {
   const all = readAll(storage);
-  let pid = '';
-  for (const [id, list] of Object.entries(all)) if (list.length && (!pid || list[list.length - 1].at < all[pid][all[pid].length - 1].at)) pid = id;
+  let pid = '', at = Infinity, auto = false;
+  for (const [id, list] of Object.entries(all)) {
+    if (!list.length) continue;
+    const r = list[victim(list)];
+    if ((!!r.auto && !auto) || (!!r.auto === auto && r.at < at)) { pid = id; at = r.at; auto = !!r.auto; }
+  }
   if (!pid) return false;
-  all[pid].pop();
-  return writeAll(storage, all);
+  const [gone] = all[pid].splice(victim(all[pid]), 1);
+  const ok = writeAll(storage, all);
+  if (ok) noteTrimmed(storage, pid, [gone]);
+  return ok;
 }
 onFull(dropOldestRecording);
 export function listRecordings(pid: string, storage: Store = browserStore()): Recording[] { return readAll(storage)[pid] || []; }
@@ -151,11 +176,15 @@ export function listRecordings(pid: string, storage: Store = browserStore()): Re
 export function saveRecording(pid: string, rec: Recording, storage: Store = browserStore()): boolean {
   const all = readAll(storage);
   const mine = [rec, ...(all[pid] || []).filter((r) => r.id !== rec.id)];
-  all[pid] = mine.slice(0, MAX_SAVED);
+  const gone: Recording[] = [];
+  // over the limit: automatic saves give way before a kid's own recordings
+  while (mine.length > MAX_SAVED) gone.push(...mine.splice(victim(mine), 1));
+  all[pid] = mine;
   while (!writeAll(storage, all)) {
     if (all[pid].length <= 1) return false;
-    all[pid].pop();
+    gone.push(...all[pid].splice(victim(all[pid]), 1));
   }
+  noteTrimmed(storage, pid, gone);
   return true;
 }
 export function deleteRecording(pid: string, id: string, storage: Store = browserStore()) {

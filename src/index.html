@@ -365,6 +365,9 @@ body.midi #mic:not(.on){opacity:.6}
 /* the tool that was just tapped says what it is: a little word under it for a moment */
 .btn .said{position:absolute;left:50%;top:100%;transform:translate(-50%,6px);background:#3b2716;color:#fff;font-size:14px;line-height:1;padding:4px 8px;border-radius:8px;white-space:nowrap;pointer-events:none;z-index:31;animation:bpop .25s}
 /* iPad held upright: the tools get a row of their own */
+/* recording and Write a Song tools stay at least 44 px (iPad portrait made them 41 px); they wrap instead */
+#rec .coach .tools,#write .coach .tools{flex-wrap:wrap;justify-content:flex-end}
+#rec .coach .tools .btn.round,#write .coach .tools .btn.round{min-width:44px;min-height:44px;width:max(44px,min(clamp(44px,7vh,60px),5.4vw))}
 @media (orientation:portrait){#play .coach{flex-wrap:wrap;row-gap:1vh}#play .playtools{flex:1 0 100%;justify-content:center}#play .coach .spacer{display:none}#play .bubble{max-width:none;flex:1}}
 /* a real piano is playing (mic or USB): the on-screen keys shrink to a strip and the music gets the room */
 #play.realkeys .kbwrap{flex:0 0 12%;min-height:56px}
@@ -573,8 +576,14 @@ body.midi #mic:not(.on){opacity:.6}
 .card.song{position:relative}
 .card.addsong{border:3px dashed var(--muted);background:rgba(255,255,255,.6)}
 /* a throw-away button sits apart from the buttons kids use a lot, and looks smaller and quieter */
-.binbtn{opacity:.8;transform:scale(.85)}
+.binbtn{opacity:.8}
 .wtools .binbtn{margin-right:clamp(20px,5vw,60px)}
+/* grown-up gate, second step (grownup.ts) */
+.gsum{position:fixed;inset:0;z-index:92;display:flex;align-items:center;justify-content:center;background:rgba(40,25,10,.45)}
+.gsum .box{background:var(--card);border-radius:24px;padding:20px 24px;display:flex;flex-direction:column;align-items:center;gap:14px;max-width:min(520px,92vw);color:var(--ink);font-size:18px;text-align:center}
+.gsum p{margin:0}
+.gsum .nums{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.gsum .btn{min-width:72px;min-height:52px;font-size:22px}
 /* Grown-ups' timing check (main.ts calibrate) */
 .calib{position:fixed;inset:0;z-index:90;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2vh;padding:4vh 6vw;background:rgba(255,248,225,.97);touch-action:none;user-select:none;-webkit-user-select:none;text-align:center;color:var(--ink)}
 .calib .chicken{font-size:min(16vh,14vw)}

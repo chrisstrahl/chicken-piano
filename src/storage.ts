@@ -5,6 +5,7 @@
 //   chicken-piano-mysongs-v1       { [player id]: MySong[] }                   (mysongs.ts)
 //   chicken-piano-lag              this device's measured input delays         (timing.ts); not backed up
 //   chicken-piano-writedraft-v1    { [player id]: unsaved Write a Song draft } (write.ts)
+//   chicken-piano-rec-trimmed      { [player id]: recordings dropped for room }  (recorder.ts; grown-ups' page)
 //   chicken-piano-uploads-v1      songs a grown-up uploaded from score files: (SongData & { at })[] (uploads.ts); every kid sees them
 //   chicken-piano-private-songs    private song source: repo, token, downloaded songs (privatesongs.ts); not backed up
 //   chicken-piano-schema           which layout the keys above are in (SCHEMA); migrate() brings old ones up to date
@@ -33,6 +34,7 @@ export const KEYS = {
   privateSongs: 'chicken-piano-private-songs',
   uploads: 'chicken-piano-uploads-v1',
   writeDraft: 'chicken-piano-writedraft-v1',
+  recTrimmed: 'chicken-piano-rec-trimmed',
 } as const;
 export const progressKey = (id: string) => `${KEYS.oldProgress}:${id}`;
 const brokenKey = (k: string) => `${PREFIX}-broken:${k}`;
@@ -141,7 +143,7 @@ export function migrate(s: Store): number {
 export interface Backup { app: 'chicken-piano'; schema: number; at: number; data: Record<string, string> }
 // Everything saved, as one object (the file a grown-up keeps). Broken copies and the schema stamp stay behind,
 // and so does the delay check: it measures this device's speaker and mic, so it would be wrong on another one.
-const NOT_BACKED_UP = new Set<string>([KEYS.schema, KEYS.backupAt, KEYS.privateSongs, KEYS.lag]);
+const NOT_BACKED_UP = new Set<string>([KEYS.schema, KEYS.backupAt, KEYS.privateSongs, KEYS.lag, KEYS.recTrimmed]);
 export function makeBackup(s: Store, now = Date.now()): Backup {
   const data: Record<string, string> = {};
   keysOf(s).filter((k) => !NOT_BACKED_UP.has(k) && !k.startsWith(`${PREFIX}-broken:`)).forEach((k) => { const v = readRaw(s, k); if (v != null) data[k] = v; });
@@ -209,7 +211,7 @@ function cleanRecording(r: unknown): Item | null {
   if (!isObj(r) || typeof r.id !== 'string' || !ID.test(r.id) || !Array.isArray(r.notes)) return null;
   const notes = r.notes.filter((n: unknown) => Array.isArray(n) && n.length === 4 && n.every(num)).slice(0, 5000);
   if (!notes.length) return null;
-  return { id: r.id, at: num(r.at) ? r.at : 0, title: cleanText(r.title, 60) || 'My song', emoji: cleanText(r.emoji, 16) || '🎹', song: typeof r.song === 'string' && ID.test(r.song) ? r.song : null, notes } as Item;
+  return { id: r.id, at: num(r.at) ? r.at : 0, title: cleanText(r.title, 60) || 'My song', emoji: cleanText(r.emoji, 16) || '🎹', song: typeof r.song === 'string' && ID.test(r.song) ? r.song : null, notes, ...(r.auto === true ? { auto: true } : {}) } as Item;
 }
 function cleanMySong(m: unknown): Item | null {
   if (!isObj(m) || typeof m.id !== 'string' || !ID.test(m.id) || typeof m.notes !== 'string' || !/^[A-GRa-g#b0-9:+~hqwd ]{1,2000}$/.test(m.notes)) return null;
@@ -226,6 +228,8 @@ function cleanUpload(u: unknown): Item | null {
 }
 const cleanList = (v: unknown, clean: (x: unknown) => Item | null): Item[] => (Array.isArray(v) ? v.map(clean).filter((x): x is Item => !!x) : []);
 
+// a player who was never given a name is called after their chicken (profiles.ts: chicken 'clucky' is "Clucky")
+const isDefaultName = (p: Player) => p.name.toLowerCase() === p.avatar.toLowerCase();
 export interface MergeResult { added: string[]; merged: string[]; skipped: string[] }
 // Adds a backup's players and progress to what's here. A backup player joins the one here with the same id
 // (the Safari tab and home-screen app both start with 'p1'), or failing that the same name and chicken;
@@ -241,6 +245,8 @@ export function mergeBackup(s: Store, b: Backup, maxPlayers: number, limits: { r
   const songsHere = readJSON<Obj>(s, KEYS.mysongs, {}), songsThere = readJSON<Obj>(from, KEYS.mysongs, {});
   for (const p of (theirs && Array.isArray(theirs.list) ? theirs.list : []).map(cleanPlayer).filter((x): x is Player => !!x)) {
     let me = mine.list.find((q) => q.id === p.id) || mine.list.find((q) => q.name === p.name && q.avatar === p.avatar);
+    // a fresh device's player 1 still has its chicken's own name ("Clucky"): it takes the backup's name and chicken
+    if (me && isDefaultName(me) && !isDefaultName(p)) { me.name = p.name; me.avatar = p.avatar; }
     if (!me) {
       if (mine.list.length >= maxPlayers) { res.skipped.push(p.name); continue; }
       me = { ...p };

@@ -152,7 +152,8 @@ export interface Level { n: number; emoji: string; title: string; color: string;
 export type RecNote = [number, number, number, number];
 // What is being recorded: a song, or Free Play (song null)
 export interface RecInfo { title: string; emoji: string; song: string | null }
-export interface Recording extends RecInfo { id: string; at: number; notes: RecNote[] }
+// auto: saved by itself (Black-key Jam), not by a kid pressing 🔴; these give way first when the shelf is full
+export interface Recording extends RecInfo { id: string; at: number; notes: RecNote[]; auto?: boolean }
 // Where a played note came from
 export type NoteSource = 'tap' | 'mic' | 'midi';
 

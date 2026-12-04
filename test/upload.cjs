@@ -47,6 +47,8 @@ const path = require('path');
   check(await page.locator('#btnUpPlay').count() === 1, 'a Play it now button shows after adding');
   await page.click('#btnUpPlay'); await page.waitForTimeout(400);
   check(await page.evaluate(() => document.querySelector('#play').classList.contains('active') && /^up-/.test(window.__cp.P.song.id)), 'Play it now opens the song');
+  await page.click('#btnPlayBack'); await page.waitForTimeout(300);
+  check(await page.evaluate(() => document.querySelector('#parent').classList.contains('active')), 'back from it returns to the grown-ups\' page');
   await page.evaluate(() => window.__cp.show('parent')); await page.waitForTimeout(300);
 
   const s = await page.evaluate(() => { const l = window.__cp.SONGS.filter((x) => x.level === 3); const u = l[l.length - 1]; return u && { id: u.id, title: u.title, priv: u.priv }; });
