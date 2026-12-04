@@ -49,7 +49,7 @@ export function setupFreshTunes(app: FreshApp) {
   function renderPicker() {
     const nx = nextNest(FRESH_STAGES.map((s) => s.id), eggsOf);
     $('#freshCards').innerHTML = FRESH_STAGES.map((s, i) => `<button class="card reccard gamecard${eggsOf(s.id) ? '' : ' fresh'}${i === nx ? ' next' : ''}" data-fi="${i}">
-      <div class="badge">${i === nx ? '👉' : ''}</div><div class="em">${s.emoji}</div><div class="t">${s.clef === 'bass' ? '𝄢' : '𝄞'} ${'♩'.repeat(Math.min(s.len, 7))}</div><div class="when">${s.letters ? '🔤' : ''}</div>
+      <span class="num">${i + 1}</span><span class="num">${i + 1}</span><div class="badge">${i === nx ? '👉' : ''}</div><div class="em">${s.emoji}</div><div class="t">${s.clef === 'bass' ? '𝄢' : '𝄞'} ${'♩'.repeat(Math.min(s.len, 7))}</div><div class="when">${s.letters ? '🔤' : ''}</div>
       <div class="eggs">${eggRow(eggsOf(s.id))}</div></button>`).join('');
     say(GAMES_PICK);
   }

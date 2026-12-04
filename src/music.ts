@@ -125,7 +125,7 @@ export const LEVELS: Level[] = [
           { hear: 'G:h C:h', options: ['⬆️', '⬇️'], answer: '⬇️' },
         ] },
         { type: 'show', text: '🫲 = 🐓', say: 'Left pinky on low C. Play it!', more: 'Your left hand plays the low keys, like a big rooster! Put your left pinky on low C and play it.', keys: { hl: 'C3', letters: 'hl', range: 'C3 G4' }, goal: 'C3', times: 2 },
-        { type: 'rhythm', say: 'Left hand! Hold low C for four pecks. Then again!', staff: 'C3:w C3:w', clef: 'bass', range: 'C3 G4', tempo: 80 },
+        { type: 'rhythm', say: 'Left hand! Hold low C for four pecks. Then again!', staff: 'C3:w C3:w', clef: 'bass', range: 'C3 G4', tempo: 80, noStaff: true },
       ]),
       L('walk', '🐾', 'Chicken Walk', [
         { type: 'show', text: 'C D E ➡️', say: 'Walk up: C, D, E. Each step sounds higher!', keys: { hl: 'C D E', letters: 'hl' }, hear: 'C D E', goal: 'C D E', times: 3 },

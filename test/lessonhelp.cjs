@@ -50,6 +50,21 @@ const { chromium } = require('playwright');
   const after = await ev(() => ({ screen: document.querySelector('.screen.active').id, li: window.__cp.L.li, step: window.__cp.L.step }));
   check(after.screen === 'lesson' && after.li === 1 && after.step === 0, `after lesson 1 the arrow opens lesson 2 ${JSON.stringify(after)}`);
 
+  // round 2: after level 1's last lesson the arrow opens a level 1 song the kid hasn't played
+  await ev(() => { const p = window.__cp.progress; ['findc', 'de', 'highlow'].forEach((id) => { p.lessons[id] = true; }); window.__cp.openLesson(1, 3); window.__cp.lessonStep(1); });
+  await page.waitForTimeout(300);
+  for (const tune of [['C', 'D', 'E'], ['E', 'D', 'C'], ['C', 'D', 'E', 'D', 'C']]) {
+    for (const l of tune) { await page.waitForFunction(() => !window.__cp.L.locked); await tap({ C: 60, D: 62, E: 64 }[l]); await page.waitForTimeout(120); }
+    await page.waitForTimeout(1300);
+  }
+  await page.waitForFunction(() => document.querySelector('#party.show'), null, { timeout: 10000 });
+  await page.click('#partyNext'); await page.waitForTimeout(500);
+  const song = await ev(() => ({ screen: document.querySelector('.screen.active').id, level: window.__cp.P.song && window.__cp.P.song.level }));
+  check(song.screen === 'play' && song.level === 1, `after level 1's last lesson the arrow opens a level 1 song ${JSON.stringify(song)}`);
+  // High and Low's play-in-time step has no staff (level 1 hasn't met it): just the falling notes
+  await ev(() => { window.__cp.openLesson(1, 2); window.__cp.lessonStep(3); }); await page.waitForTimeout(500);
+  check(await ev(() => document.querySelector('#lessonStaff').style.display === 'none'), 'High and Low rhythm step: no staff');
+
   // The C Chord: the "together" step
   await ev(() => { const i = window.__cp.LEVELS[9].lessons.findIndex((l) => l.id === 'chordc'); window.__cp.openLesson(10, i); window.__cp.lessonStep(1); });
   await page.waitForTimeout(300);
@@ -70,7 +85,8 @@ const { chromium } = require('playwright');
   check(await ev(() => document.querySelectorAll('#quizCards .next').length === 1), 'Mystery Melodies: one nest marked next');
   await page.click('#quizCards [data-qi="0"]', { force: true });
   await page.waitForFunction(() => window.__cp.quizzes.Q.ready, null, { timeout: 20000 });
-  check(await ev(() => !document.querySelector('#quizKb') && document.querySelectorAll('#quizChoices [data-say]').length === 3), 'Mystery Melodies: no keyboard, a 🔊 under each card');
+  const says = await ev(() => [!document.querySelector('#quizKb'), document.querySelectorAll('#quizChoices [data-say]').length]);
+  check(says[0] && says[1] >= 2 && says[1] === (await ev(() => window.__cp.quizzes.Q.cards.length)), 'Mystery Melodies: no keyboard, a 🔊 under each card ' + JSON.stringify(says));
   await page.screenshot({ path: `${out}/lessonhelp-mystery.png` });
 
   // Egg Rush nests: next marked

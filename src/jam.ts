@@ -1,12 +1,14 @@
 // Black-key Jam (Learn → Make music): a groove loops and every black key sounds good over it (the black keys
-// are a pentatonic scale), so there are no wrong notes. Each jam records itself into My Songs, from the first
-// moment the screen opens.
+// are a pentatonic scale), so there are no wrong notes. The jam records itself from the moment the screen opens,
+// and is kept in My Songs when it was a real jam (JAM_KEEP notes or more), once a day. A jam the kid recorded
+// with the 🔴 button is always kept.
 // With the microphone on, the groove is drums only, so the chicken's ears hear just the piano; with screen
 // keys or a USB keyboard it adds soft chords.
 import { playNote, say, startBeat, audioContext } from './audio.js';
 import { makeKeyboard } from './keyboard.js';
 import { isBlack } from './music.js';
 import { JAM_START, JAM_STOP } from './lines.js';
+export const JAM_KEEP = 8; // keys in a jam before it is kept by itself
 import type { NoteSource, RecInfo } from './types';
 
 const $ = <T extends HTMLElement = HTMLElement>(s: string): T => document.querySelector<T>(s)!;
@@ -30,9 +32,14 @@ export interface JamApp {
   act: (chicken: Element | null, cls: string, ms?: number) => void;
   // true while the microphone is what hears the piano (then the groove leaves out the chords)
   micEars: () => boolean;
-  // starts a recording without a word (and the 🔴 button shows it); finishing it saves into My Songs
-  record: (b: HTMLElement, what: RecInfo) => void;
+  // starts a recording without a word (and the 🔴 button shows it); finishing it saves into My Songs.
+  // Returns true if it started one (false: one was already going)
+  record: (b: HTMLElement, what: RecInfo) => boolean;
   stopRecording: () => boolean; // true if a jam was saved
+  recOn: () => boolean;
+  cancelRecording: () => void; // stop without saving
+  savedToday: () => boolean; // a jam was already kept by itself today
+  markSaved: () => void;
 }
 
 // Drums made on the spot: a thump that slides down (no steady pitch, so the mic doesn't take it for a key)
@@ -74,7 +81,14 @@ export function setupJam(app: JamApp) {
   const onRelease = ((m: number) => app.keyUp(m)) as unknown as () => void;
   const kb = makeKeyboard($('#jamKb'), (m: number) => app.noteIn(m, 'tap'), onRelease);
   const chicken = () => document.querySelector('#jamChicken');
-  const J = { groove: null as Groove | null, beat: null as ReturnType<typeof startBeat> | null, notes: 0, tok: 0 };
+  // auto: the recording going now was started by the jam itself; recNotes: keys played in it
+  const J = { groove: null as Groove | null, beat: null as ReturnType<typeof startBeat> | null, notes: 0, tok: 0, auto: false, recNotes: 0 };
+  const REC: RecInfo = { title: 'Black-key Jam', emoji: '⚫', song: null };
+  const autoRec = () => { if (app.record($('#jamRec'), REC)) { J.auto = true; J.recNotes = 0; } };
+  // a jam that started by itself is kept only if it was a real jam, and only one a day
+  const keepAuto = () => J.recNotes >= JAM_KEEP && !app.savedToday();
+  // a tap on 🔴 is the kid's own choice: that recording is always kept
+  $('#jamRec').addEventListener('click', () => { J.auto = false; });
 
   function paint() {
     document.querySelectorAll<HTMLElement>('#jam [data-groove]').forEach((b) => b.classList.toggle('on', !!J.groove && b.dataset.groove === J.groove.id));
@@ -106,7 +120,7 @@ export function setupJam(app: JamApp) {
         }
       },
     });
-    app.record($('#jamRec'), { title: 'Black-key Jam', emoji: '⚫', song: null });
+    autoRec();
   }
 
   function render() {
@@ -118,12 +132,13 @@ export function setupJam(app: JamApp) {
     app.setInput(input);
     app.bubble($('#jamBubble'), '⚫ 🎹 🎶');
     say(JAM_START);
-    // "I will record it!": the recording is running from the start (the 🔴 shows it), so no key is lost
-    app.record($('#jamRec'), { title: 'Black-key Jam', emoji: '⚫', song: null });
+    // the recording runs from the start (the 🔴 shows it), so no key is lost
+    autoRec();
   }
   // a key after the 🔴 was tapped off starts a new recording
   function input(m: number) {
-    app.record($('#jamRec'), { title: 'Black-key Jam', emoji: '⚫', song: null });
+    if (!app.recOn()) autoRec();
+    J.recNotes++;
     J.notes++;
     kb.flash(m, isBlack(m) ? 'good' : 'down', 300);
     app.act(chicken(), J.notes % 3 ? 'peck' : 'happy', 400);
@@ -132,13 +147,23 @@ export function setupJam(app: JamApp) {
 
   document.querySelectorAll<HTMLElement>('#jam [data-groove]').forEach((b) => b.addEventListener('click', () => {
     const g = GROOVES.find((x) => x.id === b.dataset.groove)!;
-    if (J.groove === g) { stop(); if (app.stopRecording()) say(JAM_STOP); return; }
+    if (J.groove === g) { stop(); finishAuto(true); return; }
     play(g);
   }));
 
+  // ends a recording the jam started: kept (said out loud when talk) or dropped
+  function finishAuto(talk: boolean) {
+    if (!app.recOn()) return;
+    if (!J.auto) { if (app.stopRecording() && talk) say(JAM_STOP); return; }
+    J.auto = false;
+    if (!keepAuto()) return app.cancelRecording();
+    if (app.stopRecording()) { app.markSaved(); if (talk) say(JAM_STOP); }
+  }
+
   return {
     screens: { jam: render },
-    leave() { J.tok++; stop(); },
+    // leaving: a jam too short to keep (or a second one today) is dropped; a kept one is saved here
+    leave() { J.tok++; stop(); if (J.auto) finishAuto(false); },
     J, // for tests
   };
 }

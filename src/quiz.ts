@@ -52,9 +52,12 @@ export function mysteryPuzzle(stage: MysteryStage, songs: Song[], last: string |
   const mine = known.filter((s) => played.has(s.id));
   const nest = known.filter((s) => s.level >= stage.levels[0] && s.level <= stage.levels[1] && !played.has(s.id));
   const emojis = new Set(mine.map((s) => s.emoji));
-  const pool = emojis.size >= stage.choices ? mine : [...mine, ...shuffle(nest, rnd)];
+  // too few in the nest's levels (they may still be locked): any other song given fills in
+  const rest = known.filter((s) => !played.has(s.id) && !nest.includes(s));
+  const pool = emojis.size >= stage.choices ? mine : [...mine, ...shuffle(nest, rnd), ...shuffle(rest, rnd)];
   const fromMine = mine.filter((s) => s.id !== last);
-  const fresh = fromMine.length ? fromMine : pool.filter((s) => s.id !== last);
+  const fromNest = nest.filter((s) => s.id !== last);
+  const fresh = fromMine.length ? fromMine : fromNest.length ? fromNest : pool.filter((s) => s.id !== last);
   const answer = fresh[Math.floor(rnd() * fresh.length)];
   // other cards: different emoji, so a child who can't read yet can still tell them apart
   const others = [...shuffle(pool.filter((s) => s.id !== answer.id && s.emoji !== answer.emoji && played.has(s.id)), rnd), ...pool.filter((s) => s.id !== answer.id && s.emoji !== answer.emoji && !played.has(s.id))]

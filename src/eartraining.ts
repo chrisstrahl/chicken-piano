@@ -56,7 +56,7 @@ export function setupEarTraining(app: EarApp) {
   function renderPicker() {
     const nx = nextStage();
     $('#earCards').innerHTML = EAR_STAGES.map((s, i) => `<button class="card reccard earcard${i === nx ? ' next' : ''}" data-ear="${i}">
-      <div class="badge">${i === nx ? '👉' : ''}</div><div class="em">${s.emoji}</div><div class="t">${'🎵'.repeat(s.len)}</div><div class="pool">${dots(s.pool)}</div>
+      <span class="num">${i + 1}</span><span class="num">${i + 1}</span><div class="badge">${i === nx ? '👉' : ''}</div><div class="em">${s.emoji}</div><div class="t">${'🎵'.repeat(s.len)}</div><div class="pool">${dots(s.pool)}</div>
       <div class="eggs">${eggRow(eggsOf(s.id))}</div></button>`).join('');
     say(EAR_PICK);
   }

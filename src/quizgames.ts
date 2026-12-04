@@ -3,7 +3,7 @@
 import { SONGS } from './music.js';
 import { playSequence, playNote, say, stopTalking, cluck } from './audio.js';
 import { nextNest } from './games.js';
-import { MYSTERY_STAGES, MOOD_STAGES, QUIZ_ROUNDS, quizEggs, mysteryPuzzle, moodPuzzle, melodyOf, opening } from './quiz.js';
+import { MYSTERY_STAGES, MOOD_STAGES, QUIZ_ROUNDS, quizEggs, mysteryPuzzle, moodPuzzle, melodyOf, opening, knownSongs } from './quiz.js';
 import type { Mood } from './quiz.ts';
 import { MYSTERY_START, MOOD_START, MOOD_RIGHT, mysteryWas, thisIs, ECHO_AGAIN, songDone, GAMES_PICK } from './lines.js';
 import { songName, spokenName } from './names.js';
@@ -22,6 +22,7 @@ export interface QuizApp {
   act: (chicken: Element | null, cls: string, ms?: number) => void;
   party: Party;
   progress: () => { games?: Record<string, number>; songs?: Record<string, number> };
+  songOpen: (s: Song) => boolean; // locked songs never fill in the answers
   save: () => void;
 }
 
@@ -46,7 +47,7 @@ export function setupQuizzes(app: QuizApp) {
     $('#quizzesTitle').textContent = kind === 'mystery' ? '🎁 Mystery Melodies' : '😊 😢 Happy or Sad';
     const nx = nextNest(stages().map((s) => s.id), eggsOf);
     $('#quizCards').innerHTML = stages().map((s, i) => `<button class="card reccard gamecard${eggsOf(s.id) ? '' : ' fresh'}${i === nx ? ' next' : ''}" data-qi="${i}">
-      <div class="badge">${i === nx ? '👉' : ''}</div><div class="em">${s.emoji}</div><div class="t">${kind === 'mystery' ? '🎵'.repeat((s as typeof MYSTERY_STAGES[number]).choices) : ({ both: '🎹 🎶', chord: '🎶', tune: '🎵 🎶' })[(s as typeof MOOD_STAGES[number]).form]}</div>
+      <span class="num">${i + 1}</span><span class="num">${i + 1}</span><div class="badge">${i === nx ? '👉' : ''}</div><div class="em">${s.emoji}</div><div class="t">${kind === 'mystery' ? '🎵'.repeat((s as typeof MYSTERY_STAGES[number]).choices) : ({ both: '🎹 🎶', chord: '🎶', tune: '🎵 🎶' })[(s as typeof MOOD_STAGES[number]).form]}</div>
       <div class="eggs">${eggRow(eggsOf(s.id))}</div></button>`).join('');
     say(GAMES_PICK);
   }
@@ -79,7 +80,10 @@ export function setupQuizzes(app: QuizApp) {
     Q.heard = 0;
     if (kind === 'mystery') {
       const played = new Set(Object.keys(app.progress().songs || {}).filter((id) => (app.progress().songs || {})[id] > 0));
-      const p = mysteryPuzzle(MYSTERY_STAGES[Q.si], SONGS, Q.song && Q.song.id, Math.random, played);
+      // open songs only (a new kid has two to pick from, so two cards); every song if fewer than two are open
+      const open = SONGS.filter(app.songOpen);
+      const list = new Set(knownSongs(open).map((s) => s.emoji)).size >= 2 ? open : SONGS;
+      const p = mysteryPuzzle(MYSTERY_STAGES[Q.si], list, Q.song && Q.song.id, Math.random, played);
       Q.song = p.answer; Q.cards = p.cards;
     } else {
       const p = moodPuzzle(MOOD_STAGES[Q.si], Q.mood);

@@ -70,7 +70,7 @@ export function setupGames(app: GamesApp) {
     const ids = (kind === 'rush' ? RUSH_STAGES : kind === 'cluck' ? CLUCK_STAGES : TWINKLE_STAGES).map((s) => s.id);
     const nx = nextNest(ids, eggsOf);
     const card = (kind: string, i: number, id: string, top: string, mid: string) => `<button class="card reccard gamecard${eggsOf(id) ? '' : ' fresh'}${i === nx ? ' next' : ''}" data-game="${kind}" data-i="${i}">
-      <div class="badge">${i === nx ? '👉' : ''}</div><div class="em">${top}</div>${mid}<div class="eggs">${eggRow(eggsOf(id))}</div></button>`;
+      <span class="num">${i + 1}</span><span class="num">${i + 1}</span><div class="badge">${i === nx ? '👉' : ''}</div><div class="em">${top}</div>${mid}<div class="eggs">${eggRow(eggsOf(id))}</div></button>`;
     $('#gameCards').innerHTML =
       kind === 'rush' ? RUSH_STAGES.map((s, i) => card('rush', i, s.id, s.emoji, `<div class="pool">${dots(s.pool)}</div><div class="when">${best[s.id] ? `⏱️ ${secs(best[s.id])}` : ''}</div>`)).join('')
       : kind === 'cluck' ? CLUCK_STAGES.map((s, i) => card('cluck', i, s.id, s.emoji, `<div class="t">${s.time === '3/4' ? '3/4' : '🥁'.repeat(s.bars)}</div>`)).join('')

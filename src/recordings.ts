@@ -278,6 +278,8 @@ export function setupRecordings(app: RecordingsApp) {
   return {
     button, finish, openRec, R,
     begin: (b: HTMLElement, what: RecInfo) => { if (!recorder.on) start(b, what, true); },
+    // stops a recording without saving it (Black-key Jam drops a jam that was just a few notes)
+    cancel() { if (!recorder.on) return; clearInterval(ticker); recorder.stop(); paint(); },
     get on() { return recorder.on; },
     // when: performance.now() time the key was struck / let go (src/timing.ts); mic: the mic heard the note stop
     down: (m: number, source: NoteSource, vel?: number, when?: number) => { recorder.down(m, source, vel, when); },
