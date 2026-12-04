@@ -141,9 +141,14 @@ const { chromium } = require('playwright');
   // 8. Delete asks first
   await page.locator('#recCards [data-rec]').first().click(); await wait(400);
   await page.click('#recDelete'); await wait(200);
-  check(await page.isVisible('#ask'), 'delete asks first');
+  check(await page.isVisible('#ask') && await page.evaluate(() => document.querySelector('#ask').classList.contains('danger')), 'delete asks first, in red');
   await page.click('#askYes'); await wait(300);
   check((await page.locator('#recCards [data-rec]').count()) === 2, 'deleted');
+  await page.click('#undoBtn'); await wait(300);
+  check((await page.locator('#recCards [data-rec]').count()) === 3, 'undo brings it back');
+  await page.locator('#recCards [data-rec]').first().click(); await wait(400);
+  await page.click('#recDelete'); await wait(200); await page.click('#askYes'); await wait(300);
+  check((await page.locator('#recCards [data-rec]').count()) === 2, 'deleted again');
 
   // 9. Each player has their own shelf; removing a player removes their recordings
   const per = await page.evaluate(() => {
@@ -159,12 +164,30 @@ const { chromium } = require('playwright');
     document.querySelector('#freeRec').click();
     const mine2 = JSON.parse(localStorage.getItem('chicken-piano-recordings-v1'))[kid2.id].length;
     players.use(first);
-    players.remove(kid2.id);
+    players.remove(kid2.id, Date.now() - 8 * 86400000);
+    players.purge();
     const all = JSON.parse(localStorage.getItem('chicken-piano-recordings-v1'));
     return { first, shelf2, mine2, gone: !(kid2.id in all), kept: all[first].length };
   });
   check(per.shelf2 === 0 && per.mine2 === 1, `a second player starts with an empty shelf and saves their own (${per.shelf2}, ${per.mine2})`);
   check(per.gone && per.kept === 2, `removing a player removes only their recordings (kept ${per.kept})`);
+
+  // 10. Leaving while recording says whether the take was kept
+  const left = await page.evaluate(async () => {
+    const out = {};
+    window.__cp.show('free');
+    document.querySelector('#freeRec').click();
+    window.__cp.show('home');
+    out.none = document.querySelector('#toast').textContent;
+    window.__cp.show('free');
+    document.querySelector('#freeRec').click();
+    window.__cp.noteIn(62, 'tap');
+    await new Promise((r) => setTimeout(r, 300));
+    window.__cp.show('home');
+    out.kept = document.querySelector('#toast').textContent;
+    return out;
+  });
+  check(/🤷/.test(left.none) && /✅/.test(left.kept), `leaving while recording says if it was kept (${JSON.stringify(left)})`);
 
   check(!errs.length, `no page errors ${errs.join(' | ')}`);
   console.log(fails ? `${fails} FAILED` : 'all passed');

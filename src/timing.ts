@@ -4,7 +4,7 @@
 // note, a USB keyboard's message passes through the browser (or a MIDI-browser app), and a busy page
 // handles a tap a moment late. Every input stamps its own strike time, and struckAt() uses that.
 // What's left (the speaker's and the mic's own delay, which iPad Safari doesn't always report) is measured
-// once per device by the grown-ups' tap-along check (hold 🥁 in free play for 2 seconds) and kept here.
+// once per device by the grown-ups' timing check (a card on the grown-ups' page) and kept here.
 import type { NoteSource } from './types.ts';
 import { lastHeardAt } from './mic.js';
 import { MIC_LAG } from './beat.js';
@@ -17,6 +17,11 @@ let lags: Lags = load();
 // after a backup was loaded
 export const reloadLags = () => { lags = load(); };
 export const lagOf = (source: NoteSource) => lags[source] || 0;
+// Reset on the grown-ups' page: one input, or all of them
+export function clearLag(source?: NoteSource) {
+  if (source) { const { [source]: _gone, ...rest } = lags; lags = rest; } else lags = {};
+  writeJSON(browserStore(), KEYS.lag, lags);
+}
 export function setLag(source: NoteSource, ms: number) {
   lags = { ...lags, [source]: Math.round(ms) };
   writeJSON(browserStore(), KEYS.lag, lags);

@@ -60,6 +60,31 @@ const { chromium } = require('playwright');
   await page.evaluate((id) => { window.__cp.write.open(id); }, id); await page.waitForTimeout(300);
   await page.click('#writeDel'); await page.waitForTimeout(200); await page.click('#askYes'); await page.waitForTimeout(300);
   check(await page.locator(`#songCards [data-song="${id}"]`).count() === 0, '🗑️ throws it away');
+  check(await page.evaluate(() => document.querySelector('#undo.show') !== null), 'an undo button shows');
+  await page.screenshot({ path: `${out}/write-undo.png` });
+  await page.click('#undoBtn'); await page.waitForTimeout(300);
+  check(await page.locator(`#songCards [data-song="${id}"]`).count() === 1, 'undo brings the song back');
+
+  // an unsaved song survives the back arrow, and comes back next time
+  await page.evaluate(() => window.__cp.show('learn')); await page.click('#learn [data-write]'); await page.waitForTimeout(300);
+  await note(60); await note(62); await note(64);
+  await page.click('#write [data-go=learn]'); await page.waitForTimeout(300);
+  await page.click('#learn [data-write]'); await page.waitForTimeout(300);
+  check(await tokens() === 'C4:q D4:q E4:q', `the unsaved song is still there after the back arrow (${await tokens()})`);
+  await page.reload(); await page.locator('#start').dispatchEvent('pointerdown'); await page.waitForTimeout(900);
+  await page.evaluate(() => window.__cp.write.open()); await page.waitForTimeout(300);
+  check(await tokens() === 'C4:q D4:q E4:q', 'and after closing the app');
+  // the bin on an unsaved song asks in red, then the undo button brings the notes back
+  await page.click('#writeDel'); await page.waitForTimeout(200);
+  check(await page.evaluate(() => document.querySelector('#ask.show.danger') !== null && document.querySelector('#askNoWord').textContent === 'Keep it'), 'throwing away asks a red question with Keep it as the safe answer');
+  await page.screenshot({ path: `${out}/write-ask.png` });
+  await page.click('#askYes'); await page.waitForTimeout(300);
+  await page.click('#undoBtn'); await page.waitForTimeout(300);
+  await page.evaluate(() => window.__cp.write.open()); await page.waitForTimeout(300);
+  check(await tokens() === 'C4:q D4:q E4:q', 'undo brings the unsaved notes back');
+  await page.click('#writeSave'); await page.waitForTimeout(300);
+  await page.click('#write [data-go=learn]'); await page.click('#learn [data-write]'); await page.waitForTimeout(300);
+  check(await tokens() === '', 'once saved, Write a Song starts empty again');
   check(!errs.length, `no page errors ${errs.join(' | ')}`);
   await browser.close();
 })();

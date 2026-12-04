@@ -3,10 +3,10 @@
 import { parse, nameOf, letterOf, isBlack, COLORS } from './music.js';
 import { playNote, stopPiano, pianoSamples, say, stopTalking, cluck, bawk, audioContext } from './audio.js';
 import { drawStaff, focusNote } from './staff.js';
-import { throwAwayAsk } from './lines.js';
+import { throwAwayAsk, REC_KEPT, REC_NONE } from './lines.js';
 import { esc } from './dom.js';
 import { makeKeyboard } from './keyboard.js';
-import type { RecInfo, Recording, NoteSource, Note } from './types';
+import type { RecInfo, Recording, NoteSource, Note, Ask } from './types';
 import { makeRecorder, toTokens, guessTempo, lengthMs, listRecordings, saveRecording, deleteRecording, renderAudio, MAX_MS } from './recorder.js';
 
 // every element looked up here is in index.html, so a missing one is a bug worth a loud error
@@ -19,7 +19,9 @@ const fileName = (rec: Recording, ext: string) => `${rec.title.replace(/[^\w ']+
 export interface RecordingsApp {
   show: (screen: string) => void;
   toast: (text: string) => void;
-  ask: (icon: string, question: string, onYes: () => void) => void;
+  ask: Ask;
+  // after a throw-away: offer to bring it back
+  undo: (restore: () => void) => void;
   bubble: (el: HTMLElement, text: string) => void;
   bigLetter: (m: number) => string;
   player: () => string;
@@ -32,6 +34,7 @@ export function setupRecordings(app: RecordingsApp) {
   let info: RecInfo | null = null; // what is being recorded: { title, emoji, song }
   let btn: HTMLElement | null = null; // the red button being used
   let ticker: ReturnType<typeof setInterval> | undefined;
+  let saveFailed = false; // the last finish() had notes but no room to keep them
 
   /* ---------- recording ---------- */
   function paint() {
@@ -61,7 +64,7 @@ export function setupRecordings(app: RecordingsApp) {
     paint();
     if (!notes) { if (open) say('I did not hear any notes!'); return null; }
     const rec: Recording = { id: 'r' + Date.now().toString(36), at: Date.now(), ...info!, notes };
-    if (!saveRecording(app.player(), rec)) { app.toast('🎙️ 📦 ❌'); return null; }
+    if (!saveRecording(app.player(), rec)) { saveFailed = true; app.toast('🎙️ 📦 ❌'); return null; }
     if (open) { openRec(rec.id); say('I saved your song! Tap play to hear it.'); }
     return rec;
   }
@@ -137,10 +140,12 @@ export function setupRecordings(app: RecordingsApp) {
   $('#recPlay').addEventListener('click', () => (R.timer ? stopPlay() : play()));
   $('#recDelete').addEventListener('click', () => {
     stopPlay();
-    app.ask('🗑️ ❓', throwAwayAsk, () => {
-      deleteRecording(app.player(), R.rec!.id);
+    const rec = R.rec!, pid = app.player();
+    app.ask(`🗑️ ${esc(rec.emoji)}`, throwAwayAsk, () => {
+      deleteRecording(pid, rec.id);
       app.show('recs');
-    });
+      app.undo(() => { saveRecording(pid, rec); if (document.querySelector('#recs.active')) renderShelf(); });
+    }, { danger: true });
   });
 
   // The sound file is made as soon as the recording opens, so tapping 📤 can open the share sheet right away
@@ -276,7 +281,16 @@ export function setupRecordings(app: RecordingsApp) {
     down: (m: number, source: NoteSource, vel?: number, when?: number) => { recorder.down(m, source, vel, when); },
     up: (m: number, when?: number, mic = false) => recorder.up(m, when, mic),
     screens: { recs: renderShelf },
-    leave(to: string) { if (to !== 'rec') stopPlay(); if (recorder.on && finish({ open: false })) app.toast('🎙️ ✅'); },
+    // Leaving a screen stops a recording that's going: say whether it was kept
+    leave(to: string) {
+      if (to !== 'rec') stopPlay();
+      if (!recorder.on) return;
+      saveFailed = false;
+      const rec = finish({ open: false });
+      // (said a moment later: changing screens stops the chicken talking)
+      if (rec) { app.toast(`🎙️ ✅ ${esc(rec.emoji)}`); setTimeout(() => say(REC_KEPT), 60); }
+      else if (!saveFailed) { app.toast('🎙️ 🤷'); setTimeout(() => say(REC_NONE), 60); }
+    },
   };
 }
 

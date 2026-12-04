@@ -2,7 +2,7 @@
 // Usage: node test/storage.mjs
 import { memoryStore, migrate, readJSON, writeJSON, KEYS, progressKey, SCHEMA, makeBackup, parseBackup, mergeBackup, mergeProgress, keysOf } from '../src/storage.ts';
 import { makePlayers } from '../src/profiles.ts';
-import { saveRecording, listRecordings } from '../src/recorder.ts';
+import { saveRecording, listRecordings, deletePlayerRecordings } from '../src/recorder.ts';
 import { saveMySong, listMySongs } from '../src/mysongs.ts';
 
 let fails = 0;
@@ -105,7 +105,7 @@ const rec = (id, at) => ({ id, at, title: 't', emoji: '🎹', song: null, notes:
   check(ap2.list().length === 2 && ap2.progress(sis.id).songs.b === 1, "sister's progress came along");
   check(J(listRecordings('p1', app).map((x) => x.id)) === '["app-rec","tab-rec"]', 'recordings joined, newest first');
   check(listMySongs(sis.id, app)[0]?.title === 'Mine', "sister's written song came along");
-  check(JSON.parse(app.getItem(KEYS.lag)).mic === 40, "delay check copied when this app hasn't done one");
+  check(app.getItem(KEYS.lag) === null && !(KEYS.lag in b.data), "the delay check stays on its own device (not in backups)");
   // loading the same backup twice changes nothing
   const snap = J(makeBackup(app, 1));
   mergeBackup(app, parseBackup(text), 6);
@@ -170,7 +170,29 @@ check(parseBackup(J({ app: 'chicken-piano', schema: SCHEMA + 1, at: 1, data: {} 
   check(recs.length === 1 && recs[0].id === 'ok1' && recs[0].song === null && recs[0].notes.length === 1, 'recordings: bad ids, bad notes and bad song links are dropped');
   const mine = JSON.parse(s.getItem(KEYS.mysongs)).p1;
   check(mine.length === 1 && mine[0].id === 'w1' && mine[0].notes === 'C4:q E4:h R:q G4:w', 'written songs: only real note text gets in');
-  check(J(JSON.parse(s.getItem(KEYS.lag))) === '{"mic":40}', 'delay check keeps numbers only');
+  check(s.getItem(KEYS.lag) === null, 'a delay check in an old backup is not loaded');
+}
+
+// 10. removing a player keeps them for 7 days; restore brings everything back; purge deletes for good
+{
+  const s = memoryStore();
+  const pl = makePlayers(s);
+  const kid = pl.add('rosie', 'Ivy');
+  pl.save({ songs: { a: 3 } }, kid.id);
+  saveRecording(kid.id, rec('ivy-rec', 50), s);
+  const gone = [];
+  pl.onRemove((id) => { gone.push(id); deletePlayerRecordings(id, s); });
+  const t0 = Date.UTC(2026, 11, 4);
+  check(pl.remove(kid.id, t0) && pl.list().length === 1 && pl.removedList()[0]?.id === kid.id, 'a removed player leaves the coop but is listed as removed');
+  check(pl.progress(kid.id).songs.a === 3 && listRecordings(kid.id, s).length === 1, 'their eggs and recordings are still saved');
+  check(J(makePlayers(s).removedList().map((r) => r.id)) === J([kid.id]), 'the removed list survives a reload');
+  check(J(pl.purge(t0 + 6 * 86400000)) === '[]', 'nothing is deleted within 7 days');
+  check(pl.restore(kid.id)?.name === 'Ivy' && pl.list().length === 2 && !pl.removedList().length, 'restore brings the player back');
+  check(pl.progress(kid.id).songs.a === 3, 'with their eggs');
+  pl.remove(kid.id, t0);
+  check(J(pl.purge(t0 + 8 * 86400000)) === J([kid.id]) && J(gone) === J([kid.id]), 'after 7 days purge deletes them');
+  check(s.getItem(progressKey(kid.id)) === null && listRecordings(kid.id, s).length === 0 && !pl.removedList().length, 'progress and recordings are gone');
+  check(pl.restore(kid.id) === null, 'a purged player cannot be restored');
 }
 
 console.log(fails ? `${fails} FAILED` : 'all passed');

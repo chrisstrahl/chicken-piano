@@ -33,6 +33,15 @@ export const startOn = (label: string) => `Start on ${noteWords(label)}.`;
 export const oopsFind = (label: string) => `Oops! Find ${noteWords(label)}.`;
 export const openSongsAsk = (level: number) => `Open all the songs in level ${level}?`;
 export const throwAwayAsk = 'Throw this song away?';
+// grown-up buttons (grownup.ts): a short tap says how to use them
+export const GROWNUP_HOLD = 'Grown-ups: hold for 3 seconds.';
+// after a song or recording was thrown away, the undo button brings it back
+export const UNDO_BACK = 'It is back!';
+// leaving a screen while recording (recordings.ts)
+export const REC_KEPT = 'I kept your recording. Find it in Record a Song.';
+export const REC_NONE = 'I did not hear any notes, so nothing was recorded.';
+// Write a Song kept the unsaved song when the kid left
+export const WRITE_DRAFT = 'Here is the song you were writing!';
 export const songDone = (eggs: number) => ['', 'You did it! One egg!', 'You did it! Two eggs!', 'Perfect! Three eggs!'][eggs];
 // short once there are eggs: the welcome and the how-to are for an empty coop
 export const coop = (eggs: number, chicks: number): string[] => (eggs ? [
@@ -137,7 +146,7 @@ export function templatedLines(songs: Song[], levels: Level[]): string[] {
     ...labels.map(oopsFind),
     ...labels.map(noteWords),
     ...levels.map((lv) => openSongsAsk(lv.n)),
-    throwAwayAsk,
+    throwAwayAsk, GROWNUP_HOLD, UNDO_BACK, REC_KEPT, REC_NONE, WRITE_DRAFT,
     ...levels.flatMap((lv) => lessonDone([], lv.n).slice(1)),
     lessonDone([], 0)[0], NEW_SONGS,
     ...[1, 2, 3].map(songDone),

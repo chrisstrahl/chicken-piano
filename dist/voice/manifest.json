@@ -7513,5 +7513,30 @@
   "text": "You have 294 eggs.",
   "spoken": "You have 294 eggs.",
   "settings": "kokoro-v1.0/af_heart/1.0/48k"
+ },
+ "c7bf3b5f": {
+  "text": "Grown-ups: hold for 3 seconds.",
+  "spoken": "Grown-ups: hold for 3 seconds.",
+  "settings": "kokoro-v1.0/af_heart/1.0/48k"
+ },
+ "c3f5f356": {
+  "text": "It is back!",
+  "spoken": "It is back!",
+  "settings": "kokoro-v1.0/af_heart/1.0/48k"
+ },
+ "a7db2bf0": {
+  "text": "I kept your recording. Find it in Record a Song.",
+  "spoken": "I kept your recording. Find it in Record a Song.",
+  "settings": "kokoro-v1.0/af_heart/1.0/48k"
+ },
+ "94fb60ef": {
+  "text": "I did not hear any notes, so nothing was recorded.",
+  "spoken": "I did not hear any notes, so nothing was recorded.",
+  "settings": "kokoro-v1.0/af_heart/1.0/48k"
+ },
+ "45bdf118": {
+  "text": "Here is the song you were writing!",
+  "spoken": "Here is the song you were writing!",
+  "settings": "kokoro-v1.0/af_heart/1.0/48k"
  }
 }

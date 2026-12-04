@@ -3,8 +3,8 @@
 New things and fixes, newest first, written for grown-ups. The app updates itself: every change goes
 live on [chicken-piano.vercel.app](https://chicken-piano.vercel.app) a few minutes after it's finished.
 The small build stamp in the bottom-right corner of the home screen shows the date of the version you have,
-so you can match it to a heading below. The newest entries also show in the app: hold 📊 in the coop for
-the grown-ups' page and scroll to 🆕 What's new.
+so you can match it to a heading below. The newest entries also show in the app: hold 👪 Grown-ups on the
+home screen (or 📊 in the coop) for 3 seconds and scroll to 🆕 What's new.
 
 <!-- How to add an entry: put one line per change under today's date, newest date first, as
      "- <emoji> **Short name**: what changed, in plain words a parent understands. (#PR)".
@@ -40,6 +40,14 @@ the grown-ups' page and scroll to 🆕 What's new.
 - ▶️ **Keep going button**: a big green play button on the home screen opens the next lesson, or a song the last lessons just opened. The level number badge on Learn is gone.
 - 👋 **Welcome**: the very first time, the chicken says hello and points at the green button.
 - ➕ **Adding a player takes a hold**: hold ➕ on "who is playing" for about a second to add a chicken, so random taps no longer fill the coop. A short tap says what to do. The name box no longer shows a grey name that looked filled in.
+- 🗑️ **Safer throw-aways**: throwing away a recording or a written song now asks a red question where the green answer is "Keep it", the bin sits away from the play buttons, and an ↩️ Undo button brings it back for a few seconds. Every yes/no question now has a word or two under its pictures.
+- 👪 **Removing a player is for grown-ups**: the bin is gone from the kids' chicken picker. Remove a player on the grown-ups' page instead; they're kept for 7 days and can be brought back from there.
+- ⏱️ **Timing check moved**: holding 🥁 in free play no longer starts the timing check (kids got stuck in it). It's now a card on the grown-ups' page with words, a Cancel button, the saved delay for screen, microphone and USB keyboard, and Reset. Random or too few taps are refused instead of saved, and backups no longer carry one device's timing to another.
+- 🔒 **Grown-up buttons**: 📊 in the coop and 🔑 on the lesson map now need a 3 second hold, and a quick tap says so. A new 👪 Grown-ups button on the home screen opens the grown-ups' page the same way.
+- 📊 **Grown-ups' page tidied up**: one scrolling page with bigger text and buttons, kids first and What's new last. Each kid's card has switches for "every level open" and "real song names", so you can set them for every kid here. New cards explain the USB keyboard (MIDIWeb Browser on iPad) and Add to Home Screen, and the backup card reminds you when there's no backup or it's over a month old.
+- 🎼 **Adding songs**: a ▶️ Play it now button after adding a song, a warning when the same tune is already added, and removing an added song or the private songs asks first. A private-songs repo or token that fails to load is no longer saved.
+- ✏️ **Write a Song keeps your work**: a song that isn't saved yet is kept for each kid, so the back arrow (or closing the app) no longer loses it.
+- 🎙️ **Recording when you leave**: leaving a song or free play while recording now says whether the recording was kept.
 
 ## 14 November 2026
 

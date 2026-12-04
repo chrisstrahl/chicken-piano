@@ -26,12 +26,32 @@ const check = (ok, msg) => { if (!ok) fails++; console.log(`${ok ? 'PASS' : 'FAI
   await page.locator('#start').dispatchEvent('pointerdown'); await page.waitForTimeout(900);
   await page.evaluate(() => window.__cp.show('free'));
   await page.waitForTimeout(300);
+  require('fs').mkdirSync(process.argv[2] || 'shots', { recursive: true });
 
-  // 1. tap-along check: tap 250 ms after every peck
+  // 0. holding 🥁 in free play no longer starts the check (a kid got trapped in it)
   await page.locator('#btnFreeBeat').dispatchEvent('pointerdown');
   await page.waitForTimeout(2200);
   await page.locator('#btnFreeBeat').dispatchEvent('pointerup');
-  check(await page.locator('.calib').count() === 1, 'holding 🥁 opens the tap-along check');
+  check(await page.locator('.calib').count() === 0, 'holding 🥁 in free play does not open the timing check');
+
+  // 1. the timing check is a card on the grown-ups' page; tap 250 ms after every peck
+  await page.evaluate(() => window.__cp.parent.open('home')); await page.waitForTimeout(300);
+  check(/not measured/.test(await page.locator('#timingCard').textContent()), 'the card says nothing is measured yet');
+  await page.click('#btnCal'); await page.waitForTimeout(200);
+  check(await page.locator('.calib').count() === 1 && /Timing check/.test(await page.locator('.calib').textContent()), 'Start opens the check, with words for the grown-up');
+  // cancel closes it and saves nothing
+  await page.click('#calCancel'); await page.waitForTimeout(300);
+  check(await page.locator('.calib').count() === 0 && await page.evaluate(() => !localStorage.getItem('chicken-piano-lag')), 'Cancel closes it and saves nothing');
+  // random taps all over the place are refused
+  await page.evaluate(() => { let i = 0; window.__off = () => [20, 300, 120, 260, 40, 200, 330, 90, 280, 10, 150, 310][i++ % 12]; });
+  await page.click('#btnCal'); await page.waitForTimeout(100);
+  await page.evaluate(() => {
+    const ov = document.querySelector('.calib'), dots = ov.querySelector('.dots');
+    new MutationObserver(() => setTimeout(() => ov.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true })), window.__off())).observe(dots, { childList: true, characterData: true, subtree: true });
+  });
+  await page.waitForTimeout(11000);
+  check(await page.evaluate(() => !localStorage.getItem('chicken-piano-lag')) && /too uneven|pecks had a key/.test(await page.locator('#timingCard').textContent()), 'scattered taps are refused, with a reason');
+  await page.click('#btnCal'); await page.waitForTimeout(100);
   await page.evaluate(() => {
     const ov = document.querySelector('.calib'), dots = ov.querySelector('.dots');
     new MutationObserver(() => setTimeout(() => ov.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true })), 250)).observe(dots, { childList: true, characterData: true, subtree: true });
@@ -40,8 +60,9 @@ const check = (ok, msg) => { if (!ok) fails++; console.log(`${ok ? 'PASS' : 'FAI
   check(await page.locator('.calib').count() === 0, 'the check closes by itself');
   const lag = await page.evaluate(() => JSON.parse(localStorage.getItem('chicken-piano-lag') || '{}'));
   check(lag.tap >= 230 && lag.tap <= 290, `screen delay measured about 250 ms (${lag.tap})`);
-  const toastTxt = await page.evaluate(() => document.querySelector('#toast').textContent);
-  check(/✅/.test(toastTxt), `grown-up sees the result (${toastTxt.trim()})`);
+  const cardTxt = (await page.locator('#timingCard').textContent()).replace(/\s+/g, ' ');
+  check(/✅ Saved: 👆 Screen taps \+2\d\d ms/.test(cardTxt) && /Screen taps ?\+2\d\d ms/.test(cardTxt), `grown-up sees the result on the card (${cardTxt.slice(0, 160)})`);
+  await page.screenshot({ path: (process.argv[2] || 'shots') + '/timing-card.png' });
 
   // 2. play with the beat, tapping 250 ms after each note's moment: with the delay taken off, it's on the beat
   await page.evaluate(() => { window.__cp.openSong('twinkle', 'songs'); });
