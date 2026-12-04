@@ -14,6 +14,9 @@ home screen (or 📊 in the coop) for 3 seconds and scroll to 🆕 What's new.
 
 ## 4 December 2026
 
+- 🎤 **Asking for the microphone, gentler**: the chicken now asks a kid to tap the microphone three times at most, so a kid who plays by tapping the screen isn't asked on every song. The ask no longer puts a bubble over the screen: the 🎤 button itself pulses and shows a little piano picture.
+- 🎤 **Clearer microphone problems**: when there is no microphone, or another app is using it, the message says so in a few plain words and the chicken says to tap the keys on the screen.
+- ▶️ **Keep going plays songs too**: after a level's last lesson, the green button offers that level's songs (one the kid hasn't played yet first) until two of them have eggs, then the next level's first lesson.
 - 🧰 **Simpler song screen**: the eleven small round buttons are now four big ones (👂 listen, 💡 hint, ⏮️ start over, 🥁 play with the beat) and a 🧰 toolbox that opens the rest: record, echo, tricky spot, speed, hand, clef and letters. Every button says what it did. While recording, the stop button sits next to the big ones.
 - ↩️ **Settings that don't stick by accident**: speed goes back to normal for every new song. If the hand, clef or letters are not the usual ones, a pill next to the big buttons shows which, and one tap puts them all back.
 - 📏 **Bigger music**: when the microphone or a USB keyboard is on, the on-screen keys shrink to a thin strip and the staff gets the room. Both hands at once drops the falling notes and gives the two staffs 40% of the screen. On a phone held sideways the staff no longer shrinks to a strip when playing with the beat.
