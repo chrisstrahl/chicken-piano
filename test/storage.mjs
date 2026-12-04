@@ -2,7 +2,7 @@
 // Usage: node test/storage.mjs
 import { memoryStore, migrate, readJSON, writeJSON, KEYS, progressKey, SCHEMA, makeBackup, parseBackup, mergeBackup, mergeProgress, keysOf } from '../src/storage.ts';
 import { makePlayers } from '../src/profiles.ts';
-import { saveRecording, listRecordings, deletePlayerRecordings } from '../src/recorder.ts';
+import { saveRecording, listRecordings, deletePlayerRecordings, readTrimmed, clearTrimmed, MAX_SAVED } from '../src/recorder.ts';
 import { saveMySong, listMySongs } from '../src/mysongs.ts';
 
 let fails = 0;
@@ -98,7 +98,8 @@ const rec = (id, at) => ({ id, at, title: 't', emoji: '🎹', song: null, notes:
   const b = parseBackup(text);
   check(!!b && b.schema === SCHEMA, 'backup parses');
   const r = mergeBackup(app, b, 6);
-  check(J(r.merged) === '["Clucky"]' && J(r.added) === '["Ivy"]', `player 1 merged, sister added (${J(r)})`);
+  check(J(r.merged) === '["Max"]' && J(r.added) === '["Ivy"]', `player 1 merged and takes the backup's name, sister added (${J(r)})`);
+  check(JSON.parse(app.getItem(KEYS.players)).list[0].avatar === 'sunny', "the never-renamed player 1 takes the backup's chicken too");
   const ap2 = makePlayers(app);
   const p1 = ap2.progress('p1');
   check(J(p1.songs) === J({ a: 3, z: 2 }) && p1.lessons.l1 && p1.lessons.l2 && p1.letters === false, 'player 1 progress merged');
@@ -193,6 +194,31 @@ check(parseBackup(J({ app: 'chicken-piano', schema: SCHEMA + 1, at: 1, data: {} 
   check(J(pl.purge(t0 + 8 * 86400000)) === J([kid.id]) && J(gone) === J([kid.id]), 'after 7 days purge deletes them');
   check(s.getItem(progressKey(kid.id)) === null && listRecordings(kid.id, s).length === 0 && !pl.removedList().length, 'progress and recordings are gone');
   check(pl.restore(kid.id) === null, 'a purged player cannot be restored');
+}
+
+// 11. a full shelf: Black-key Jam's automatic saves give way before a kid's own recordings, and it's noted
+{
+  const s = memoryStore();
+  saveRecording('p1', { ...rec('mine-old', 1) }, s);
+  for (let i = 0; i < 29; i++) saveRecording('p1', { ...rec('jam' + i, 10 + i), auto: true }, s);
+  saveRecording('p1', rec('mine-new', 100), s);
+  const ids = listRecordings('p1', s).map((x) => x.id);
+  check(ids.length === MAX_SAVED && ids.includes('mine-old') && !ids.includes('jam0'), 'the oldest jam save went, not the kid\'s own oldest recording');
+  check(readTrimmed(s).p1?.auto === 1 && readTrimmed(s).p1?.mine === 0, 'the trim is noted for the grown-ups\' page');
+  for (let i = 0; i < 40; i++) saveRecording('p1', rec('own' + i, 200 + i), s);
+  const left = listRecordings('p1', s);
+  check(left.length === MAX_SAVED && left.every((x) => !x.auto), 'with only own recordings left, the oldest go');
+  check(readTrimmed(s).p1.auto === 29 && readTrimmed(s).p1.mine === 12, `counts add up (${J(readTrimmed(s).p1)})`);
+  clearTrimmed('p1', s);
+  check(!readTrimmed(s).p1, 'the note can be dismissed');
+  check(J(cleanRecordingForTest()) === 'true', 'a backup keeps the automatic mark');
+  function cleanRecordingForTest() {
+    const a = memoryStore(), b = memoryStore();
+    makePlayers(b);
+    saveRecording('p1', { ...rec('j', 5), auto: true }, b);
+    mergeBackup(a, parseBackup(J(makeBackup(b))), 6);
+    return listRecordings('p1', a)[0]?.auto;
+  }
 }
 
 console.log(fails ? `${fails} FAILED` : 'all passed');

@@ -32,7 +32,7 @@ import { setupParent } from './parent.js';
 import { setupWrite, deleteDraft } from './write.js';
 import { listMySongs, deletePlayerSongs, MAX_MYSONGS } from './mysongs.js';
 import { players, playerId, AVATARS, MAX_PLAYERS, avatarOf } from './profiles.js';
-import { deletePlayerRecordings, listRecordings, makeRecorder, toTokens, guessTempo, MAX_SAVED } from './recorder.js';
+import { deletePlayerRecordings, readTrimmed, clearTrimmed, listRecordings, makeRecorder, toTokens, guessTempo, MAX_SAVED } from './recorder.js';
 import { CHICKEN, lookOf, avatarChicken } from './chicken.js';
 import { startOffline } from './offline.js';
 import { addWin, streak, todayWins, calendar, dayKey, DAILY_GOAL } from './streaks.js';
@@ -849,7 +849,7 @@ function drawSong() {
 function openSong(id: string, back = 'songs') {
   show('play');
   P.song = songById(id)!;
-  P.back = back === 'level' ? 'level' : 'songs';
+  P.back = back === 'level' || back === 'parent' ? back : 'songs'; // parent: a grown-up tried an added song
   // bass-clef songs have the melody in the left hand: start there unless both hands were picked
   const pref = progress.hands || 'rh';
   P.hands = !twoHands() ? 'rh' : P.song.melodyHand === 'lh' && pref === 'rh' ? 'lh' : pref;
@@ -1028,7 +1028,7 @@ function finishSong() {
   const nxt = list[list.indexOf(P.song) + 1];
   party(eggs, {
     again: () => { openSong(P.song.id, P.back); if (mode === 'beat') startBeatMode(); if (mode === 'echo') startEcho(); },
-    next: () => (nxt && songOpen(nxt) ? openSong(nxt.id, P.back) : show(P.song.level ? 'level' : 'songs')),
+    next: () => (P.back === 'parent' ? show('parent') : nxt && songOpen(nxt) ? openSong(nxt.id, P.back) : show(P.song.level ? 'level' : 'songs')),
     words: words || songDone(eggs),
     rec,
     day: eggs ? dayWin() : null,
@@ -1714,7 +1714,9 @@ const parent = setupParent({
   lags: () => readJSON<Partial<Record<NoteSource, number>>>(browserStore(), KEYS.lag, {}),
   resetLag: (source) => clearLag(source),
   midi: () => ({ supported: midiSupported(), names: midiNames.slice() }),
-  playSong: (id) => { if (songById(id)) openSong(id, 'songs'); },
+  trimmed: (id) => readTrimmed()[id] || null,
+  clearTrimmed: (id) => clearTrimmed(id),
+  playSong: (id) => { if (songById(id)) openSong(id, 'parent'); },
   progressOf: (id) => (id === playerId() ? progress : players.progress(id)),
   recordingsOf: (id) => listRecordings(id).length,
   avatar: (p) => `<span class="av">${avatarChicken(p.avatar)}</span>`,
