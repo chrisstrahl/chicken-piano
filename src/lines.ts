@@ -75,15 +75,15 @@ export const RHYTHM_OK = 'Good try! You will get it with practice.';
 export const RHYTHM_HOLD = 'Hold long notes down until the next one!';
 export const RHYTHM_SHH = 'Shh! That was a rest.';
 // Ear game (src/eartraining.ts): the chicken plays, you find the notes. ECHO_AGAIN after a wrong key.
-export const EAR_PICK = 'Ear game! Pick a nest.';
+export const EAR_PICK = 'Ear game! Start where the finger points.';
 export const EAR_START = (len: number) => (len === 1 ? 'Listen to my note. Then find it on the piano!' : 'Listen to my notes. Then find them on the piano!');
 export const EAR_HINT = 'Try the glowing key!';
 // Learn games (src/games.ts): Egg Rush, Echo Game, Twinkle Twist
-export const GAMES_PICK = 'Pick a nest!';
+export const GAMES_PICK = 'Pick a nest! Start where the finger points.';
 export const RUSH_START = 'Egg rush! Play each note as fast as you can. Ready, go!';
 export const RUSH_BEST = 'Your fastest time ever!';
 export const CLUCK_START = 'Echo game! Listen to my rhythm. Then play it back on any key.';
-export const JAM_START = 'Black key jam! Pick a groove, then play any black keys. I will record it!';
+export const JAM_START = 'Black key jam! Pick a groove, then play any black keys.';
 export const JAM_STOP = 'I saved your jam in My Songs!';
 export const MYSTERY_START = 'Mystery melody! Listen. Which song is it?';
 export const MOOD_START = 'Happy or sad? Listen to my music, then pick a face.';
@@ -130,6 +130,8 @@ export const dayTalk = (n: number, laid: boolean, wins: number): string[] => [
   ...(n > 1 ? [inARow(n)] : []),
   ...(n && !laid ? ['Play today to keep it going!'] : []),
 ];
+// a level's name, said when the map or the ◀️ ▶️ buttons open it
+export const levelIntro = (n: number, title: string) => `Level ${n}. ${title}!`;
 // a lesson opened more than one song
 export const NEW_SONGS = 'New songs are open!';
 export const LAST_LEVEL = 10;
@@ -158,7 +160,7 @@ export function templatedLines(songs: Song[], levels: Level[]): string[] {
     ...levels.map((lv) => openSongsAsk(lv.n)),
     throwAwayAsk, GROWNUP_HOLD, UNDO_BACK, REC_KEPT, REC_NONE, WRITE_DRAFT,
     ...levels.flatMap((lv) => lessonDone([], lv.n).slice(1)),
-    lessonDone([], 0)[0], NEW_SONGS,
+    lessonDone([], 0)[0], NEW_SONGS, ...levels.map((lv) => levelIntro(lv.n, lv.title)),
     ...[1, 2, 3].map(songDone),
     ...SPEED_WORDS, ...SONG_SCREEN_LINES, BEAT_START, ECHO_START, ECHO_AGAIN,
     RHYTHM_TURN, RHYTHM_AGAIN, RHYTHM_GOOD, RHYTHM_OK, RHYTHM_HOLD, RHYTHM_SHH,

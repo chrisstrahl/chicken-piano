@@ -142,7 +142,8 @@ export type LessonStep = { more?: string } & (
   // The chicken plays the rhythm with the metronome pecking, then counts in and the child plays it back in time.
   // staff: what is drawn (and judged); lh: a left-hand part to draw (grand staff); play: what is judged
   // instead of staff when the hands take turns; tempo: beats a minute (default 72)
-  | { type: 'rhythm'; say: string; staff: Tokens; lh?: Tokens; play?: Tokens; clef?: string; time?: string; tempo?: number; range?: string }
+  // noStaff: level 1 hasn't met the staff yet, so only the falling notes show the rhythm
+  | { type: 'rhythm'; say: string; staff: Tokens; lh?: Tokens; play?: Tokens; clef?: string; time?: string; tempo?: number; range?: string; noStaff?: boolean }
 );
 
 export interface Lesson { id: string; emoji: string; title: string; steps: LessonStep[] }

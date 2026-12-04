@@ -41,6 +41,14 @@ const { chromium } = require('playwright');
     }
     check(okPlayed, `mystery with ${n} played song(s): the tune is one the kid played, cards filled up`);
   }
+  // only the songs given (the app passes the open ones) fill in, even for a nest whose levels are all left out
+  const openOnes = SONGS.filter((s) => s.level <= 2);
+  let okOpen = true;
+  for (const st of Q.MYSTERY_STAGES) for (let i = 0; i < 30; i++) {
+    const p = Q.mysteryPuzzle(st, openOnes, null, rnd, new Set());
+    if (p.cards.some((c) => c.level > 2) || p.cards.length !== st.choices) okOpen = false;
+  }
+  check(okOpen, 'mystery: answers only come from the songs passed in (open songs)');
   const moods = { happy: 0, sad: 0 };
   let thirds = true;
   for (const st of Q.MOOD_STAGES) for (let i = 0; i < 60; i++) {

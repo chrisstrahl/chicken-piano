@@ -44,6 +44,11 @@
   "spoken": "You have 7 eggs.",
   "settings": "kokoro-v1.0/af_heart/1.0/48k"
  },
+ "010ad00b": {
+  "text": "Level 9. Left Hand Low!",
+  "spoken": "Level 9. Left Hand Low!",
+  "settings": "kokoro-v1.0/af_heart/1.0/48k"
+ },
  "01154f73": {
   "text": "Let's play Peck and Rest!",
   "spoken": "Let's play Peck and Rest!",
@@ -112,11 +117,6 @@
  "032e7fd2": {
   "text": "This is In the Hall of the Mountain King.",
   "spoken": "This is In the Hall of the Mountain King.",
-  "settings": "kokoro-v1.0/af_heart/1.0/48k"
- },
- "03315244": {
-  "text": "Ear game! Pick a nest.",
-  "spoken": "Ear game! Pick a nest.",
   "settings": "kokoro-v1.0/af_heart/1.0/48k"
  },
  "03386055": {
@@ -282,6 +282,11 @@
  "07448b2f": {
   "text": "Yes! It was La Cluckaracha!",
   "spoken": "Yes! It was La Cluckaracha!",
+  "settings": "kokoro-v1.0/af_heart/1.0/48k"
+ },
+ "0755a011": {
+  "text": "Level 6. Waltz and Volume!",
+  "spoken": "Level 6. Waltz and Volume!",
   "settings": "kokoro-v1.0/af_heart/1.0/48k"
  },
  "078e9001": {
@@ -522,6 +527,11 @@
  "0e9ff0f0": {
   "text": "Take turns! Right hand: C, E, G. Left hand: low C.",
   "spoken": "Take turns! Right hand: C, E, G. Left hand: low C.",
+  "settings": "kokoro-v1.0/af_heart/1.0/48k"
+ },
+ "0ea41556": {
+  "text": "Black key jam! Pick a groove, then play any black keys.",
+  "spoken": "Black key jam! Pick a groove, then play any black keys.",
   "settings": "kokoro-v1.0/af_heart/1.0/48k"
  },
  "0ed5491e": {
@@ -2099,6 +2109,11 @@
   "spoken": "F chord: F, A, C. G chord: G, B, D. Same shape!",
   "settings": "kokoro-v1.0/af_heart/1.0/48k"
  },
+ "46468dd8": {
+  "text": "Level 3. Beat Keepers!",
+  "spoken": "Level 3. Beat Keepers!",
+  "settings": "kokoro-v1.0/af_heart/1.0/48k"
+ },
  "4666bbe8": {
   "text": "Put the two staffs together and you get the grand staff! The top is for your right hand, the bottom is for your left hand. Middle C sits right between them. Play middle C.",
   "spoken": "Put the two staffs together and you get the grand staff! The top is for your right hand, the bottom is for your left hand. Middle C sits right between them. Play middle C.",
@@ -2727,6 +2742,11 @@
  "5d5fcb67": {
   "text": "You have 270 eggs.",
   "spoken": "You have 270 eggs.",
+  "settings": "kokoro-v1.0/af_heart/1.0/48k"
+ },
+ "5d6750cf": {
+  "text": "Level 8. Black Key Secrets!",
+  "spoken": "Level 8. Black Key Secrets!",
   "settings": "kokoro-v1.0/af_heart/1.0/48k"
  },
  "5d6e5a90": {
@@ -3764,6 +3784,11 @@
   "spoken": "You have 182 eggs.",
   "settings": "kokoro-v1.0/af_heart/1.0/48k"
  },
+ "7f3d6dec": {
+  "text": "Pick a nest! Start where the finger points.",
+  "spoken": "Pick a nest! Start where the finger points.",
+  "settings": "kokoro-v1.0/af_heart/1.0/48k"
+ },
  "7f5c153a": {
   "text": "You have 398 eggs.",
   "spoken": "You have 398 eggs.",
@@ -4184,6 +4209,11 @@
   "spoken": "That's 65 days in a row!",
   "settings": "kokoro-v1.0/af_heart/1.0/48k"
  },
+ "8d1d6e5e": {
+  "text": "Level 4. Staff Readers!",
+  "spoken": "Level 4. Staff Readers!",
+  "settings": "kokoro-v1.0/af_heart/1.0/48k"
+ },
  "8d2dbef4": {
   "text": "Yes! It was Surprise Egg!",
   "spoken": "Yes! It was Surprise Egg!",
@@ -4467,6 +4497,11 @@
  "95245a82": {
   "text": "You have 400 eggs.",
   "spoken": "You have 400 eggs.",
+  "settings": "kokoro-v1.0/af_heart/1.0/48k"
+ },
+ "958ea815": {
+  "text": "Level 7. Quick Chicks!",
+  "spoken": "Level 7. Quick Chicks!",
   "settings": "kokoro-v1.0/af_heart/1.0/48k"
  },
  "95ad91f7": {
@@ -5339,6 +5374,11 @@
   "spoken": "No songs yet! Tap the red button when you play, and I will save your song.",
   "settings": "kokoro-v1.0/af_heart/1.0/48k"
  },
+ "b227e837": {
+  "text": "Level 10. Piano Champion!",
+  "spoken": "Level 10. Piano Champion!",
+  "settings": "kokoro-v1.0/af_heart/1.0/48k"
+ },
  "b2bae8fa": {
   "text": "New song: Big Rooster Walk!",
   "spoken": "New song: Big Rooster Walk!",
@@ -5377,6 +5417,11 @@
  "b394fa4e": {
   "text": "You have 75 eggs.",
   "spoken": "You have 75 eggs.",
+  "settings": "kokoro-v1.0/af_heart/1.0/48k"
+ },
+ "b3a7d728": {
+  "text": "Ear game! Start where the finger points.",
+  "spoken": "Ear game! Start where the finger points.",
   "settings": "kokoro-v1.0/af_heart/1.0/48k"
  },
  "b407eea1": {
@@ -5534,11 +5579,6 @@
   "spoken": "This is Spring Chicks.",
   "settings": "kokoro-v1.0/af_heart/1.0/48k"
  },
- "b9271c5a": {
-  "text": "Pick a nest!",
-  "spoken": "Pick a nest!",
-  "settings": "kokoro-v1.0/af_heart/1.0/48k"
- },
  "b951ea23": {
   "text": "That's 52 days in a row!",
   "spoken": "That's 52 days in a row!",
@@ -5557,6 +5597,11 @@
  "b9dfd24c": {
   "text": "New song: Au Clair de la Lune!",
   "spoken": "New song: Au Clair de la Lune!",
+  "settings": "kokoro-v1.0/af_heart/1.0/48k"
+ },
+ "ba0b569f": {
+  "text": "Level 1. Hello, Keys!",
+  "spoken": "Level 1. Hello, Keys!",
   "settings": "kokoro-v1.0/af_heart/1.0/48k"
  },
  "ba902b96": {
@@ -6334,6 +6379,16 @@
   "spoken": "You have 26 eggs.",
   "settings": "kokoro-v1.0/af_heart/1.0/48k"
  },
+ "d38fc401": {
+  "text": "Level 5. New Places!",
+  "spoken": "Level 5. New Places!",
+  "settings": "kokoro-v1.0/af_heart/1.0/48k"
+ },
+ "d397c736": {
+  "text": "Level 2. Five Finger Friends!",
+  "spoken": "Level 2. Five Finger Friends!",
+  "settings": "kokoro-v1.0/af_heart/1.0/48k"
+ },
  "d3985e63": {
   "text": "You have 137 eggs.",
   "spoken": "You have 137 eggs.",
@@ -6927,11 +6982,6 @@
  "e63f3364": {
   "text": "That's 33 days in a row!",
   "spoken": "That's 33 days in a row!",
-  "settings": "kokoro-v1.0/af_heart/1.0/48k"
- },
- "e6487880": {
-  "text": "Black key jam! Pick a groove, then play any black keys. I will record it!",
-  "spoken": "Black key jam! Pick a groove, then play any black keys. I will record it!",
   "settings": "kokoro-v1.0/af_heart/1.0/48k"
  },
  "e6ecfebd": {

@@ -29,9 +29,10 @@ const { chromium } = require('playwright');
   check(await page.evaluate(() => document.querySelector('#jamKb').classList.contains('bgroups')), 'black keys are colored');
   await page.click('#jam [data-groove=slow]'); await page.waitForTimeout(800);
   check(await page.evaluate(() => window.__cp.jam.J.groove?.id === 'slow' && window.__cp.recs.on), 'groove plays and recording started by itself');
-  for (const m of [66, 68, 70, 73, 75]) { await page.evaluate((m) => window.__cp.noteIn(m, 'tap'), m); await page.waitForTimeout(150); }
+  // a real jam: eight keys or more (JAM_KEEP) is kept by itself
+  for (const m of [66, 68, 70, 73, 75, 73, 70, 68]) { await page.evaluate((m) => window.__cp.noteIn(m, 'tap'), m); await page.waitForTimeout(150); }
   await page.screenshot({ path: `${out}/jam.png` });
-  check(await page.evaluate(() => window.__cp.jam.J.notes === 5), 'notes reach the jam');
+  check(await page.evaluate(() => window.__cp.jam.J.notes === 8), 'notes reach the jam');
   await page.click('#jam [data-groove=slow]'); await page.waitForTimeout(300);
   check(await page.evaluate(() => !window.__cp.jam.J.groove && !window.__cp.recs.on), 'tapping the groove again stops it');
   await page.click('#jam [data-go=learn]'); await page.waitForTimeout(200);
@@ -39,12 +40,29 @@ const { chromium } = require('playwright');
   const saved = await page.evaluate(() => [...document.querySelectorAll('#recCards .reccard .t')].map((e) => e.textContent));
   check(saved.includes('Black-key Jam'), `jam saved in My Songs ${JSON.stringify(saved)}`);
 
-  // leaving mid-jam saves too
+  const n1 = (await page.evaluate(() => { window.__cp.show('recs'); return document.querySelectorAll('#recCards .reccard').length; }));
+  // a one-note visit is not kept
   await page.evaluate(() => window.__cp.show('jam')); await page.waitForTimeout(200);
   await page.click('#jam [data-groove=fast]'); await page.waitForTimeout(300);
   await page.evaluate(() => window.__cp.noteIn(66, 'tap')); await page.waitForTimeout(200);
   await page.evaluate(() => window.__cp.show('learn')); await page.waitForTimeout(300);
-  check(await page.evaluate(() => !window.__cp.jam.J.beat && !window.__cp.recs.on), 'leaving stops the groove and saves');
+  check(await page.evaluate(() => !window.__cp.jam.J.beat && !window.__cp.recs.on), 'leaving stops the groove and the recording');
+  const n2 = await page.evaluate(() => { window.__cp.show('recs'); return document.querySelectorAll('#recCards .reccard').length; });
+  check(n2 === n1, `a one-note jam is not saved (${n1} -> ${n2})`);
+  // a second real jam the same day is not kept by itself either
+  await page.evaluate(() => window.__cp.show('jam')); await page.waitForTimeout(200);
+  for (let i = 0; i < 10; i++) { await page.evaluate((m) => window.__cp.noteIn(m, 'tap'), 66 + (i % 3) * 2); await page.waitForTimeout(80); }
+  await page.evaluate(() => window.__cp.show('learn')); await page.waitForTimeout(300);
+  const n3 = await page.evaluate(() => { window.__cp.show('recs'); return document.querySelectorAll('#recCards .reccard').length; });
+  check(n3 === n1, `one jam a day is kept by itself (${n1} -> ${n3})`);
+  // but a jam recorded with the 🔴 button is the kid's choice: kept
+  await page.evaluate(() => window.__cp.show('jam')); await page.waitForTimeout(200);
+  await page.click('#jamRec'); await page.waitForTimeout(200); // stops the jam's own recording (nothing played: dropped)
+  await page.click('#jamRec'); await page.waitForTimeout(200); // starts the kid's recording
+  for (const m of [66, 68]) { await page.evaluate((m) => window.__cp.noteIn(m, 'tap'), m); await page.waitForTimeout(120); }
+  await page.evaluate(() => window.__cp.show('learn')); await page.waitForTimeout(300);
+  const n4 = await page.evaluate(() => { window.__cp.show('recs'); return document.querySelectorAll('#recCards .reccard').length; });
+  check(n4 === n1 + 1, `a 🔴 recording is kept (${n1} -> ${n4})`);
 
   check(!errs.length, `no page errors ${errs.join(' | ')}`);
   await browser.close();

@@ -708,6 +708,18 @@ body.midi #mic:not(.on){opacity:.6}
 .lvjump .jump:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.2)}
 .lvrow .card .orig{font-size:max(12px,min(2.4vh,1.7vw));color:#6b5a48}
 .card .t + .orig{color:#6b5a48}
+/* round 2: play-in-time lesson steps: a smaller keyboard, so the staff (and a grand staff most of all) is big */
+#lesson .stage.rhythm .kbwrap{flex-basis:24%;min-height:110px}
+#lesson .stage.rhythm.laneOn .lane{flex-grow:.45}
+#lesson .stage.rhythm.laneOn .staffcard{flex-grow:2}
+#lesson .stage.rhythm.grand .kbwrap{flex-basis:22%}
+#lesson .stage.rhythm.nostaff.laneOn .lane{flex-grow:1}
+#lesson .stage.rhythm.nostaff .kbwrap{flex-basis:42%}
+/* nests are numbered in order, like the levels on the map; room for the next one's pulse at the edges */
+.nests .card .num{position:absolute;top:8px;left:10px;width:min(6vh,4.4vw);height:min(6vh,4.4vw);border-radius:50%;background:var(--accent);color:#fff;font-weight:700;font-size:min(3.6vh,2.6vw);display:flex;align-items:center;justify-content:center}
+.reclist.nests{padding-left:2vw;padding-right:2vw}
+/* tool buttons stay at least 44 px in portrait */
+:is(#lesson,#quiz,#ear,#rush,#beat,#fresh,#jam) .coach .tools .btn.round{min-width:44px;min-height:44px}
 </style>
 </head>
 <body>

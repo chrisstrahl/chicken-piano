@@ -14,6 +14,12 @@ home screen (or 📊 in the coop) for 3 seconds and scroll to 🆕 What's new.
 
 ## 4 December 2026
 
+- 🎵 **A song after a level's lessons**: after the last lesson of a level, the arrow now opens one of that level's songs you haven't played yet (or the one with the fewest eggs), instead of the next level's lesson list.
+- 🔍 **Bigger music in play-in-time lessons**: the keyboard is a bit smaller in these steps so the staff, and the two-hand staff most of all, is drawn bigger. Level 1's High and Low no longer shows a bass staff before the staff is taught: only the falling notes.
+- 🎁 **Mystery Melodies uses open songs only**: the answers never include a locked song. A brand new player may see two pictures instead of three until more songs open.
+- 🔢 **Numbered nests**: every game's nests are numbered in order, and the chicken says "Start where the finger points."
+- ⚫ **Fewer jam recordings**: Black-key Jam now keeps a jam by itself only when it was a real jam (8 notes or more), and only one a day. A jam recorded with the 🔴 button is always kept.
+- 🗣️ **Level names out loud**: opening a level from the map, or with the arrows, says its name. Lesson and game buttons stay big enough to tap when the iPad is upright.
 - 🎤 **Asking for the microphone, gentler**: the chicken now asks a kid to tap the microphone three times at most, so a kid who plays by tapping the screen isn't asked on every song. The ask no longer puts a bubble over the screen: the 🎤 button itself pulses and shows a little piano picture.
 - 🎤 **Clearer microphone problems**: when there is no microphone, or another app is using it, the message says so in a few plain words and the chicken says to tap the keys on the screen.
 - ▶️ **Keep going plays songs too**: after a level's last lesson, the green button offers that level's songs (one the kid hasn't played yet first) until two of them have eggs, then the next level's first lesson.

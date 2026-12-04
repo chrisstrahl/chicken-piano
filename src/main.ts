@@ -1,5 +1,5 @@
 import { SONGS, LEVELS, PRAISE, COLORS, BEATS, letterOf, nameOf, isBlack, parse, songById, songsForLevel, setUserSongs, userSongs, setPrivateSongs } from './music.js';
-import { coop, openSongsAsk, letsPlay, oopsFind, songDone, lessonDone, noteWords, whoPlays, pickChicken, hello, removeAsk, dayEgg, NAMES_REAL, NAMES_CHICKEN, dayTalk, SPEED_WORDS, BEAT_START, ECHO_START, ECHO_AGAIN, RHYTHM_TURN, RHYTHM_AGAIN, RHYTHM_GOOD, RHYTHM_OK, RHYTHM_HOLD, RHYTHM_SHH, LEARN_CATS, EAR_HINT, NEW_SONGS, SPOT_START, SPOT_FASTER, SPOT_AGAIN, SPOT_FIXED, UNDO_BACK } from './lines.js';
+import { coop, openSongsAsk, letsPlay, oopsFind, songDone, lessonDone, noteWords, whoPlays, pickChicken, hello, removeAsk, dayEgg, NAMES_REAL, NAMES_CHICKEN, dayTalk, SPEED_WORDS, BEAT_START, ECHO_START, ECHO_AGAIN, RHYTHM_TURN, RHYTHM_AGAIN, RHYTHM_GOOD, RHYTHM_OK, RHYTHM_HOLD, RHYTHM_SHH, LEARN_CATS, EAR_HINT, NEW_SONGS, levelIntro, SPOT_START, SPOT_FASTER, SPOT_AGAIN, SPOT_FIXED, UNDO_BACK } from './lines.js';
 import { HAND_WORDS, CLEF_WORDS, LETTER_WORDS, BACK_TO_NORMAL, FROM_THE_TOP, NO_NOTES, TOO_MANY_KEYS } from './lines.js';
 import { setRealNames, realNames, songName, otherName, spokenName } from './names.js';
 import { startAudio, playNote, noteDown, noteUp, playSequence, cluck, peck, bawk, silly, say, stopTalking, preloadVoice, startBeat } from './audio.js';
@@ -51,6 +51,7 @@ type Progress = {
   games?: Record<string, number>; rushBest?: Record<string, number>;
   missed?: Record<string, number>; // note name -> wrong keys when it was wanted (songs, Fresh Tunes), for the grown-ups' page
   lessonAt?: { id: string; step: number; day: string }; // the step a kid backed out of today, to pick up again
+  jamDay?: string; // the day Black-key Jam last kept a jam by itself (one a day)
 };
 // a key to press now in a song, and which hand's note it belongs to
 type Need = Pitch & { part: Part; i: number };
@@ -147,10 +148,10 @@ let onRelease: ((m: number) => void) | null = null; // ...and for a tapped key b
 let leaveHooks: (() => void)[] = [];
 let gen = 0; // bumps on every screen or step change, so late callbacks know they are stale
 function show(id: string) {
+  jam.leave(); // first: it may drop a jam that is too short to keep, before recs.leave saves it
   recs.leave(id);
   ears.leave();
   games.leave();
-  jam.leave();
   quizzes.leave();
   write.leave();
   fresh.leave();
@@ -594,6 +595,7 @@ $('#mapNodes').addEventListener('click', (e) => {
   if (!b) return;
   levelN = +b.dataset.level!;
   show('level');
+  sayLevel();
 });
 // Grown-ups: hold the key for 3 seconds to open (or close) every level (also a switch on the grown-ups' page).
 holdGate($('#btnKey'), () => {
@@ -627,8 +629,10 @@ function renderLevel() {
   $('#levelNext').style.visibility = lv.n < 10 ? '' : 'hidden';
   $('#levelNext').classList.toggle('pulse', levelDone(lv) && lv.n < 10);
 }
-$('#levelPrev').addEventListener('click', () => { levelN = Math.max(1, levelN - 1); renderLevel(); });
-$('#levelNext').addEventListener('click', () => { levelN = Math.min(10, levelN + 1); renderLevel(); });
+// the level's name is said out loud (kids who can't read it yet)
+const sayLevel = () => { const lv = LEVELS[levelN - 1]; say(levelIntro(lv.n, lv.title)); };
+$('#levelPrev').addEventListener('click', () => { levelN = Math.max(1, levelN - 1); renderLevel(); sayLevel(); });
+$('#levelNext').addEventListener('click', () => { levelN = Math.min(10, levelN + 1); renderLevel(); sayLevel(); });
 $('#levelLessons').addEventListener('click', (e) => {
   const c = (e.target as Element).closest<HTMLElement>('[data-lesson]');
   if (!c) return;
@@ -1721,14 +1725,18 @@ const parent = setupParent({
 });
 
 /* ---------- ear quizzes: Mystery Melodies, Happy or Sad (src/quizgames.ts) ---------- */
-const quizzes = setupQuizzes({ show, bubble, act, party: (...a) => party(...a), progress: () => progress, save });
+const quizzes = setupQuizzes({ show, bubble, act, party: (...a) => party(...a), progress: () => progress, save, songOpen });
 
 /* ---------- Black-key Jam (src/jam.ts) ---------- */
 const jam = setupJam({
   setInput: (f) => { onNote = f; }, noteIn, keyUp, bubble, bigLetter, act,
   micEars: () => micOn() && !midiNames.length,
-  record: (b, what) => recs.begin(b, what),
+  record: (b, what) => { const was = recs.on; recs.begin(b, what); return !was && recs.on; },
   stopRecording: () => !!recs.finish({ open: false }),
+  recOn: () => recs.on,
+  cancelRecording: () => recs.cancel(),
+  savedToday: () => progress.jamDay === dayKey(new Date()),
+  markSaved: () => { progress.jamDay = dayKey(new Date()); save(); },
 });
 recs.button($('#jamRec'), () => ({ title: 'Black-key Jam', emoji: '⚫', song: null }));
 // Learn: tapping a column's icon says what kind of games it holds
@@ -1887,6 +1895,9 @@ function renderStep() {
   $('#btnMore').style.display = s.more ? '' : 'none';
   $('#btnHear').style.display = (s as Step<'show'>).hear || s.type === 'rhythm' || (s.type === 'choice' && s.rounds.some((r) => r.hear)) ? '' : 'none';
   lessonCard.style.display = 'none';
+  lessonCard.parentElement!.classList.toggle('rhythm', s.type === 'rhythm');
+  lessonCard.parentElement!.classList.toggle('grand', s.type === 'rhythm' && !!s.lh);
+  lessonCard.parentElement!.classList.toggle('nostaff', s.type === 'rhythm' && !!s.noStaff);
   L.seqDrawn = undefined;
   choices('');
   ({ show: showStep, key: keyStep, seq: seqStep, name: namePrompt, beats: beatsPrompt, choice: choicePrompt, rhythm: rhythmStep })[s.type]();
@@ -1920,7 +1931,8 @@ function finishLesson() {
     // and lesson 1 only taught C). After the level's last lesson the arrow goes to a new song.
     next: () => {
       if (nxt) return openLesson(lv.n, L.li + 1);
-      if (newSongs.length) return openSong(newSongs[0].id, 'level');
+      const song = levelSong(lv.n);
+      if (song) return openSong(song.id, 'level');
       if (newLevel) { levelN = lv.n + 1; return show('level'); }
       show('level');
     },
@@ -2288,7 +2300,7 @@ function rhythmStep() {
   lessonKb.setHL(keys);
   lessonKb.setLetters('hl');
   if (new Set(keys.map(pc)).size === 1) expectNote(keys[0]);
-  L.seqDrawn = staff(s.staff, s, { letters: !s.lh, counts: true, lh: s.lh ? parse(s.lh) : null });
+  if (!s.noStaff) L.seqDrawn = staff(s.staff, s, { letters: !s.lh, counts: true, lh: s.lh ? parse(s.lh) : null });
   L.tries = 0;
   bubble($('#lessonBubble'), '👂 🐔');
   sayThen(s.say, rhythmDemo);
