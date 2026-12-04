@@ -107,14 +107,14 @@ export const LEVELS: Level[] = [
     n: 1, emoji: '🐣', title: 'Hello, Keys', color: '#ff8a1f',
     lessons: [
       L('findc', '🏠', 'Find C', [
-        { type: 'show', text: '⚫⚫ ⚫⚫⚫', say: 'Black keys come in twos and threes. Tap a two!', more: 'Look at the black keys. They come in groups of two, and groups of three, like little chicken families! Tap a black key in a group of two.', keys: { groups: true, letters: 'none' }, goal: 'C# D#', times: 2 },
+        { type: 'show', text: '⚫⚫ ⚫⚫⚫', say: 'Black keys come in twos and threes. Tap a two!', more: 'Look at the black keys. They come in groups of two, and groups of three, like little chicken families! Tap a black key in a group of two.', keys: { groups: true, letters: 'none' }, goal: 'C# D#', times: 2, wrong: 'Try the black keys!' },
         { type: 'show', text: '🏠 = C', say: 'C is left of the two black keys. Tap C!', more: 'C lives just to the left of the two black keys. It is the chicken coop door! Tap the glowing C.', keys: { hl: 'C C5', letters: 'hl' }, goal: 'C', times: 2 },
-        { type: 'key', targets: 'C C5 C', letters: 'none', say: 'Now find C all by yourself!', hint: 'Find the two black keys. C is right next to them, on the left.' },
+        { type: 'key', targets: 'C C5 C', letters: 'none', say: 'Now find C all by yourself!', hint: 'Find two black keys. C is just to their left.' },
       ]),
       L('de', '🦶', 'Meet D and E', [
         { type: 'show', text: 'D = middle', say: 'D is between the two black keys. Tap D.', more: 'D lives right in the middle of the two black keys, like a chick snuggled between two hens. Tap D.', keys: { hl: 'D D5', letters: 'hl' }, goal: 'D', times: 2 },
-        { type: 'show', text: 'E ➡️', say: 'E lives just to the right of the two black keys. Tap E.', keys: { hl: 'E E5', letters: 'hl' }, goal: 'E', times: 2 },
-        { type: 'key', targets: 'D E D E', letters: 'none', say: 'Find D and E!', hint: 'Look for the two black keys. D is in the middle, E is on the right.' },
+        { type: 'show', text: 'E ➡️', say: 'E is right of the two black keys. Tap E.', keys: { hl: 'E E5', letters: 'hl' }, goal: 'E', times: 2 },
+        { type: 'key', targets: 'D E D E', letters: 'none', say: 'Find D and E!', hint: 'Two black keys: D is in the middle, E on the right.' },
       ]),
       L('highlow', '🎈', 'High and Low', [
         { type: 'show', text: '🐓 ⬅️  ➡️ 🐥', say: 'Left is low, right is high. Tap one of each!', more: 'Keys on the left sound low, like a big rooster. Keys on the right sound high, like a tiny chick! Tap a low key and a high key.', keys: { hl: 'C D C5 D5 E5', letters: 'none' }, goal: 'C D E', times: 2 },
@@ -125,10 +125,10 @@ export const LEVELS: Level[] = [
           { hear: 'G:h C:h', options: ['⬆️', '⬇️'], answer: '⬇️' },
         ] },
         { type: 'show', text: '🫲 = 🐓', say: 'Left pinky on low C. Play it!', more: 'Your left hand plays the low keys, like a big rooster! Put your left pinky on low C and play it.', keys: { hl: 'C3', letters: 'hl', range: 'C3 G4' }, goal: 'C3', times: 2 },
-        { type: 'rhythm', say: 'Left hand! Play low C and hold it for four pecks. Then play it again.', staff: 'C3:w C3:w', clef: 'bass', range: 'C3 G4', tempo: 80 },
+        { type: 'rhythm', say: 'Left hand! Hold low C for four pecks. Then again!', staff: 'C3:w C3:w', clef: 'bass', range: 'C3 G4', tempo: 80 },
       ]),
       L('walk', '🐾', 'Chicken Walk', [
-        { type: 'show', text: 'C D E ➡️', say: 'Walk up the keys: C, D, E. Each step sounds a little higher. Tap the three glowing keys.', keys: { hl: 'C D E', letters: 'hl' }, hear: 'C D E', goal: 'C D E', times: 3 },
+        { type: 'show', text: 'C D E ➡️', say: 'Walk up: C, D, E. Each step sounds higher!', keys: { hl: 'C D E', letters: 'hl' }, hear: 'C D E', goal: 'C D E', times: 3 },
         { type: 'seq', say: 'Play them in order!', seqs: ['C D E', 'E D C', 'C D E D C'] },
       ]),
     ],
@@ -138,13 +138,13 @@ export const LEVELS: Level[] = [
     lessons: [
       L('abc', '🔤', 'A B C D E F G', [
         { type: 'show', text: 'A B C D E F G', say: 'Music uses seven letters, A to G. Tap some keys!', more: 'Music only uses seven letters. A, B, C, D, E, F, G. Then they start over again! Tap any keys and listen to their names.', keys: { letters: 'all' }, goal: 'C D E F G A B', times: 4 },
-        { type: 'show', text: 'C D E F G ➡️', say: 'Start on C and walk up. C, D, E, F, G. Tap them all.', keys: { hl: C_POS, letters: 'hl' }, hear: C_POS, goal: C_POS, times: 5 },
+        { type: 'show', text: 'C D E F G ➡️', say: 'Start on C and walk up: C, D, E, F, G.', keys: { hl: C_POS, letters: 'hl' }, hear: C_POS, goal: C_POS, times: 5 },
         { type: 'key', targets: 'D E G F', letters: 'all', say: 'Your turn! Find each letter.' },
       ]),
       L('fg', '🌽', 'Meet F and G', [
-        { type: 'show', text: 'F ⬅️ ⚫⚫⚫', say: 'F lives just to the left of the three black keys. Tap F.', keys: { hl: 'F', letters: 'hl', groups: true }, goal: 'F', times: 2 },
+        { type: 'show', text: 'F ⬅️ ⚫⚫⚫', say: 'F is left of the three black keys. Tap F.', keys: { hl: 'F', letters: 'hl', groups: true }, goal: 'F', times: 2 },
         { type: 'show', text: 'F ➡️ G', say: 'G is right next door to F. Tap G.', keys: { hl: 'G', letters: 'hl' }, goal: 'G', times: 2 },
-        { type: 'key', targets: 'F G F G C', letters: 'none', say: 'Find each key!', hint: 'F is next to the three black keys, on the left. G is right after F.' },
+        { type: 'key', targets: 'F G F G C', letters: 'none', say: 'Find each key!', hint: 'F is left of three black keys. G comes next.' },
       ]),
       L('fingers', '🖐️', 'Chicken Fingers', [
         { type: 'show', text: '👍 1  2  3  4  5', say: 'Thumb is one, pinky is five. Play C to G!', more: 'Your fingers have numbers! Thumb is one, then two, three, four, and your pinky is five. Put your right thumb on C and play C, D, E, F, G with fingers one to five.', keys: { hl: C_POS, letters: 'hl', fingers: true }, goal: C_POS, times: 5 },
@@ -164,8 +164,8 @@ export const LEVELS: Level[] = [
       L('steps', '👣', 'Steps and Skips', [
         { type: 'show', text: 'step = next door', say: 'The next key over is a step. Step from C to G!', more: 'Going from a key to the very next key is called a step. One little chicken step! Step up from C to G.', staff: C_POS, keys: { hl: C_POS, letters: 'hl' }, goal: C_POS, times: 5 },
         { type: 'seq', say: 'Step up, then step down!', seqs: ['C D E F G', 'G F E D C'] },
-        { type: 'show', text: 'skip = 🦘 over one', say: 'Jumping over one key is called a skip. Hop like a kangaroo! Play C, E, G. Skip, skip!', staff: 'C E G', hear: 'C E G', keys: { hl: 'C E G', letters: 'hl' }, goal: 'C E G', times: 3 },
-        { type: 'choice', say: 'Look and listen. Is it a step, a skip, or the same note?', rounds: [
+        { type: 'show', text: 'skip = 🦘 over one', say: 'Jumping over a key is a skip. Play C, E, G!', staff: 'C E G', hear: 'C E G', keys: { hl: 'C E G', letters: 'hl' }, goal: 'C E G', times: 3 },
+        { type: 'choice', say: 'Step, skip, or the same note?', rounds: [
           { staff: 'C:h D:h', hear: 'C:h D:h', options: ['👣', '🦘', '🟰'], answer: '👣' },
           { staff: 'C:h E:h', hear: 'C:h E:h', options: ['👣', '🦘', '🟰'], answer: '🦘' },
           { staff: 'E:h E:h', hear: 'E:h E:h', options: ['👣', '🦘', '🟰'], answer: '🟰' },
@@ -180,8 +180,8 @@ export const LEVELS: Level[] = [
     n: 3, emoji: '⏱️', title: 'Beat Keepers', color: '#9b5de5',
     lessons: [
       L('beats', '⏱️', 'How Long?', [
-        { type: 'show', text: '♩ = 1 👏', say: 'A filled in note with a stick is a quarter note. It gets one beat. Cluck! Play G four times.', staff: 'G G G G', hear: 'G G G G', clap: true, count: true, keys: { hl: 'G', letters: 'hl' }, goal: 'G', times: 4 },
-        { type: 'show', text: '𝅗𝅥 = 2 👏👏', say: 'A hollow note with a stick is a half note. Two beats. Clu, uck! Play G and hold it.', staff: 'G:h G:h', hear: 'G:h G:h', clap: true, count: true, keys: { hl: 'G', letters: 'hl' }, goal: 'G', times: 2 },
+        { type: 'show', text: '♩ = 1 👏', say: 'A quarter note gets one beat. Play G four times!', staff: 'G G G G', hear: 'G G G G', clap: true, count: true, keys: { hl: 'G', letters: 'hl' }, goal: 'G', times: 4 },
+        { type: 'show', text: '𝅗𝅥 = 2 👏👏', say: 'A half note gets two beats. Play G and hold it!', staff: 'G:h G:h', hear: 'G:h G:h', clap: true, count: true, keys: { hl: 'G', letters: 'hl' }, goal: 'G', times: 2 },
         { type: 'show', text: '𝅝 = 4 👏👏👏👏', say: 'A whole note gets four beats. Hold G a long time!', more: 'A hollow egg with no stick is a whole note. Four beats! Cluuuuuck! Play G and hold it a long time.', staff: 'G:w', hear: 'G:w', clap: true, count: true, keys: { hl: 'G', letters: 'hl' }, goal: 'G', times: 1 },
         { type: 'rhythm', say: 'Play with the pecks. Hold the half note!', more: 'Now play with the pecks! A quarter note gets one peck. The half note gets two, so hold it!', staff: 'G G G:h' },
         { type: 'beats', durs: ['h', 'q', 'w', 'h', 'q'], say: 'How many beats?' },
@@ -206,7 +206,7 @@ export const LEVELS: Level[] = [
           { staff: 'C:h C:h', options: ['2', '3', '4'], answer: '4' },
           { staff: 'C D E F', options: ['2', '3', '4'], answer: '4' },
         ] },
-        { type: 'rhythm', say: 'Play two measures with the pecks. Count one, two, three, four in every box!', staff: 'C D E F G:h G:h', time: '4/4' },
+        { type: 'rhythm', say: 'Play two boxes with the pecks. Count to four in each!', staff: 'C D E F G:h G:h', time: '4/4' },
       ]),
       L('clap', '👏', 'Clap and Play', [
         { type: 'rhythm', say: 'Listen to the rhythm, then play it on C. Short, short, long!', staff: 'C C C:h' },
@@ -232,11 +232,11 @@ export const LEVELS: Level[] = [
         { type: 'name', notes: 'E G C D F', pool: 'CDEFG', say: 'What note is this?' },
       ]),
       L('lines', '📝', 'Line Notes', [
-        { type: 'show', text: 'E G B D F', say: 'The notes on the lines are E, G, B, D, F. Remember: Every Good Chick Does Fine! Play them going up.', staff: 'E G B D5 F5', keys: { hl: 'E G B D5 F5', letters: 'hl' }, goal: 'E G B D F', times: 5 },
+        { type: 'show', text: 'E G B D F', say: 'Line notes: E, G, B, D, F. Every Good Chick Does Fine!', staff: 'E G B D5 F5', keys: { hl: 'E G B D5 F5', letters: 'hl' }, goal: 'E G B D F', times: 5 },
         { type: 'name', notes: 'E G B D5 F5 G E', pool: 'EGBDF', say: 'Which line note is this?' },
       ]),
       L('spaces', '🙂', 'Space Notes', [
-        { type: 'show', text: 'F A C E', say: 'The notes in the spaces spell FACE! F, A, C, E. Play them going up.', staff: 'F A C5 E5', keys: { hl: 'F A C5 E5', letters: 'hl' }, goal: 'F A C E', times: 4 },
+        { type: 'show', text: 'F A C E', say: 'The space notes spell FACE! Play them going up.', staff: 'F A C5 E5', keys: { hl: 'F A C5 E5', letters: 'hl' }, goal: 'F A C E', times: 4 },
         { type: 'name', notes: 'F A C5 E5 A F', pool: 'FACE', say: 'Which space note is this?' },
       ]),
       L('linespace', '🔍', 'Line or Space?', [
@@ -248,7 +248,7 @@ export const LEVELS: Level[] = [
           { staff: 'D5:w', options: ['➖', '⚪'], answer: '➖' },
           { staff: 'F:w', options: ['➖', '⚪'], answer: '⚪' },
         ] },
-        { type: 'show', text: '➖⚪ step · ➖➖ skip', say: 'A step is next door. A skip jumps one. Play E and F, then E and G.', more: 'On the staff, a step goes from a line to the very next space. A skip goes from a line to the next line, or a space to the next space. Play E, F, then E, G.', staff: 'E:h F:h E:h G:h', keys: { hl: 'E F G', letters: 'hl' }, goal: 'E F G', times: 4 },
+        { type: 'show', text: '➖⚪ step · ➖➖ skip', say: 'Step: next door. Skip: jump one. Play E F, E G.', more: 'On the staff, a step goes from a line to the very next space. A skip goes from a line to the next line, or a space to the next space. Play E, F, then E, G.', staff: 'E:h F:h E:h G:h', keys: { hl: 'E F G', letters: 'hl' }, goal: 'E F G', times: 4 },
         { type: 'choice', say: 'Step, skip, or the same note?', rounds: [
           { staff: 'E:h G:h', options: ['👣', '🦘', '🟰'], answer: '🦘' },
           { staff: 'A:h B:h', options: ['👣', '🦘', '🟰'], answer: '👣' },
@@ -257,7 +257,7 @@ export const LEVELS: Level[] = [
           { staff: 'C5:h B:h', options: ['👣', '🦘', '🟰'], answer: '👣' },
           { staff: 'F:h A:h', options: ['👣', '🦘', '🟰'], answer: '🦘' },
         ] },
-        { type: 'seq', read: true, say: 'No letters this time! Start on a landmark, then follow the steps and skips.', seqs: ['G A B', 'G F E', 'C E G', 'G B D5', 'C D E C'] },
+        { type: 'seq', read: true, say: 'No letters! Start on a landmark, then step and skip.', seqs: ['G A B', 'G F E', 'C E G', 'G B D5', 'C D E C'] },
       ]),
     ],
   },
@@ -283,7 +283,7 @@ export const LEVELS: Level[] = [
         { type: 'seq', say: 'Left thumb on middle C. Walk down, then up!', more: 'Low notes are easy for your left hand! Put your left thumb on middle C and walk down. Then walk back up.', seqs: ['C B3 A3 G3', 'G3 A3 B3 C'], range: 'C3 E5' },
       ]),
       L('gpos', '🤚', 'G Position', [
-        { type: 'show', text: '👍 on G', say: 'Move your hand! Put your thumb on G, and your fingers on G, A, B, C, D. Play them all.', keys: { hl: 'G A B C5 D5', letters: 'hl' }, goal: 'G A B C D', times: 5 },
+        { type: 'show', text: '👍 on G', say: 'Move your thumb to G. Play G, A, B, C, D!', keys: { hl: 'G A B C5 D5', letters: 'hl' }, goal: 'G A B C D', times: 5 },
         { type: 'seq', say: 'Play up and down in G position!', seqs: ['G A B C5 D5', 'D5 C5 B A G'] },
         { type: 'show', text: '2 3 4 5', say: 'Count both notes to name a jump. Play them!', more: 'Count how far a jump goes. Count both notes! C to D is a second. C to E is a third. C to F is a fourth. C to G is a fifth. Play them.', staff: 'C:h D:h C:h E:h C:h F:h C:h G:h', hear: 'C:h D:h C:h E:h C:h F:h C:h G:h', keys: { hl: 'C D E F G', letters: 'hl' }, goal: 'D E F G', times: 4 },
         { type: 'choice', say: 'How far is the jump? Count both notes!', rounds: [
@@ -301,7 +301,7 @@ export const LEVELS: Level[] = [
     n: 6, emoji: '💃', title: 'Waltz and Volume', color: '#ffcc00',
     lessons: [
       L('loud', '📢', 'Loud and Soft', [
-        { type: 'show', text: 'f 🐓  p 🐥', say: 'f is loud, p is soft. Play C loud, then soft!', more: 'f means forte, play loud like a rooster! p means piano, play soft like a sleepy chick. Listen, then play C loud and soft.', hear: 'C:h C:h', hearVel: [1, 0.25], keys: { hl: 'C', letters: 'hl' }, goal: 'C', times: 2 },
+        { type: 'show', text: 'f 🐓  p 🐥', say: 'f is loud, p is soft. Listen! Then play C twice.', more: 'f means forte, play loud like a rooster! p means piano, play soft like a sleepy chick. Listen, then play C loud and soft.', hear: 'C:h C:h', hearVel: [1, 0.25], keys: { hl: 'C', letters: 'hl' }, goal: 'C', times: 2 },
         { type: 'choice', say: 'Loud or soft?', rounds: [
           { hear: 'C E G', vel: 1, options: ['🐓 f', '🐥 p'], answer: '🐓 f' },
           { hear: 'C E G', vel: 0.2, options: ['🐓 f', '🐥 p'], answer: '🐥 p' },
@@ -316,15 +316,15 @@ export const LEVELS: Level[] = [
           { staff: 'C E G C', time: '4/4', options: ['3', '4'], answer: '4' },
           { staff: 'G:hd', time: '3/4', options: ['3', '4'], answer: '3' },
         ] },
-        { type: 'rhythm', say: 'Waltz with the pecks! One, two, three. Then hold the last C for all three.', staff: 'C E G C:hd', time: '3/4', tempo: 84 },
+        { type: 'rhythm', say: 'Waltz with the pecks! Hold the last C for three.', staff: 'C E G C:hd', time: '3/4', tempo: 84 },
       ]),
       L('dotted', '🥚', 'Dotted Half Note', [
         { type: 'show', text: '𝅗𝅥. = 3', say: 'A dot makes it longer: three beats! Hold G.', more: 'A dot makes a note longer. A dotted half note gets three beats. Play G and hold it, one, two, three!', staff: 'G:hd', time: '3/4', hear: 'G:hd', clap: true, count: true, keys: { hl: 'G', letters: 'hl' }, goal: 'G', times: 2 },
-        { type: 'rhythm', say: 'Hold G for three pecks. Then E for two, and one more E.', staff: 'G:hd E:h E', time: '3/4', tempo: 84 },
+        { type: 'rhythm', say: 'Hold G for three pecks, E for two, then E.', staff: 'G:hd E:h E', time: '3/4', tempo: 84 },
         { type: 'beats', durs: ['hd', 'h', 'q', 'hd', 'w'], say: 'How many beats?' },
       ]),
       L('tempo', '🐇', 'Fast and Slow', [
-        { type: 'show', text: '🐇 fast  🐢 slow', say: 'Tempo is how fast. Play C, D, E fast, then slow!', more: 'Tempo means how fast the music goes. Some songs run like a bunny, some walk like a turtle. Play C, D, E fast, then slow.', hear: 'C D E', keys: { hl: 'C D E', letters: 'hl' }, goal: 'C D E', times: 6 },
+        { type: 'show', text: '🐇 fast  🐢 slow', say: 'Tempo is how fast. Listen! Then play C, D, E.', more: 'Tempo means how fast the music goes. Some songs run like a bunny, some walk like a turtle. Play C, D, E fast, then slow.', hear: 'C D E', keys: { hl: 'C D E', letters: 'hl' }, goal: 'C D E', times: 6 },
         { type: 'choice', say: 'Fast or slow?', rounds: [
           { hear: 'C D E F G', tempo: 180, options: ['🐇', '🐢'], answer: '🐇' },
           { hear: 'C D E F G', tempo: 55, options: ['🐇', '🐢'], answer: '🐢' },
@@ -339,11 +339,11 @@ export const LEVELS: Level[] = [
     lessons: [
       L('eighths', '🐤', 'Eighth Notes', [
         { type: 'show', text: '♫ = 1 beat', say: 'Two eighth notes make one beat. Play C eight quick times!', more: 'Two eighth notes holding hands make one beat. Say chick-en, chick-en! Play C eight quick times.', staff: 'C:8 C:8 C:8 C:8 C:8 C:8 C:8 C:8', hear: 'C:8 C:8 C:8 C:8 C:8 C:8 C:8 C:8', keys: { hl: 'C', letters: 'hl' }, goal: 'C', times: 8 },
-        { type: 'rhythm', say: 'Two eighth notes fit in one peck. Chick, en! Play C, then chick en, then hold.', staff: 'C C:8 C:8 C:h', tempo: 60 },
+        { type: 'rhythm', say: 'Two eighth notes fit in one peck. Chick, en!', staff: 'C C:8 C:8 C:h', tempo: 60 },
         { type: 'beats', durs: ['8', 'q', 'h', '8', 'w'], say: 'How many beats?' },
       ]),
       L('count8', '🔢', 'One-and, Two-and', [
-        { type: 'show', text: '1 & 2 & 3 & 4 &', say: 'Count eighth notes with and: one and two and three and four and! Play these notes.', staff: 'C:8 D:8 E:8 F:8 G:h', hear: 'C:8 D:8 E:8 F:8 G:h', count: true, keys: { hl: C_POS, letters: 'hl' }, goal: C_POS, times: 5 },
+        { type: 'show', text: '1 & 2 & 3 & 4 &', say: 'Count eighths with and: one and two and! Play them.', staff: 'C:8 D:8 E:8 F:8 G:h', hear: 'C:8 D:8 E:8 F:8 G:h', count: true, keys: { hl: C_POS, letters: 'hl' }, goal: C_POS, times: 5 },
         { type: 'choice', say: 'How many beats in all?', rounds: [
           { staff: 'C:8 C:8', options: ['1', '2', '3'], answer: '1' },
           { staff: 'C:8 C:8 C', options: ['1', '2', '3'], answer: '2' },
@@ -374,14 +374,14 @@ export const LEVELS: Level[] = [
     lessons: [
       L('sharp', '♯', 'Sharps', [
         { type: 'show', text: '♯ = up ➡️', say: 'Sharp means one key up. Tap C sharp!', more: 'A sharp sign means play the very next key up, to the right. C sharp is the black key just right of C! Tap C sharp.', staff: 'C:h C#:h', keys: { hl: 'C#', letters: 'hl' }, goal: 'C#', times: 2 },
-        { type: 'key', targets: 'C# F# G# D#', letters: 'none', say: 'Find each sharp!', hint: 'Find the white key with that letter, then go one key to the right.' },
+        { type: 'key', targets: 'C# F# G# D#', letters: 'none', say: 'Find each sharp!', hint: 'Find that white key, then go one key right.' },
       ]),
       L('flat', '♭', 'Flats', [
         { type: 'show', text: '♭ = down ⬅️', say: 'Flat means one key down. Tap B flat!', more: 'A flat sign means play the very next key down, to the left. B flat is the black key just left of B! Tap B flat.', staff: 'B:h Bb:h', keys: { hl: 'Bb', letters: 'hl' }, goal: 'A#', times: 2 },
-        { type: 'key', targets: 'Bb Eb Ab Db', letters: 'none', say: 'Find each flat!', hint: 'Find the white key with that letter, then go one key to the left.' },
+        { type: 'key', targets: 'Bb Eb Ab Db', letters: 'none', say: 'Find each flat!', hint: 'Find that white key, then go one key left.' },
       ]),
       L('halfwhole', '👟', 'Half and Whole Steps', [
-        { type: 'show', text: '½ next · 1 skip one', say: 'A half step is next door. A whole step skips one. Play E and F, then C and D.', more: 'A half step is the very next key, black or white. A whole step skips one key. E to F is a half step. C to D is a whole step. Play E, F, then C, D.', keys: { hl: 'C D E F', letters: 'hl' }, goal: 'C D E F', times: 4 },
+        { type: 'show', text: '½ next · 1 skip one', say: 'Half step: next door. Whole step: skip one. Play them!', more: 'A half step is the very next key, black or white. A whole step skips one key. E to F is a half step. C to D is a whole step. Play E, F, then C, D.', keys: { hl: 'C D E F', letters: 'hl' }, goal: 'C D E F', times: 4 },
         { type: 'choice', say: 'Half step or whole step?', rounds: [
           { hl: 'E F', hear: 'E F', options: ['½', '1'], answer: '½' },
           { hl: 'C D', hear: 'C D', options: ['½', '1'], answer: '1' },
@@ -406,12 +406,12 @@ export const LEVELS: Level[] = [
     lessons: [
       L('bass', '🐻', 'Bass Clef', [
         { type: 'show', text: '𝄢 = low', say: 'The bass clef is for low notes. Play low F!', more: 'This is the bass clef. It is for low notes, usually played by your left hand. Its two dots hug the F line! Play low F.', staff: 'F3:w', clef: 'bass', keys: { hl: 'F3', letters: 'hl', range: 'C3 C5' }, goal: 'F', times: 2 },
-        { type: 'show', text: 'C D E F G', say: 'Here are C, D, E, F, G down low, on the bass staff. Play them with your left hand.', staff: 'C3 D3 E3 F3 G3', clef: 'bass', keys: { hl: 'C3 D3 E3 F3 G3', letters: 'hl', fingers: 'lh', range: 'C3 C5' }, goal: C_POS, times: 5 },
-        { type: 'rhythm', say: 'Left hand, play with the pecks. C, E, G, then hold C for two.', staff: 'C3 E3 G3 E3 C3:h R:h', clef: 'bass', range: 'C3 C5' },
+        { type: 'show', text: 'C D E F G', say: 'Low C, D, E, F, G on the bass staff. Left hand!', staff: 'C3 D3 E3 F3 G3', clef: 'bass', keys: { hl: 'C3 D3 E3 F3 G3', letters: 'hl', fingers: 'lh', range: 'C3 C5' }, goal: C_POS, times: 5 },
+        { type: 'rhythm', say: 'Left hand with the pecks: C, E, G, then hold C.', staff: 'C3 E3 G3 E3 C3:h R:h', clef: 'bass', range: 'C3 C5' },
       ]),
       L('bassnotes', '🎯', 'Bass Notes', [
-        { type: 'show', text: 'G B D F A', say: 'On the bass staff, the line notes are G, B, D, F, A. Good Burritos Don\'t Fall Apart! Play low G.', staff: 'G2 B2 D3 F3 A3', clef: 'bass', keys: { hl: 'G3', letters: 'hl', range: 'C3 C5' }, goal: 'G', times: 1 },
-        { type: 'show', text: 'A C E G', say: 'The space notes on the bass staff are A, C, E, G. All Cows Eat Grass! Play C, E and G.', staff: 'A2 C3 E3 G3', clef: 'bass', keys: { hl: 'C3 E3 G3', letters: 'hl', range: 'C3 C5' }, goal: 'C E G', times: 3 },
+        { type: 'show', text: 'G B D F A', say: 'Bass lines: G, B, D, F, A. Good Burritos Don\'t Fall Apart!', staff: 'G2 B2 D3 F3 A3', clef: 'bass', keys: { hl: 'G3', letters: 'hl', range: 'C3 C5' }, goal: 'G', times: 1 },
+        { type: 'show', text: 'A C E G', say: 'Bass spaces: A, C, E, G. All Cows Eat Grass!', staff: 'A2 C3 E3 G3', clef: 'bass', keys: { hl: 'C3 E3 G3', letters: 'hl', range: 'C3 C5' }, goal: 'C E G', times: 3 },
         { type: 'name', notes: 'C3 E3 G3 D3 F3 A3 B3', pool: 'CDEFGAB', clef: 'bass', say: 'What low note is this?', range: 'C3 C5' },
       ]),
       L('lefthand', '🤚', 'Left Hand C', [
@@ -428,8 +428,8 @@ export const LEVELS: Level[] = [
           { staff: 'E5', options: ['𝄞', '𝄢'], answer: '𝄞' },
           { staff: 'F3', clef: 'bass', options: ['𝄞', '𝄢'], answer: '𝄢' },
         ] },
-        { type: 'rhythm', say: 'Hands take turns! Your right hand plays C, E, G. Then your left hand plays low C.', staff: 'C E G R:q', lh: 'R:q R:q R:q C3', play: 'C E G C3', range: 'C3 C5' },
-        { type: 'rhythm', say: 'Now both hands at once! Your left hand holds low C while your right hand walks up C, D, E, F.', staff: 'C D E F', lh: 'C3:w', play: 'C3+C D E F', range: 'C3 C5', tempo: 66 },
+        { type: 'rhythm', say: 'Take turns! Right hand: C, E, G. Left hand: low C.', staff: 'C E G R:q', lh: 'R:q R:q R:q C3', play: 'C E G C3', range: 'C3 C5' },
+        { type: 'rhythm', say: 'Both hands! Left holds low C. Right walks up!', staff: 'C D E F', lh: 'C3:w', play: 'C3+C D E F', range: 'C3 C5', tempo: 66 },
       ]),
     ],
   },
@@ -441,15 +441,16 @@ export const LEVELS: Level[] = [
         { type: 'seq', say: 'Up the scale and back down!', seqs: ['C D E F G A B C5', 'C5 B A G F E D C'] },
       ]),
       L('chordc', '🎶', 'The C Chord', [
-        { type: 'show', text: 'C + E + G', say: 'A chord is notes played together. The C chord is C, E and G, skipping a key each time. Play C, E, G.', staff: 'C+E+G:w', hear: 'C+E+G:w', keys: { hl: 'C E G', letters: 'hl' }, goal: 'C E G', times: 3 },
+        { type: 'show', text: 'C E G', say: 'The C chord is C, E, G. Skip a key each time!', more: 'A chord is notes played together. The C chord is C, E and G, skipping a key each time. Play C, E, G.', staff: 'C+E+G:w', hear: 'C+E+G:w', keys: { hl: 'C E G', letters: 'hl' }, goal: 'C E G', times: 3 },
+        { type: 'show', text: 'C + E + G', say: 'A chord is notes together. Press C, E and G at once!', staff: 'C+E+G:w', hear: 'C+E+G:w', keys: { hl: 'C E G', letters: 'hl', fingers: true }, goal: 'C E G', times: 1, together: true },
         { type: 'seq', say: 'Play the C chord notes, one at a time.', seqs: ['C E G', 'G E C', 'C E G C5'] },
       ]),
       L('chordfg', '🎵', 'F and G Chords', [
-        { type: 'show', text: 'F A C · G B D', say: 'The F chord is F, A, C. The G chord is G, B, D. Same shape, just moved over! Play them.', staff: 'F+A+C5:h G+B+D5:h', hear: 'F+A+C5:h G+B+D5:h', keys: { hl: 'F A C5 G B D5', letters: 'hl' }, goal: 'F A C G B D', times: 6 },
+        { type: 'show', text: 'F A C · G B D', say: 'F chord: F, A, C. G chord: G, B, D. Same shape!', staff: 'F+A+C5:h G+B+D5:h', hear: 'F+A+C5:h G+B+D5:h', keys: { hl: 'F A C5 G B D5', letters: 'hl' }, goal: 'F A C G B D', times: 6 },
         { type: 'seq', say: 'Play each chord, one note at a time.', seqs: ['F A C5', 'G B D5', 'C E G'] },
       ]),
       L('champion', '🏆', 'Champion Quiz', [
-        { type: 'show', text: '🏆', say: 'You know so much music now! Play C, E, G, C to start the champion quiz.', keys: { hl: 'C E G C5', letters: 'hl' }, goal: 'C E G', times: 4 },
+        { type: 'show', text: '🏆', say: 'Champion quiz! Play C, E, G, C to start.', keys: { hl: 'C E G C5', letters: 'hl' }, goal: 'C E G', times: 4 },
         { type: 'name', notes: 'A F C5 E G3 D5 B', pool: 'CDEFGAB', say: 'Name this note!', range: 'C3 E5' },
         { type: 'beats', durs: ['8', 'hd', 'w', 'q', 'h'], say: 'How many beats?' },
       ]),

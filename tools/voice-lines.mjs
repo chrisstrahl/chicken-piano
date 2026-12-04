@@ -1,5 +1,5 @@
 // Lists every line the chicken can say as JSON [{id, text}], for tools/voice/render.py.
-// Sources: say/hint text in songs and lessons, templated lines in src/lines.js, and literal say('...') calls in src/.
+// Sources: say/hint/more/wrong text in songs and lessons, templated lines in src/lines.js, and literal say('...') calls in src/.
 import fs from 'node:fs';
 import { SONGS, LEVELS } from '../src/music.ts';
 import { templatedLines, lineId } from '../src/lines.ts';
@@ -9,7 +9,7 @@ const walk = (o) => {
   if (Array.isArray(o)) return o.forEach(walk);
   if (o && typeof o === 'object') {
     for (const [k, v] of Object.entries(o)) {
-      if ((k === 'say' || k === 'more' || k === 'hint') && typeof v === 'string') texts.add(v);
+      if ((k === 'say' || k === 'more' || k === 'hint' || k === 'wrong') && typeof v === 'string') texts.add(v);
       else walk(v);
     }
   }

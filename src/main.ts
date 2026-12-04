@@ -1,5 +1,5 @@
 import { SONGS, LEVELS, PRAISE, COLORS, BEATS, letterOf, nameOf, isBlack, parse, songById, songsForLevel, setUserSongs, userSongs, setPrivateSongs } from './music.js';
-import { coop, openSongsAsk, letsPlay, oopsFind, songDone, lessonDone, noteWords, whoPlays, pickChicken, hello, removeAsk, dayEgg, NAMES_REAL, NAMES_CHICKEN, dayTalk, SPEED_WORDS, BEAT_START, ECHO_START, ECHO_AGAIN, RHYTHM_TURN, RHYTHM_AGAIN, RHYTHM_GOOD, RHYTHM_OK, RHYTHM_HOLD, RHYTHM_SHH, LEARN_CATS, SPOT_START, SPOT_FASTER, SPOT_AGAIN, SPOT_FIXED } from './lines.js';
+import { coop, openSongsAsk, letsPlay, oopsFind, songDone, lessonDone, noteWords, whoPlays, pickChicken, hello, removeAsk, dayEgg, NAMES_REAL, NAMES_CHICKEN, dayTalk, SPEED_WORDS, BEAT_START, ECHO_START, ECHO_AGAIN, RHYTHM_TURN, RHYTHM_AGAIN, RHYTHM_GOOD, RHYTHM_OK, RHYTHM_HOLD, RHYTHM_SHH, LEARN_CATS, EAR_HINT, NEW_SONGS, SPOT_START, SPOT_FASTER, SPOT_AGAIN, SPOT_FIXED } from './lines.js';
 import { setRealNames, realNames, songName, otherName, spokenName } from './names.js';
 import { startAudio, playNote, noteDown, noteUp, playSequence, cluck, peck, bawk, silly, say, stopTalking, preloadVoice, startBeat } from './audio.js';
 import { BeatJudge, phrases, SPEEDS, barBeats, peckEvery, timeline } from './beat.js';
@@ -30,7 +30,7 @@ import { players, playerId, AVATARS, MAX_PLAYERS, avatarOf } from './profiles.js
 import { deletePlayerRecordings, listRecordings, makeRecorder, toTokens, guessTempo, MAX_SAVED } from './recorder.js';
 import { CHICKEN, lookOf, avatarChicken } from './chicken.js';
 import { startOffline } from './offline.js';
-import { addWin, streak, todayWins, calendar, DAILY_GOAL } from './streaks.js';
+import { addWin, streak, todayWins, calendar, dayKey, DAILY_GOAL } from './streaks.js';
 import type { Days } from './streaks.ts';
 import type { Drawn, StaffOpts } from './staff.ts';
 import type { Note, Pitch, Song, SongData, Level, LessonStep, NoteSource } from './types.ts';
@@ -45,6 +45,7 @@ type Progress = {
   open?: Record<number, boolean>; hands?: Hands; clefFlip?: boolean; realNames?: boolean; speed?: number; ears?: Record<string, number>;
   games?: Record<string, number>; rushBest?: Record<string, number>;
   missed?: Record<string, number>; // note name -> wrong keys when it was wanted (songs, Fresh Tunes), for the grown-ups' page
+  lessonAt?: { id: string; step: number; day: string }; // the step a kid backed out of today, to pick up again
 };
 // a key to press now in a song, and which hand's note it belongs to
 type Need = Pitch & { part: Part; i: number };
@@ -289,6 +290,16 @@ function renderLearn() { $('#learnLevel').textContent = currentLevel() as unknow
 
 // The coop: eggs from lessons (1 each) and songs (up to 3 each), one chick for every finished level,
 // and the practice calendar: a day's egg is laid by finishing DAILY_GOAL songs or lessons that day.
+const WEEKDAYS = ['S', 'M', 'T', 'W', 'T', 'F', 'S']; // the calendar runs Sunday to Saturday (streaks.ts)
+const CHICK_NOTES = [72, 74, 76, 77, 79, 81, 83, 84, 86, 88];
+$('#nestChicks').addEventListener('click', (e) => {
+  const c = (e.target as Element).closest<HTMLElement>('[data-chick]');
+  if (!c) return;
+  playNote(CHICK_NOTES[+c.dataset.chick!] ?? 84, 0.35);
+  peck();
+  replay(c, 'hop');
+});
+$('#nest .nestside').addEventListener('click', (e) => { if ((e.target as Element).closest('.chicken')) { cluck(2); act($('#nest .chicken'), 'happy'); } });
 const goalPips = (wins: number) => Array.from({ length: DAILY_GOAL }, (_, i) => `<i class="${i < wins ? 'on' : ''}"></i>`).join('');
 function renderNest() {
   const eggs = totalEggs();
@@ -299,7 +310,9 @@ function renderNest() {
   $('#nestTotals').innerHTML = `<span>🥚 ${eggs}</span>${chicks ? `<span>${'🐥'.repeat(chicks)}</span>` : ''}`;
   $('#nestStreak').innerHTML = `<span class="fire${days ? '' : ' off'}">🔥</span><span class="n">${days}</span>`;
   $('#nestToday').innerHTML = laid ? '<span class="egg">🥚</span>' : `<span class="pips">${goalPips(wins)}</span>`;
-  $('#nestCal').innerHTML = calendar(progress.days).map((row) => row.map((d) => `<div class="day${d.egg ? ' egg' : ''}${d.today ? ' today' : ''}${d.future ? ' future' : ''}">
+  // one chick per finished level; each one peeps a note when tapped (all of them in a row play the C scale)
+  $('#nestChicks').innerHTML = LEVELS.filter(levelDone).map((lv, i) => `<button class="chick" data-chick="${i}" aria-label="Chick">🐥</button>`).join('');
+  $('#nestCal').innerHTML = WEEKDAYS.map((d) => `<div class="wd">${d}</div>`).join('') + calendar(progress.days).map((row) => row.map((d) => `<div class="day${d.egg ? ' egg' : ''}${d.today ? ' today' : ''}${d.future ? ' future' : ''}">
     <span class="dt">${d.date}</span>${d.egg ? '<span class="em">🥚</span>' : d.today ? `<span class="pips">${goalPips(d.wins)}</span>` : ''}</div>`).join('')).join('');
   act($('#nest .chicken'), 'happy');
   cluck(2);
@@ -418,10 +431,27 @@ function renderMap() {
       <span class="num">${done ? '🐥' : lv.n}</span><span class="em">${lv.emoji}</span><span class="nm">${lv.title}</span>
       <span class="pips">${lv.lessons.map((l) => `<i class="${progress.lessons[l.id] ? 'on' : ''}"></i>`).join('')}</span></button>`;
   }).join('');
+  requestAnimationFrame(drawMapPath);
   const chicks = LEVELS.filter(levelDone).length;
   $('#mapStars').innerHTML = LEVELS.map((lv) => `<i class="${levelDone(lv) ? 'on' : lv.n === cur ? 'cur' : ''}" style="--lc:${lv.color}"></i>`).join('') + `<b>🐥 ${chicks}/10</b>`;
   $('#btnKey').classList.toggle('on', !!progress.all);
 }
+// The road from level to level (1 to 5 along the top, then back along the bottom to 10): solid up to the
+// level the kid is on, dotted after it.
+function drawMapPath() {
+  const box = $('#mapNodes');
+  const nodes = $$('.node', box);
+  if (current !== 'map' || !nodes.length) return;
+  const r0 = $('#mapPath').getBoundingClientRect();
+  const pts = nodes.map((n) => { const r = n.getBoundingClientRect(); return [r.left + r.width / 2 - r0.left, r.top + r.height / 2 - r0.top]; });
+  const cur = currentLevel();
+  const seg = (a: number[], b: number[]) => `M${a[0].toFixed(0)} ${a[1].toFixed(0)} L${b[0].toFixed(0)} ${b[1].toFixed(0)}`;
+  const done = pts.slice(1).map((p, i) => (i + 1 < cur ? seg(pts[i], p) : '')).join(' ');
+  const todo = pts.slice(1).map((p, i) => (i + 1 >= cur ? seg(pts[i], p) : '')).join(' ');
+  $('#mapPath').setAttribute('viewBox', `0 0 ${r0.width.toFixed(0)} ${r0.height.toFixed(0)}`);
+  $('#mapPath').innerHTML = `<path class="road" d="${done} ${todo}"/><path class="done" d="${done}"/><path class="todo" d="${todo}"/>`;
+}
+window.addEventListener('resize', () => requestAnimationFrame(drawMapPath));
 let levelN = 1;
 $('#mapNodes').addEventListener('click', (e) => {
   const b = (e.target as Element).closest<HTMLElement>('[data-level]');
@@ -520,8 +550,16 @@ function renderSongs() {
     ${userSongs().map(mySongCard).join('')}<button class="card addsong" data-write aria-label="Write a song"><div class="em">➕</div></button></div></div>` + LEVELS.map((lv) => `<div class="lvrow" style="--lc:${lv.color}"><div class="lvtag">${lv.n}<small>${lv.emoji}</small></div>
     ${songsForLevel(lv.n).map(songCard).join('')}</div>`).join('');
   requestAnimationFrame(moreSongs);
+  $('#songJump').innerHTML = LEVELS.map((lv) => `<button class="jump" data-jump="${lv.n}" style="--lc:${lv.color}" aria-label="Level ${lv.n}">${lv.n}</button>`).join('');
 }
 $('#songCards').addEventListener('click', songTap);
+// the level buttons above the list scroll to that level's row
+$('#songJump').addEventListener('click', (e) => {
+  const b = (e.target as Element).closest<HTMLElement>('[data-jump]');
+  if (!b) return;
+  cluck(1);
+  $$('#songCards .lvrow')[+b.dataset.jump!]?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+});
 
 /* ---------- PLAY A SONG ---------- */
 // A song is played as "events": each moment where the active hand(s) start a note. In two-hand mode an event
@@ -1272,24 +1310,7 @@ $('#btnHint').addEventListener('click', () => {
   showHint(playKb, ev.need.map((k) => k.m), ev.need[0].label, playChicken());
   armHint($('#btnHint'));
 });
-$('#btnLessonHint').addEventListener('click', () => {
-  stopHint();
-  const s = stepObj();
-  if (L.locked || L.done) return;
-  let m: number | null | undefined = null, label: string | null = null;
-  if (s.type === 'key') ({ m, label } = (parse(s.targets) as Sounding[])[L.sub]);
-  else if (s.type === 'seq') { ({ m, label } = (parse(s.seqs[L.sub]) as Sounding[])[L.seqPos]); pulse(L.seqDrawn && L.seqDrawn.cur); }
-  else if (s.type === 'show') {
-    const g = goalPcs(s);
-    const want = g.find((p) => !L.got.has(p)) ?? g[0];
-    m = ms(s.goal).find((x) => pc(x) === want);
-    label = labelFor(s, want);
-  }
-  if (m == null) return;
-  if (s.type === 'key') lessonKb.setTarget(m);
-  showHint(lessonKb, [m], label!, lessonChicken());
-  armHint($('#btnLessonHint'));
-});
+$('#btnLessonHint').addEventListener('click', () => lessonHelp(false));
 
 /* ---------- record and share ---------- */
 // Recordings are kept per player; a removed player's recordings go with them
@@ -1470,6 +1491,8 @@ const lessonCard = $('#lessonStaff');
 type LessonState = {
   lv: Level; li: number; step: number; sub: number; stopHear: (() => void) | null; locked: boolean; hits: number;
   got: Set<number>; done: boolean; echo: Note[]; seqPos: number; seqDrawn?: Drawn;
+  wrongRow?: number; // wrong keys in a row (two get help, as in songs)
+  downAt?: Record<number, number>; // chord steps: when each goal key (pitch class) was last pressed
   // rhythm steps: the scorer while the child plays, tries so far, notes played during a rest, long notes let go early,
   // and when each key was struck (to see how long it was held)
   judge?: BeatJudge | null; tries?: number; slips?: number; short?: number; pressed?: Record<number, { t: number; len: number }>;
@@ -1482,10 +1505,13 @@ const round = () => (stepObj() as Step<'choice'>).rounds[L.sub];
 function openLesson(n: number, i: number) {
   show('lesson');
   L.lv = LEVELS[n - 1]; L.li = i; L.step = 0;
+  // backed out of this lesson earlier today: pick up on the same step
+  const at = progress.lessonAt;
+  if (at && at.id === lesson().id && at.day === dayKey(new Date()) && at.step < lesson().steps.length) L.step = at.step;
   levelN = n;
   onNote = lessonInput;
   onRelease = lessonRelease;
-  leaveHooks.push(stopHear, stopHint);
+  leaveHooks.push(stopHear, stopHint, stopLessonHelp);
   preloadVoice(lesson().steps.map((st) => [st.say, st.more, (st as Step<'key'>).hint]));
   renderStep();
 }
@@ -1533,8 +1559,11 @@ function renderStep() {
   const s = stepObj();
   gen++;
   stopHear();
-  Object.assign(L, { sub: 0, locked: false, hits: 0, got: new Set(), done: false, echo: [], seqPos: 0, judge: null });
+  Object.assign(L, { sub: 0, locked: false, hits: 0, got: new Set(), done: false, echo: [], seqPos: 0, judge: null, wrongRow: 0, downAt: {} });
   expectNote(null);
+  stopLessonHelp();
+  progress.lessonAt = { id: les.id, step: L.step, day: dayKey(new Date()) };
+  save();
   $('#lessonTitle').textContent = `${les.emoji} ${les.title}`;
   $('#lessonDots').innerHTML = les.steps.map((_, i) => `<i class="${i < L.step ? 'done' : i === L.step ? 'on' : ''}"></i>`).join('');
   $('#btnNext').style.display = 'none';
@@ -1558,30 +1587,38 @@ function finishLesson() {
   const songsBefore = songsOpenIn(lv);
   const wasDone = levelDone(lv);
   progress.lessons[les.id] = true;
+  delete progress.lessonAt;
   save();
   const newSongs = songsForLevel(lv.n).slice(songsBefore, songsOpenIn(lv)).slice(0, 5);
   const hatched = !wasDone && levelDone(lv);
   const newLevel = hatched && lv.n < 10;
-  const words = lessonDone(newSongs.map(spokenName), (hatched && lv.n) as number);
+  // several new songs get one line, not one each (a level's end used to queue five)
+  const words = lessonDone(newSongs.length > 1 ? [] : newSongs.map(spokenName), (hatched && lv.n) as number);
+  if (newSongs.length > 1) words.splice(1, 0, NEW_SONGS);
   if (newSongs.length) setTimeout(() => toast(`🔓 ${newSongs.map((x) => `${x.emoji} ${songName(x)}`).join('  ')}`, 5000), 900);
   const nxt = lv.lessons[L.li + 1] && !progress.lessons[lv.lessons[L.li + 1].id] ? lv.lessons[L.li + 1] : null;
   party(1, {
     max: 1,
     chick: hatched,
     again: () => openLesson(lv.n, L.li),
+    // the next lesson first: a new song can need notes the next lessons teach (level 1's songs use C D E,
+    // and lesson 1 only taught C). After the level's last lesson the arrow goes to a new song.
     next: () => {
-      if (newSongs.length) return openSong(newSongs[0].id, 'level');
       if (nxt) return openLesson(lv.n, L.li + 1);
+      if (newSongs.length) return openSong(newSongs[0].id, 'level');
       if (newLevel) { levelN = lv.n + 1; return show('level'); }
       show('level');
     },
     words,
     day: dayWin(),
   });
+  // the last level: a much bigger party
+  if (hatched && lv.n === LEVELS.length) { const g = gen; [600, 1400, 2200, 3000].forEach((t) => setTimeout(() => g === gen && confetti(60), t)); $('#party').classList.add('champion'); leaveHooks.push(() => $('#party').classList.remove('champion')); }
 }
 function stepDone() {
   L.done = true;
   expectNote(null);
+  stopLessonHelp();
   lessonKb.setTarget(null);
   act(lessonChicken(), 'happy');
   cluck(2);
@@ -1623,9 +1660,17 @@ function showStep() {
   const g = goalPcs(s);
   if (g.length === 1) expectNote(ms(s.goal)[0]);
   bubble($('#lessonBubble'), `${s.text} ${goalHtml(s)}`);
-  sayThen(s.say, s.hear ? () => hear(s.hear, { clap: s.clap, vel: s.hearVel || 0.8 }) : null);
+  sayThen(s.say, s.hear ? () => hear(s.hear, { clap: s.clap, vel: s.hearVel || 0.8 }) : () => hopKeys(s.together ? [ms(s.goal)] : ms(s.goal).map((m) => [m])));
+  armLessonHelp();
 }
-function showInput(m: number) {
+// Act the bubble out: the keys to play hop one after the other (a chord's keys hop together)
+function hopKeys(groups: number[][]) {
+  const g = gen;
+  groups.forEach((keys, i) => setTimeout(() => { if (g === gen && !L.done) keys.forEach((m) => lessonKb.flash(m, 'hint', 600)); }, i * 450));
+}
+// a show step whose keys have no letters yet (Find C's black keys, High and Low): help in pictures, not note names
+const unnamed = (s: Step<'show'>) => (s.keys || {}).letters === 'none';
+function showInput(m: number, source: NoteSource) {
   const s = stepObj() as Step<'show'>;
   if (s.echo) {
     L.echo.push(noteOf(m, 'q'));
@@ -1635,10 +1680,21 @@ function showInput(m: number) {
   }
   if (L.done) return;
   const g = goalPcs(s);
+  if (g.includes(pc(m)) && s.together && source !== 'mic') {
+    // a chord: every goal key down within a moment of each other (the mic only hears one, so one is enough there)
+    const now = performance.now();
+    L.downAt![pc(m)] = now;
+    lessonKb.flash(m, 'good', 400);
+    L.wrongRow = 0;
+    if (!g.every((p) => now - (L.downAt![p] ?? -1e9) < CHORD_MS)) return;
+  }
   if (g.includes(pc(m))) {
-    armHint($('#btnLessonHint'));
+    armLessonHelp();
+    lessonKb.setTarget(null);
+    L.wrongRow = 0;
     lessonKb.flash(m, 'good', 400);
     act(lessonChicken(), 'peck', 300);
+    if (s.together) { L.hits = needed(s).times; g.forEach((p) => L.got.add(p)); return stepDone(); }
     L.hits++;
     L.got.add(pc(m));
     if (g.length >= 7) say(noteWords(nameOf(m)));
@@ -1653,8 +1709,62 @@ function showInput(m: number) {
     lessonKb.flash(m, 'bad', 500);
     act(lessonChicken(), 'oops');
     const want = g.find((p) => !L.got.has(p)) ?? g[0];
-    bubble($('#lessonBubble'), `${bigLetter(m)} 🙈 👉 ${bigLetter(want, labelFor(s, want))} ${goalHtml(s)}`);
+    // no letters taught yet: keep the picture, don't answer in note names
+    if (unnamed(s)) bubble($('#lessonBubble'), `🙈 ${s.text} ${goalHtml(s)}`);
+    else bubble($('#lessonBubble'), `${bigLetter(m)} 🙈 👉 ${bigLetter(want, labelFor(s, want))} ${goalHtml(s)}`);
+    lessonWrong();
   }
+}
+const CHORD_MS = 600; // a chord's keys count as together when pressed within this
+
+/* Help comes by itself, as in songs: after two wrong keys in a row, or a long wait, the chicken says what to
+   find and the key glows (solid, like a song's next key). The 🐔 button does the same at any time. */
+const LESSON_STUCK_MS = 12000;
+let lessonStuck: ReturnType<typeof setTimeout> | null = null;
+function stopLessonHelp() { clearTimeout(lessonStuck!); lessonStuck = null; }
+function armLessonHelp() {
+  armHint($('#btnLessonHint'));
+  stopLessonHelp();
+  const g = gen;
+  lessonStuck = setTimeout(() => { if (g === gen && current === 'lesson' && !L.done && !L.locked) lessonHelp(true); }, LESSON_STUCK_MS);
+}
+function lessonWrong() {
+  L.wrongRow = (L.wrongRow || 0) + 1;
+  const s = stepObj();
+  if (L.wrongRow === 2) lessonHelp(true);
+  else if (L.wrongRow === 1 && s.type === 'show' && s.wrong) say(s.wrong);
+}
+// what to find now in a key, seq or show step: the key, its name, and the words to say
+function lessonWant(): { keys: number[]; label: string; words: string } | null {
+  const s = stepObj();
+  if (s.type === 'key') { const n = (parse(s.targets) as Sounding[])[L.sub]; return { keys: [n.m], label: n.label, words: noteWords(n.label) }; }
+  if (s.type === 'seq') { const n = (parse(s.seqs[L.sub]) as Sounding[])[L.seqPos]; return n ? { keys: [n.m], label: n.label, words: noteWords(n.label) } : null; }
+  if (s.type === 'show') {
+    const g = goalPcs(s);
+    if (s.together) return { keys: ms(s.goal), label: labelFor(s, g[0]), words: unnamed(s) ? EAR_HINT : s.say };
+    const want = g.find((p) => !L.got.has(p)) ?? g[0];
+    const m = ms(s.goal).find((x) => pc(x) === want)!;
+    return { keys: [m], label: labelFor(s, want), words: unnamed(s) ? s.wrong || EAR_HINT : noteWords(labelFor(s, want)) };
+  }
+  return null;
+}
+// auto: help that came by itself says "Oops! Find D" like a song does
+function lessonHelp(auto: boolean) {
+  stopHint();
+  stopLessonHelp();
+  if (L.locked || L.done) return;
+  const w = lessonWant();
+  if (!w) return;
+  const s = stepObj();
+  if (s.type === 'seq') pulse(L.seqDrawn && L.seqDrawn.cur);
+  lessonKb.setTarget(w.keys.length > 1 ? w.keys : w.keys[0]);
+  playNote(w.keys, 0.8);
+  w.keys.forEach((m) => lessonKb.flash(m, 'hint', 1600));
+  act(lessonChicken(), 'happy', 600);
+  const named = !(s.type === 'show' && (unnamed(s) || s.together));
+  const g = gen;
+  setTimeout(() => g === gen && say(auto && named ? oopsFind(w.label) : w.words), 700);
+  armLessonHelp();
 }
 
 /* key: find each target, one at a time */
@@ -1671,7 +1781,8 @@ function keyPrompt(first: boolean) {
   lessonKb.setTarget(null); // a hint may have lit the last one
   bubble($('#lessonBubble'), `🎹 ${bigLetter(n.m, n.label)}`);
   if (first) sayThen(s.say); else say(noteWords(n.label));
-  armHint($('#btnLessonHint'));
+  L.wrongRow = 0;
+  armLessonHelp();
 }
 function keyInput(m: number) {
   const s = stepObj() as Step<'key'>;
@@ -1683,7 +1794,8 @@ function keyInput(m: number) {
   } else {
     lessonKb.flash(m, 'bad', 500);
     bubble($('#lessonBubble'), `${bigLetter(m)} 🙈 👉 ${bigLetter(n.m, n.label)}`);
-    quizWrong();
+    L.wrongRow = (L.wrongRow || 0) + 1;
+    if (L.wrongRow === 2) lessonHelp(true); else quizWrong();
   }
 }
 
@@ -1711,7 +1823,8 @@ function seqTarget() {
   expectNote(n.m);
   L.seqDrawn!.cur.setAttribute('x', (L.seqDrawn!.xs[L.seqPos] - 22) as unknown as string);
   L.seqDrawn!.noteEls.forEach((e, j) => e && e.classList.toggle('done', j < L.seqPos));
-  armHint($('#btnLessonHint'));
+  L.wrongRow = 0;
+  armLessonHelp();
   bubble($('#lessonBubble'), `${tune.map((x, j) => (j < L.seqPos ? '🥚' : j === L.seqPos ? (s.read ? '👀' : bigLetter(x.m, x.label)) : '<i class="egg0">🥚</i>')).join('')}`);
 }
 function seqInput(m: number) {
@@ -1728,6 +1841,7 @@ function seqInput(m: number) {
   } else {
     lessonKb.flash(m, 'bad', 500);
     act(lessonChicken(), 'oops');
+    lessonWrong();
   }
 }
 
@@ -1735,7 +1849,8 @@ function seqInput(m: number) {
 function namePrompt() {
   const s = stepObj() as Step<'name'>;
   const n = (parse(s.notes) as Sounding[])[L.sub];
-  if (L.sub === 0) { keyboard(true, s.range); lessonKb.setLetters('none'); sayThen(s.say); }
+  // the eggs are the answer, so no screen keyboard (the staff gets its room); a played key still answers
+  if (L.sub === 0) { keyboard(false); sayThen(s.say); }
   expectNote(n.m);
   staff(`${n.letter}${n.keys[0].acc}${n.keys[0].oct}:w`, s, { letters: false });
   bubble($('#lessonBubble'), '🤔 ❓');
@@ -1830,7 +1945,7 @@ function lessonInput(m: number, source: NoteSource) {
   if (L.locked) return;
   const s = stepObj();
   if (s.type === 'rhythm') rhythmInput(m, source);
-  else if (s.type === 'show') showInput(m);
+  else if (s.type === 'show') showInput(m, source);
   else if (s.type === 'key') keyInput(m);
   else if (s.type === 'seq') seqInput(m);
   else if (s.type === 'name') { if (pc(m) === pc((parse(s.notes) as Sounding[])[L.sub].m)) nameAnswer((parse(s.notes) as Sounding[])[L.sub].letter, $(`#lessonChoices [data-ans="${(parse(s.notes) as Sounding[])[L.sub].letter}"]`)); else { lessonKb.flash(m, 'bad', 500); quizWrong(); } }
@@ -1907,7 +2022,8 @@ function rhythmRun(demo: boolean, onEnd?: () => void) {
   // they light up or turn grey as the judge scores them
   const start = beat.t0 + per * beatMs;
   const at = new Map(tl.map((t) => [t.i, t.at]));
-  lessonLane.start({
+  // a grand staff (both hands) needs the room more than the lane does
+  if (!s.lh) lessonLane.start({
     notes, start, beatMs, per, barAt: beat.t0, letters: () => true,
     result: demo ? (i) => (performance.now() >= start + (at.get(i) || 0) * beatMs ? 'good' : null) : (i) => {
       const it = L.judge && L.judge.items.find((x) => x.i === i);
@@ -1961,8 +2077,10 @@ function rhythmFinish() {
   L.tries = (L.tries || 0) + 1;
   if (ok || L.tries >= 3) {
     stepDone();
-    bubble($('#lessonBubble'), `✅ ${score}`);
-    say(ok ? (L.short ? RHYTHM_HOLD : RHYTHM_GOOD) : RHYTHM_OK);
+    // the bubble says what the voice says: held too short gets the ⏳
+    const hold = ok && !!L.short;
+    bubble($('#lessonBubble'), `✅ ${score}${hold ? ' ⏳ ✋' : ''}`);
+    say(ok ? (hold ? RHYTHM_HOLD : RHYTHM_GOOD) : RHYTHM_OK);
     return;
   }
   const g = gen;
@@ -1998,6 +2116,7 @@ function lessonRelease(m: number) {
   const p = L.pressed && L.pressed[m];
   if (!p || stepObj().type !== 'rhythm') return;
   delete L.pressed![m];
+  if (L.done || !L.judge) return; // let go after the try ended: the result is already said
   const s = stepObj() as Step<'rhythm'>;
   const held = (performance.now() - p.t) / rhythmBeatMs(s);
   if (p.len >= 2 && held < p.len - 0.75) { L.short = (L.short || 0) + 1; bubble($('#lessonBubble'), '⏳ ✋'); }

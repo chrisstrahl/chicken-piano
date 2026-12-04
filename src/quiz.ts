@@ -45,12 +45,19 @@ const shuffle = <T>(a: T[], rnd: () => number) => { const b = a.slice(); for (le
 
 // One Mystery Melodies puzzle: the song to guess and the cards (it plus look-alikes-free others), shuffled.
 // Not the same song as the round before. rnd: Math.random, or a seeded one in tests.
-export function mysteryPuzzle(stage: MysteryStage, songs: Song[], last: string | null = null, rnd = Math.random): { answer: Song; cards: Song[] } {
-  const pool = knownSongs(songs).filter((s) => s.level >= stage.levels[0] && s.level <= stage.levels[1]);
-  const fresh = pool.filter((s) => s.id !== last);
+// played: songs this kid has finished. Tunes come from those first (any level), so the kid knows them;
+// the nest's own levels fill in when the kid has played too few.
+export function mysteryPuzzle(stage: MysteryStage, songs: Song[], last: string | null = null, rnd = Math.random, played: Set<string> = new Set()): { answer: Song; cards: Song[] } {
+  const known = knownSongs(songs);
+  const mine = known.filter((s) => played.has(s.id));
+  const nest = known.filter((s) => s.level >= stage.levels[0] && s.level <= stage.levels[1] && !played.has(s.id));
+  const emojis = new Set(mine.map((s) => s.emoji));
+  const pool = emojis.size >= stage.choices ? mine : [...mine, ...shuffle(nest, rnd)];
+  const fromMine = mine.filter((s) => s.id !== last);
+  const fresh = fromMine.length ? fromMine : pool.filter((s) => s.id !== last);
   const answer = fresh[Math.floor(rnd() * fresh.length)];
   // other cards: different emoji, so a child who can't read yet can still tell them apart
-  const others = shuffle(pool.filter((s) => s.id !== answer.id && s.emoji !== answer.emoji), rnd)
+  const others = [...shuffle(pool.filter((s) => s.id !== answer.id && s.emoji !== answer.emoji && played.has(s.id)), rnd), ...pool.filter((s) => s.id !== answer.id && s.emoji !== answer.emoji && !played.has(s.id))]
     .filter((s, i, a) => a.findIndex((x) => x.emoji === s.emoji) === i).slice(0, stage.choices - 1);
   return { answer, cards: shuffle([answer, ...others], rnd) };
 }

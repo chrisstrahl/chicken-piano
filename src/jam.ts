@@ -1,5 +1,6 @@
 // Black-key Jam (Learn → Make music): a groove loops and every black key sounds good over it (the black keys
-// are a pentatonic scale), so there are no wrong notes. Each jam records itself into My Songs.
+// are a pentatonic scale), so there are no wrong notes. Each jam records itself into My Songs, from the first
+// moment the screen opens.
 // With the microphone on, the groove is drums only, so the chicken's ears hear just the piano; with screen
 // keys or a USB keyboard it adds soft chords.
 import { playNote, say, startBeat, audioContext } from './audio.js';
@@ -117,8 +118,12 @@ export function setupJam(app: JamApp) {
     app.setInput(input);
     app.bubble($('#jamBubble'), '⚫ 🎹 🎶');
     say(JAM_START);
+    // "I will record it!": the recording is running from the start (the 🔴 shows it), so no key is lost
+    app.record($('#jamRec'), { title: 'Black-key Jam', emoji: '⚫', song: null });
   }
+  // a key after the 🔴 was tapped off starts a new recording
   function input(m: number) {
+    app.record($('#jamRec'), { title: 'Black-key Jam', emoji: '⚫', song: null });
     J.notes++;
     kb.flash(m, isBlack(m) ? 'good' : 'down', 300);
     app.act(chicken(), J.notes % 3 ? 'peck' : 'happy', 400);

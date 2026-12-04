@@ -12,6 +12,26 @@ the grown-ups' page and scroll to 🆕 What's new.
      (tests, tidying) go in one "Behind the scenes" line, or nowhere. Never type music symbols here;
      the in-app card can't draw them on iPad. -->
 
+## 4 December 2026
+
+- 🙈 **Lessons help by themselves**: after two wrong keys, or a long wait, the chicken now says which key to find and makes it glow, the same way songs do. The very first lesson no longer answers in sharps and letters it hasn't taught yet: it says "Try the black keys!" and shows the black-key picture again.
+- ➡️ **One lesson after another**: the arrow after a lesson goes to the next lesson in the level first, so a kid who just met C isn't dropped into a song that needs C, D and E. After the level's last lesson the arrow opens a new song.
+- 📌 **Lessons remember where you were**: backing out of a lesson and coming back the same day picks up on the same step.
+- 🗣️ **Shorter lesson talk**: every lesson line is now 12 words or fewer (34 were longer). The 🎓 button still gives the full explanation. A level's end says "New songs are open!" once instead of reading out every song name, and the coop says just your eggs and chicks once you have some.
+- 🎶 **Chords together**: The C Chord lesson now asks for C, E and G pressed at the same time once (with the microphone, one of them is enough, because it hears one note at a time). Loud and Soft and Fast and Slow no longer ask the kid to play loud or fast, since the app can't check that; the listening quiz that follows still teaches it.
+- 🎯 **Rhythm steps say one thing**: after a play-in-time step the bubble and the chicken's voice now agree (a note let go too early shows the hourglass and gets the "hold long notes" line).
+- 🔍 **Bigger music in lessons**: "What note is this?" quizzes hide the keyboard you don't need, so the note is drawn big. Play-in-time steps give the staff more room, and Two Hands drops the falling notes so the grand staff is readable.
+- 💡 **Hint button**: the lesson hint button is now a light bulb, the same as in songs.
+- 🎁 **Mystery Melodies**: the tunes now come from songs your kid has played (other songs fill in until there are enough). Each answer has a bigger picture and a 🔊 button that says its name, a wrong pick says which song it was, and the keyboard that had nothing to do is gone (also in Happy or Sad).
+- 👉 **Game nests**: Egg Rush, Echo Game, Twinkle Twist, Find it, Fresh Tunes, Mystery Melodies and Happy or Sad mark the next nest to play, spread the nests over the screen, and Egg Rush, Find it and Fresh Tunes say a nest's notes when it opens ("C, D, E").
+- 👂 **Echo Game**: while the chicken plays the rhythm, a big ear shows instead of an empty staff.
+- ⚫ **Black-key Jam records for real**: recording starts as soon as the jam opens, so "I will record it!" is true and no notes are lost before 🔴.
+- 📜 **Fresh Tunes**: the end of the chicken's playback no longer counts as a wrong note when the microphone hears it ringing.
+- 🗺️ **Lesson map**: a road now joins the levels in order, the chicken that marks where you are sits above the circle instead of on its name, and levels ahead are no longer greyed out (they can all be opened).
+- 🏡 **Coop**: the calendar has weekday letters and bigger dates, each baby chick peeps a note when tapped, and tapping the hen clucks. Finishing level 10 gets a crowned, golden party with extra confetti.
+- 🎵 **Songs list**: a row of level buttons at the top jumps straight to that level, and the real tune name under each title is bigger and darker.
+- 🔤 **Readable titles**: screen titles are now dark on the pale sky instead of white.
+
 ## 14 November 2026
 
 - 🎸 **Note lane in every song**: the falling notes now show in plain song play too, not just when playing with the beat. The notes wait on the orange line until the right key is played, then the next ones slide down. Tapping 👂 Listen makes them fall along with the music. Phones held sideways keep just the staff, which has more room there. (#56)
