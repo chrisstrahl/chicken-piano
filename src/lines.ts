@@ -34,12 +34,14 @@ export const oopsFind = (label: string) => `Oops! Find ${noteWords(label)}.`;
 export const openSongsAsk = (level: number) => `Open all the songs in level ${level}?`;
 export const throwAwayAsk = 'Throw this song away?';
 export const songDone = (eggs: number) => ['', 'You did it! One egg!', 'You did it! Two eggs!', 'Perfect! Three eggs!'][eggs];
-export const coop = (eggs: number, chicks: number): string[] => [
-  'This is your chicken coop!',
+// short once there are eggs: the welcome and the how-to are for an empty coop
+export const coop = (eggs: number, chicks: number): string[] => (eggs ? [
   eggs === 1 ? 'You have one egg.' : `You have ${eggs} eggs.`,
   ...(chicks ? [chicks === 1 ? 'And one baby chick.' : `And ${chicks} baby chicks.`] : []),
+] : [
+  'This is your chicken coop!',
   'Win eggs in lessons and songs. Finish a level to hatch a baby chick!',
-];
+]);
 // Speed button: snail, turtle, bunny (src/beat.ts SPEEDS)
 export const SPEED_WORDS = ['Snail speed. Nice and slow.', 'Turtle speed.', 'Bunny speed!'];
 // Play with the beat, and echo mode
@@ -68,6 +70,8 @@ export const MYSTERY_START = 'Mystery melody! Listen. Which song is it?';
 export const MOOD_START = 'Happy or sad? Listen to my music, then pick a face.';
 export const MOOD_RIGHT: Record<'happy' | 'sad', string> = { happy: 'Yes! That sounds happy. Musicians call it major.', sad: 'Yes! That sounds sad. Musicians call it minor.' };
 export const mysteryWas = (title: string) => `Yes! It was ${title}!`;
+// Mystery Melodies: the 🔊 under a song card, and a wrong pick
+export const thisIs = (title: string) => `This is ${title}.`;
 export const FRESH_START = 'Fresh tune! Nobody has played it before. Read the notes and play them!';
 export const FRESH_HEAR = 'You played a brand new tune! Listen.';
 export const SPOT_START = 'Tricky spot! Listen, then play it with the pecks. Slow first.';
@@ -95,6 +99,8 @@ export const dayTalk = (n: number, laid: boolean, wins: number): string[] => [
   ...(n > 1 ? [inARow(n)] : []),
   ...(n && !laid ? ['Play today to keep it going!'] : []),
 ];
+// a lesson opened more than one song
+export const NEW_SONGS = 'New songs are open!';
 export const LAST_LEVEL = 10;
 export const lessonDone = (newSongs: string[], finishedLevel: number): string[] => [
   'You did it! You got an egg!',
@@ -121,12 +127,12 @@ export function templatedLines(songs: Song[], levels: Level[]): string[] {
     ...levels.map((lv) => openSongsAsk(lv.n)),
     throwAwayAsk,
     ...levels.flatMap((lv) => lessonDone([], lv.n).slice(1)),
-    lessonDone([], 0)[0],
+    lessonDone([], 0)[0], NEW_SONGS,
     ...[1, 2, 3].map(songDone),
     ...SPEED_WORDS, BEAT_START, ECHO_START, ECHO_AGAIN,
     RHYTHM_TURN, RHYTHM_AGAIN, RHYTHM_GOOD, RHYTHM_OK, RHYTHM_HOLD, RHYTHM_SHH,
     EAR_PICK, EAR_START(1), EAR_START(2), EAR_HINT,
-    GAMES_PICK, RUSH_START, RUSH_BEST, CLUCK_START, JAM_START, JAM_STOP, ...LEARN_CATS, MYSTERY_START, MOOD_START, FRESH_START, FRESH_HEAR, SPOT_START, SPOT_FASTER, SPOT_AGAIN, SPOT_FIXED, WRITE_START, WRITE_SAVED, WRITE_EMPTY, WRITE_FULL, ...Object.values(MOOD_RIGHT), ...knownSongs(songs).flatMap((s) => [mysteryWas(s.title), ...(originalName(s) ? [mysteryWas(spokenTune(originalName(s)!))] : [])]), ...TWINKLE_STAGES.map((s) => twinkleStart(s.word)),
+    GAMES_PICK, RUSH_START, RUSH_BEST, CLUCK_START, JAM_START, JAM_STOP, ...LEARN_CATS, MYSTERY_START, MOOD_START, FRESH_START, FRESH_HEAR, SPOT_START, SPOT_FASTER, SPOT_AGAIN, SPOT_FIXED, WRITE_START, WRITE_SAVED, WRITE_EMPTY, WRITE_FULL, ...Object.values(MOOD_RIGHT), ...knownSongs(songs).flatMap((s) => [thisIs(s.title), ...(originalName(s) ? [thisIs(spokenTune(originalName(s)!))] : []), mysteryWas(s.title), ...(originalName(s) ? [mysteryWas(spokenTune(originalName(s)!))] : [])]), ...TWINKLE_STAGES.map((s) => twinkleStart(s.word)),
     whoPlays,
     pickChicken,
     ...AVATARS.map((a) => hello(a.name)),

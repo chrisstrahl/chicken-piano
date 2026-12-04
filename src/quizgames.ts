@@ -2,10 +2,10 @@
 // picture. Each nest is five puzzles and gives up to three eggs, like a song. Data and puzzles: src/quiz.ts.
 import { SONGS } from './music.js';
 import { playSequence, playNote, say, stopTalking, cluck } from './audio.js';
-import { makeKeyboard } from './keyboard.js';
+import { nextNest } from './games.js';
 import { MYSTERY_STAGES, MOOD_STAGES, QUIZ_ROUNDS, quizEggs, mysteryPuzzle, moodPuzzle, melodyOf, opening } from './quiz.js';
 import type { Mood } from './quiz.ts';
-import { MYSTERY_START, MOOD_START, MOOD_RIGHT, mysteryWas, ECHO_AGAIN, songDone, GAMES_PICK } from './lines.js';
+import { MYSTERY_START, MOOD_START, MOOD_RIGHT, mysteryWas, thisIs, ECHO_AGAIN, songDone, GAMES_PICK } from './lines.js';
 import { songName, spokenName } from './names.js';
 import { esc } from './dom.js';
 import type { Song } from './types';
@@ -21,12 +21,11 @@ export interface QuizApp {
   bubble: (el: HTMLElement, html: string) => void;
   act: (chicken: Element | null, cls: string, ms?: number) => void;
   party: Party;
-  progress: () => { games?: Record<string, number> };
+  progress: () => { games?: Record<string, number>; songs?: Record<string, number> };
   save: () => void;
 }
 
 export function setupQuizzes(app: QuizApp) {
-  const kb = makeKeyboard($('#quizKb'), (m: number) => playNote(m, 0.8));
   const chicken = () => document.querySelector('#quizChicken');
   const eggsOf = (id: string) => (app.progress().games || {})[id] || 0;
   const eggRow = (n: number) => [0, 1, 2].map((i) => `<span class="${i < n ? '' : 'no'}">🥚</span>`).join('');
@@ -45,8 +44,9 @@ export function setupQuizzes(app: QuizApp) {
   });
   function renderPicker() {
     $('#quizzesTitle').textContent = kind === 'mystery' ? '🎁 Mystery Melodies' : '😊 😢 Happy or Sad';
-    $('#quizCards').innerHTML = stages().map((s, i) => `<button class="card reccard gamecard${eggsOf(s.id) ? '' : ' fresh'}" data-qi="${i}">
-      <div class="em">${s.emoji}</div><div class="t">${kind === 'mystery' ? '🎵'.repeat((s as typeof MYSTERY_STAGES[number]).choices) : ({ both: '🎹 🎶', chord: '🎶', tune: '🎵 🎶' })[(s as typeof MOOD_STAGES[number]).form]}</div>
+    const nx = nextNest(stages().map((s) => s.id), eggsOf);
+    $('#quizCards').innerHTML = stages().map((s, i) => `<button class="card reccard gamecard${eggsOf(s.id) ? '' : ' fresh'}${i === nx ? ' next' : ''}" data-qi="${i}">
+      <div class="badge">${i === nx ? '👉' : ''}</div><div class="em">${s.emoji}</div><div class="t">${kind === 'mystery' ? '🎵'.repeat((s as typeof MYSTERY_STAGES[number]).choices) : ({ both: '🎹 🎶', chord: '🎶', tune: '🎵 🎶' })[(s as typeof MOOD_STAGES[number]).form]}</div>
       <div class="eggs">${eggRow(eggsOf(s.id))}</div></button>`).join('');
     say(GAMES_PICK);
   }
@@ -61,9 +61,6 @@ export function setupQuizzes(app: QuizApp) {
     const s = stages()[Q.si];
     Object.assign(Q, { round: 0, misses: 0, done: false, song: null, mood: null });
     $('#quizTitle').textContent = `${kind === 'mystery' ? '🎁' : '😊 😢'} ${s.emoji}`;
-    kb.reset();
-    kb.setRange(kind === 'mystery' ? 55 : 60, 79);
-    kb.setLetters('none');
     paintDots();
     newPuzzle(true);
   }
@@ -74,14 +71,15 @@ export function setupQuizzes(app: QuizApp) {
     const box = $('#quizChoices');
     box.className = `choices quizchoices ${kind}`;
     box.innerHTML = kind === 'mystery'
-      ? Q.cards.map((c) => `<button class="choice wide songpick" data-ans="${c.id}"><span class="em">${esc(c.emoji)}</span><small>${esc(songName(c))}</small></button>`).join('')
+      ? Q.cards.map((c) => `<div class="pickwrap"><button class="choice wide songpick" data-ans="${c.id}"><span class="em">${esc(c.emoji)}</span><small>${esc(songName(c))}</small></button><button class="btn round blue sayname" data-say="${c.id}" aria-label="Say its name">🔊</button></div>`).join('')
       : `<button class="choice wide" data-ans="happy">😊<small>Happy</small></button><button class="choice wide" data-ans="sad">😢<small>Sad</small></button>`;
   }
   function newPuzzle(first = false) {
     Q.missHere = 0;
     Q.heard = 0;
     if (kind === 'mystery') {
-      const p = mysteryPuzzle(MYSTERY_STAGES[Q.si], SONGS, Q.song && Q.song.id);
+      const played = new Set(Object.keys(app.progress().songs || {}).filter((id) => (app.progress().songs || {})[id] > 0));
+      const p = mysteryPuzzle(MYSTERY_STAGES[Q.si], SONGS, Q.song && Q.song.id, Math.random, played);
       Q.song = p.answer; Q.cards = p.cards;
     } else {
       const p = moodPuzzle(MOOD_STAGES[Q.si], Q.mood);
@@ -100,16 +98,15 @@ export function setupQuizzes(app: QuizApp) {
     Q.ready = true;
     chicken()?.classList.add('dance');
     app.bubble($('#quizBubble'), '👂 🎶');
-    const flash = (ms: number[], beats: number, tempo: number) => ms.forEach((m) => kb.flash(m, 'down', Math.min(500, (beats * 60000) / tempo)));
     const end = () => { if (t !== Q.tok) return; Q.stop = null; chicken()?.classList.remove('dance'); app.bubble($('#quizBubble'), '❓'); };
     if (kind === 'mystery') {
       const s = Q.song!;
       const notes = opening(melodyOf(s), FIRST_NOTES + MORE_NOTES * Q.heard);
       Q.heard++;
-      Q.stop = playSequence(notes, s.tempo, (i) => { const n = notes[i]; if (!n.r) flash(n.keys.map((k) => k.m), 1, s.tempo); app.act(chicken(), 'peck', 250); }, end);
+      Q.stop = playSequence(notes, s.tempo, (i) => { const n = notes[i]; app.act(chicken(), 'peck', 250); }, end);
     } else {
       const notes = Q.steps.map(([ms, beats]) => ({ d: beats === 3 ? 'hd' : 'q', keys: ms.map((m) => ({ m })) }));
-      Q.stop = playSequence(notes, MOOD_TEMPO, (i) => { flash(Q.steps[i][0], Q.steps[i][1], MOOD_TEMPO); app.act(chicken(), 'peck', 250); }, end);
+      Q.stop = playSequence(notes, MOOD_TEMPO, () => { app.act(chicken(), 'peck', 250); }, end);
     }
   }
   function stopListen() {
@@ -117,6 +114,9 @@ export function setupQuizzes(app: QuizApp) {
     chicken()?.classList.remove('dance');
   }
   $('#quizChoices').addEventListener('click', (e) => {
+    // 🔊 under a song card: the chicken says its name (no guess used up)
+    const sn = (e.target as Element).closest<HTMLElement>('[data-say]');
+    if (sn) { const c = Q.cards.find((x) => x.id === sn.dataset.say); if (c) say(thisIs(spokenName(c))); return; }
     const b = (e.target as Element).closest<HTMLElement>('[data-ans]');
     if (!b || !Q.ready || Q.done) return;
     const right = kind === 'mystery' ? Q.song!.id : Q.mood!;
@@ -129,7 +129,9 @@ export function setupQuizzes(app: QuizApp) {
     stopListen();
     // a second wrong pick: the right one lights up
     if (Q.missHere >= 2) $('#quizChoices').querySelector(`[data-ans="${right}"]`)?.classList.add('hint');
-    say(ECHO_AGAIN, () => t === Q.tok && listen());
+    // a wrong song card says which song it was, then the tune plays again
+    const wrong = kind === 'mystery' ? Q.cards.find((c) => c.id === b.dataset.ans) : null;
+    say(wrong ? [thisIs(spokenName(wrong)), ECHO_AGAIN] : ECHO_AGAIN, () => t === Q.tok && listen());
   });
   function solved(b: HTMLElement) {
     Q.ready = false;

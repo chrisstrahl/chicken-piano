@@ -8,6 +8,7 @@ import { drawStaff } from './staff.js';
 import { makeKeyboard } from './keyboard.js';
 import { FRESH_STAGES, FRESH_ROUNDS, freshEggs, freshTune } from './sightread.js';
 import { FRESH_START, FRESH_HEAR, GAMES_PICK, songDone } from './lines.js';
+import { nextNest, poolWords } from './games.js';
 import type { Drawn } from './staff.ts';
 import type { Note, NoteSource } from './types';
 
@@ -40,14 +41,15 @@ export function setupFreshTunes(app: FreshApp) {
   const eggRow = (n: number) => [0, 1, 2].map((i) => `<span class="${i < n ? '' : 'no'}">🥚</span>`).join('');
   const F = {
     si: 0, round: 0, notes: [] as Note[], ms: [] as number[], pos: 0, misses: 0, missHere: 0, ready: false, done: false, tok: 0,
-    drawn: null as Drawn | null, last: { m: -1, at: 0 }, stop: null as null | (() => void),
+    drawn: null as Drawn | null, last: { m: -1, at: 0 }, quietUntil: 0, stop: null as null | (() => void),
   };
   const stage = () => FRESH_STAGES[F.si];
 
   /* ---------- the nests ---------- */
   function renderPicker() {
-    $('#freshCards').innerHTML = FRESH_STAGES.map((s, i) => `<button class="card reccard gamecard${eggsOf(s.id) ? '' : ' fresh'}" data-fi="${i}">
-      <div class="em">${s.emoji}</div><div class="t">${s.clef === 'bass' ? '𝄢' : '𝄞'} ${'♩'.repeat(Math.min(s.len, 7))}</div><div class="when">${s.letters ? '🔤' : ''}</div>
+    const nx = nextNest(FRESH_STAGES.map((s) => s.id), eggsOf);
+    $('#freshCards').innerHTML = FRESH_STAGES.map((s, i) => `<button class="card reccard gamecard${eggsOf(s.id) ? '' : ' fresh'}${i === nx ? ' next' : ''}" data-fi="${i}">
+      <div class="badge">${i === nx ? '👉' : ''}</div><div class="em">${s.emoji}</div><div class="t">${s.clef === 'bass' ? '𝄢' : '𝄞'} ${'♩'.repeat(Math.min(s.len, 7))}</div><div class="when">${s.letters ? '🔤' : ''}</div>
       <div class="eggs">${eggRow(eggsOf(s.id))}</div></button>`).join('');
     say(GAMES_PICK);
   }
@@ -69,7 +71,7 @@ export function setupFreshTunes(app: FreshApp) {
     paintDots();
     const t = ++F.tok;
     newTune();
-    say(FRESH_START, () => { if (t === F.tok) F.ready = true; });
+    say([...poolWords(s.pool), FRESH_START], () => { if (t === F.tok) F.ready = true; });
   }
   function paintDots() {
     $('#freshDots').innerHTML = Array.from({ length: FRESH_ROUNDS }, (_, i) => `<i class="${i < F.round ? 'done' : i === F.round ? 'on' : ''}"></i>`).join('');
@@ -107,6 +109,7 @@ export function setupFreshTunes(app: FreshApp) {
       return;
     }
     if (source === 'mic' && pc(m) === pc(F.last.m) && performance.now() - F.last.at < RING) return;
+    if (source === 'mic' && performance.now() < F.quietUntil) return; // the chicken's tune still ringing
     if (!F.missHere) app.missed(want);
     F.misses++; F.missHere++;
     kb.flash(m, 'bad', 500);
@@ -136,6 +139,7 @@ export function setupFreshTunes(app: FreshApp) {
           if (F.round >= FRESH_ROUNDS) return finish();
           newTune();
           F.ready = true;
+          F.quietUntil = performance.now() + RING;
         }, 700);
       });
     });

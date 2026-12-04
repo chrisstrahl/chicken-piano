@@ -12,7 +12,7 @@ import { expectNote } from './mic.js';
 import { drawStaff } from './staff.js';
 import { makeKeyboard } from './keyboard.js';
 import { RUSH_STAGES, RUSH_ROUND, rushEggs, rushNotes, CLUCK_STAGES, CLUCK_ROUNDS, cluckEggs, cluckPattern, TWINKLE_STAGES, twinkleRounds, TWINKLE_ROUNDS } from './barnyard.js';
-import { GAMES_PICK, RUSH_START, RUSH_BEST, CLUCK_START, twinkleStart, RHYTHM_TURN, RHYTHM_AGAIN, RHYTHM_GOOD, RHYTHM_OK, RHYTHM_SHH, songDone } from './lines.js';
+import { noteWords, GAMES_PICK, RUSH_START, RUSH_BEST, CLUCK_START, twinkleStart, RHYTHM_TURN, RHYTHM_AGAIN, RHYTHM_GOOD, RHYTHM_OK, RHYTHM_SHH, songDone } from './lines.js';
 import type { Drawn } from './staff.ts';
 import type { Note, NoteSource } from './types';
 
@@ -39,6 +39,10 @@ export interface GamesApp {
 }
 
 // Eggs won in the games, for the coop
+// the first nest with no eggs yet (or the last one when all have eggs): the one to play next
+export const nextNest = (ids: string[], eggsOf: (id: string) => number) => { const i = ids.findIndex((id) => !eggsOf(id)); return i < 0 ? ids.length - 1 : i; };
+// the note names of a nest's keys, said when it opens ("C, D, E"), when there are only a few
+export const poolWords = (pool: number[]) => { const w = [...new Set(pool.map((m) => noteWords(nameOf(m))))]; return w.length <= 5 ? w : []; };
 export const gameEggTotal = (progress: Saved) => Object.values(progress.games || {}).reduce((a, b) => a + b, 0);
 
 export function setupGames(app: GamesApp) {
@@ -62,8 +66,11 @@ export function setupGames(app: GamesApp) {
   function renderPicker() {
     $('#gamesTitle').textContent = NAMES[kind];
     const best = app.progress().rushBest || {};
-    const card = (kind: string, i: number, id: string, top: string, mid: string) => `<button class="card reccard gamecard${eggsOf(id) ? '' : ' fresh'}" data-game="${kind}" data-i="${i}">
-      <div class="em">${top}</div>${mid}<div class="eggs">${eggRow(eggsOf(id))}</div></button>`;
+    // the first nest without an egg is the one to play next (marked like the lesson list's next lesson)
+    const ids = (kind === 'rush' ? RUSH_STAGES : kind === 'cluck' ? CLUCK_STAGES : TWINKLE_STAGES).map((s) => s.id);
+    const nx = nextNest(ids, eggsOf);
+    const card = (kind: string, i: number, id: string, top: string, mid: string) => `<button class="card reccard gamecard${eggsOf(id) ? '' : ' fresh'}${i === nx ? ' next' : ''}" data-game="${kind}" data-i="${i}">
+      <div class="badge">${i === nx ? '👉' : ''}</div><div class="em">${top}</div>${mid}<div class="eggs">${eggRow(eggsOf(id))}</div></button>`;
     $('#gameCards').innerHTML =
       kind === 'rush' ? RUSH_STAGES.map((s, i) => card('rush', i, s.id, s.emoji, `<div class="pool">${dots(s.pool)}</div><div class="when">${best[s.id] ? `⏱️ ${secs(best[s.id])}` : ''}</div>`)).join('')
       : kind === 'cluck' ? CLUCK_STAGES.map((s, i) => card('cluck', i, s.id, s.emoji, `<div class="t">${s.time === '3/4' ? '3/4' : '🥁'.repeat(s.bars)}</div>`)).join('')
@@ -95,7 +102,7 @@ export function setupGames(app: GamesApp) {
     rushStaff(null);
     paintRush();
     const t = ++R.tok;
-    say(RUSH_START, () => { if (t !== R.tok) return; R.t0 = performance.now(); R.ready = true; R.timer = setInterval(tickRush, 100); rushNote(); });
+    say([...poolWords(s.pool), RUSH_START], () => { if (t !== R.tok) return; R.t0 = performance.now(); R.ready = true; R.timer = setInterval(tickRush, 100); rushNote(); });
   }
   const clefOf = (m: number) => { const c = RUSH_STAGES[R.si].clef; return c === 'grand' ? (m < 60 ? 'bass' : 'treble') : c; };
   function rushStaff(m: number | null) {
@@ -199,6 +206,8 @@ export function setupGames(app: GamesApp) {
   }
   function drawBeat(withNotes: boolean) {
     B.shown = withNotes;
+    // Echo Game's listening turn: a big ear instead of an empty staff
+    $('#beatStaff').classList.toggle('listen', !withNotes);
     B.drawn = drawStaff($('#beatStaff'), withNotes ? B.notes : [], { minWidth: 420, time: timeOf(), letters: B.kind === 'twinkle', counts: withNotes });
   }
   function marks() {

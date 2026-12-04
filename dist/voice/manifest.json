@@ -19,6 +19,11 @@
   "spoken": "You have 226 eggs.",
   "settings": "kokoro-v1.0/af_heart/1.0/48k"
  },
+ "00622760": {
+  "text": "This is Fr\u00e8re Jacques.",
+  "spoken": "This is Fr\u00e8re Jacques.",
+  "settings": "kokoro-v1.0/af_heart/1.0/48k"
+ },
  "009bb733": {
   "text": "You have 289 eggs.",
   "spoken": "You have 289 eggs.",
@@ -47,6 +52,11 @@
  "011911df": {
   "text": "You have 357 eggs.",
   "spoken": "You have 357 eggs.",
+  "settings": "kokoro-v1.0/af_heart/1.0/48k"
+ },
+ "013fec0d": {
+  "text": "This is Chicken Can-Can.",
+  "spoken": "This is Chicken Can-Can.",
   "settings": "kokoro-v1.0/af_heart/1.0/48k"
  },
  "01558069": {
@@ -89,14 +99,19 @@
   "spoken": "That's 19 days in a row!",
   "settings": "kokoro-v1.0/af_heart/1.0/48k"
  },
- "02e07811": {
-  "text": "Two eighth notes fit in one peck. Chick, en! Play C, then chick en, then hold.",
-  "spoken": "Two eighth notes fit in one peck. Chick, en! Play C, then chick en, then hold.",
-  "settings": "kokoro-v1.0/af_heart/1.0/48k"
- },
  "02f68303": {
   "text": "You have 331 eggs.",
   "spoken": "You have 331 eggs.",
+  "settings": "kokoro-v1.0/af_heart/1.0/48k"
+ },
+ "030304c4": {
+  "text": "This is Happy Birthday.",
+  "spoken": "This is Happy Birthday.",
+  "settings": "kokoro-v1.0/af_heart/1.0/48k"
+ },
+ "032e7fd2": {
+  "text": "This is In the Hall of the Mountain King.",
+  "spoken": "This is In the Hall of the Mountain King.",
   "settings": "kokoro-v1.0/af_heart/1.0/48k"
  },
  "03315244": {
@@ -149,6 +164,11 @@
   "spoken": "Yes! It was Green Feathers!",
   "settings": "kokoro-v1.0/af_heart/1.0/48k"
  },
+ "04aba434": {
+  "text": "This is Easy Peasy Hen Sonata.",
+  "spoken": "This is Easy Peasy Hen Sonata.",
+  "settings": "kokoro-v1.0/af_heart/1.0/48k"
+ },
  "04d8829d": {
   "text": "You have 63 eggs.",
   "spoken": "You have 63 eggs.",
@@ -172,6 +192,11 @@
  "053204d3": {
   "text": "New song: Low and Slow!",
   "spoken": "New song: Low and Slow!",
+  "settings": "kokoro-v1.0/af_heart/1.0/48k"
+ },
+ "0543b3ea": {
+  "text": "Bass lines: G, B, D, F, A. Good Burritos Don't Fall Apart!",
+  "spoken": "Bass lines: G, B, D, F, A. Good Burritos Don't Fall Apart!",
   "settings": "kokoro-v1.0/af_heart/1.0/48k"
  },
  "0587a637": {
@@ -239,6 +264,11 @@
   "spoken": "You have 108 eggs.",
   "settings": "kokoro-v1.0/af_heart/1.0/48k"
  },
+ "070a3454": {
+  "text": "This is Three Blind Mice.",
+  "spoken": "This is Three Blind Mice.",
+  "settings": "kokoro-v1.0/af_heart/1.0/48k"
+ },
  "0714bec6": {
   "text": "The two numbers at the start are the time signature. The top 4 means four beats in every box. Tap C to go on.",
   "spoken": "The two numbers at the start are the time signature. The top 4 means four beats in every box. Tap C to go on.",
@@ -257,6 +287,11 @@
  "078e9001": {
   "text": "New song: Rooster Wake-Up!",
   "spoken": "New song: Rooster Wake-Up!",
+  "settings": "kokoro-v1.0/af_heart/1.0/48k"
+ },
+ "07bae2a2": {
+  "text": "This is Pop Goes the Egg.",
+  "spoken": "This is Pop Goes the Egg.",
   "settings": "kokoro-v1.0/af_heart/1.0/48k"
  },
  "07be45f4": {
@@ -324,6 +359,11 @@
   "spoken": "Let's play Chicken Can-Can!",
   "settings": "kokoro-v1.0/af_heart/1.0/48k"
  },
+ "0924bd42": {
+  "text": "This is Spooky Barn Organ.",
+  "spoken": "This is Spooky Barn Organ.",
+  "settings": "kokoro-v1.0/af_heart/1.0/48k"
+ },
  "0942e2aa": {
   "text": "You have 53 eggs.",
   "spoken": "You have 53 eggs.",
@@ -337,6 +377,11 @@
  "09b9a8a7": {
   "text": "Let's play Jingle Clucks!",
   "spoken": "Let's play Jingle Clucks!",
+  "settings": "kokoro-v1.0/af_heart/1.0/48k"
+ },
+ "09dfea1a": {
+  "text": "This is Old MacDonald's Chicks.",
+  "spoken": "This is Old MacDonald's Chicks.",
   "settings": "kokoro-v1.0/af_heart/1.0/48k"
  },
  "0a01021f": {
@@ -364,9 +409,19 @@
   "spoken": "You have 252 eggs.",
   "settings": "kokoro-v1.0/af_heart/1.0/48k"
  },
+ "0b11dfd1": {
+  "text": "This is Old MacDonald Had a Farm.",
+  "spoken": "This is Old MacDonald Had a Farm.",
+  "settings": "kokoro-v1.0/af_heart/1.0/48k"
+ },
  "0b36ffe2": {
   "text": "Turtle speed.",
   "spoken": "Turtle speed.",
+  "settings": "kokoro-v1.0/af_heart/1.0/48k"
+ },
+ "0bd40052": {
+  "text": "New songs are open!",
+  "spoken": "New songs are open!",
   "settings": "kokoro-v1.0/af_heart/1.0/48k"
  },
  "0c1a32f4": {
@@ -409,11 +464,6 @@
   "spoken": "You have 184 eggs.",
   "settings": "kokoro-v1.0/af_heart/1.0/48k"
  },
- "0d1d260a": {
-  "text": "No letters this time! Start on a landmark, then follow the steps and skips.",
-  "spoken": "No letters this time! Start on a landmark, then follow the steps and skips.",
-  "settings": "kokoro-v1.0/af_heart/1.0/48k"
- },
  "0d3a1851": {
   "text": "Black keys come in twos and threes. Tap a two!",
   "spoken": "Black keys come in twos and threes. Tap a two!",
@@ -444,6 +494,11 @@
   "spoken": "You have 155 eggs.",
   "settings": "kokoro-v1.0/af_heart/1.0/48k"
  },
+ "0e2e2b36": {
+  "text": "Half step: next door. Whole step: skip one. Play them!",
+  "spoken": "Half step: next door. Whole step: skip one. Play them!",
+  "settings": "kokoro-v1.0/af_heart/1.0/48k"
+ },
  "0e32c42b": {
   "text": "New song: Joy to the World!",
   "spoken": "New song: Joy to the World!",
@@ -462,6 +517,11 @@
  "0e6f0aa4": {
   "text": "You have 6 eggs.",
   "spoken": "You have 6 eggs.",
+  "settings": "kokoro-v1.0/af_heart/1.0/48k"
+ },
+ "0e9ff0f0": {
+  "text": "Take turns! Right hand: C, E, G. Left hand: low C.",
+  "spoken": "Take turns! Right hand: C, E, G. Left hand: low C.",
   "settings": "kokoro-v1.0/af_heart/1.0/48k"
  },
  "0ed5491e": {
@@ -514,6 +574,11 @@
   "spoken": "You have 64 eggs.",
   "settings": "kokoro-v1.0/af_heart/1.0/48k"
  },
+ "0fa68522": {
+  "text": "This is Surprise Symphony by Haydn.",
+  "spoken": "This is Surprise Symphony by Haydn.",
+  "settings": "kokoro-v1.0/af_heart/1.0/48k"
+ },
  "0fb52776": {
   "text": "New song: When the Saints Go Marching In!",
   "spoken": "New song: When the Saints Go Marching In!",
@@ -534,14 +599,14 @@
   "spoken": "You have 123 eggs.",
   "settings": "kokoro-v1.0/af_heart/1.0/48k"
  },
+ "10c44e5e": {
+  "text": "This is Lightly Row.",
+  "spoken": "This is Lightly Row.",
+  "settings": "kokoro-v1.0/af_heart/1.0/48k"
+ },
  "10f30ad3": {
   "text": "Yes! It was Silent Night!",
   "spoken": "Yes! It was Silent Night!",
-  "settings": "kokoro-v1.0/af_heart/1.0/48k"
- },
- "10f683d2": {
-  "text": "Play two measures with the pecks. Count one, two, three, four in every box!",
-  "spoken": "Play two measures with the pecks. Count one, two, three, four in every box!",
   "settings": "kokoro-v1.0/af_heart/1.0/48k"
  },
  "112623aa": {
@@ -552,6 +617,11 @@
  "114ec4a7": {
   "text": "That's 67 days in a row!",
   "spoken": "That's 67 days in a row!",
+  "settings": "kokoro-v1.0/af_heart/1.0/48k"
+ },
+ "11836892": {
+  "text": "This is Itsy Bitsy Chicken.",
+  "spoken": "This is Itsy Bitsy Chicken.",
   "settings": "kokoro-v1.0/af_heart/1.0/48k"
  },
  "11ece2db": {
@@ -589,6 +659,11 @@
   "spoken": "Let's play Five Little Eggs!",
   "settings": "kokoro-v1.0/af_heart/1.0/48k"
  },
+ "12eaa53f": {
+  "text": "This is America.",
+  "spoken": "This is America.",
+  "settings": "kokoro-v1.0/af_heart/1.0/48k"
+ },
  "130a0118": {
   "text": "Listen. Which rhythm did you hear?",
   "spoken": "Listen. Which rhythm did you hear?",
@@ -619,6 +694,11 @@
   "spoken": "You have 387 eggs.",
   "settings": "kokoro-v1.0/af_heart/1.0/48k"
  },
+ "139c8543": {
+  "text": "This is Surprise Egg.",
+  "spoken": "This is Surprise Egg.",
+  "settings": "kokoro-v1.0/af_heart/1.0/48k"
+ },
  "14761511": {
   "text": "You have 85 eggs.",
   "spoken": "You have 85 eggs.",
@@ -632,6 +712,11 @@
  "14ae552c": {
   "text": "New song: Chicken Waltz!",
   "spoken": "New song: Chicken Waltz!",
+  "settings": "kokoro-v1.0/af_heart/1.0/48k"
+ },
+ "14cd9665": {
+  "text": "A chord is notes together. Press C, E and G at once!",
+  "spoken": "A chord is notes together. Press C, E and G at once!",
   "settings": "kokoro-v1.0/af_heart/1.0/48k"
  },
  "14e57be4": {
@@ -737,6 +822,11 @@
  "17daae11": {
   "text": "You have 188 eggs.",
   "spoken": "You have 188 eggs.",
+  "settings": "kokoro-v1.0/af_heart/1.0/48k"
+ },
+ "1848fe01": {
+  "text": "This is Twinkle Little Chick.",
+  "spoken": "This is Twinkle Little Chick.",
   "settings": "kokoro-v1.0/af_heart/1.0/48k"
  },
  "1858c290": {
@@ -854,6 +944,11 @@
   "spoken": "New song: Three Brown Hens!",
   "settings": "kokoro-v1.0/af_heart/1.0/48k"
  },
+ "1d2fee78": {
+  "text": "Two eighth notes fit in one peck. Chick, en!",
+  "spoken": "Two eighth notes fit in one peck. Chick, en!",
+  "settings": "kokoro-v1.0/af_heart/1.0/48k"
+ },
  "1d360815": {
   "text": "You have 162 eggs.",
   "spoken": "You have 162 eggs.",
@@ -882,11 +977,6 @@
  "1e00f282": {
   "text": "Start on D sharp.",
   "spoken": "Start on D sharp.",
-  "settings": "kokoro-v1.0/af_heart/1.0/48k"
- },
- "1e0494fe": {
-  "text": "You have 0 eggs.",
-  "spoken": "You have 0 eggs.",
   "settings": "kokoro-v1.0/af_heart/1.0/48k"
  },
  "1e0da65f": {
@@ -939,6 +1029,11 @@
   "spoken": "I saved your song! Find it in Play Songs.",
   "settings": "kokoro-v1.0/af_heart/1.0/48k"
  },
+ "1f523829": {
+  "text": "This is Merry Clucks-mas.",
+  "spoken": "This is Merry Clucks-mas.",
+  "settings": "kokoro-v1.0/af_heart/1.0/48k"
+ },
  "1f97a9de": {
   "text": "Yes! It was Jingle Clucks!",
   "spoken": "Yes! It was Jingle Clucks!",
@@ -952,11 +1047,6 @@
  "1ff0a55f": {
   "text": "Yes! It was Good King Wenceslas!",
   "spoken": "Yes! It was Good King Wenceslas!",
-  "settings": "kokoro-v1.0/af_heart/1.0/48k"
- },
- "2036e81d": {
-  "text": "Find the white key with that letter, then go one key to the left.",
-  "spoken": "Find the white key with that letter, then go one key to the left.",
   "settings": "kokoro-v1.0/af_heart/1.0/48k"
  },
  "205c926f": {
@@ -982,6 +1072,11 @@
  "20e8f5fb": {
   "text": "Twinkle twist! Play Twinkle with a new rhythm. Long cluck!",
   "spoken": "Twinkle twist! Play Twinkle with a new rhythm. Long cluck!",
+  "settings": "kokoro-v1.0/af_heart/1.0/48k"
+ },
+ "20f4fef4": {
+  "text": "Low C, D, E, F, G on the bass staff. Left hand!",
+  "spoken": "Low C, D, E, F, G on the bass staff. Left hand!",
   "settings": "kokoro-v1.0/af_heart/1.0/48k"
  },
  "20fe3e61": {
@@ -1039,6 +1134,11 @@
   "spoken": "Yes! It was The Ice Cream Hen!",
   "settings": "kokoro-v1.0/af_heart/1.0/48k"
  },
+ "22a6b924": {
+  "text": "This is Hen Minuet.",
+  "spoken": "This is Hen Minuet.",
+  "settings": "kokoro-v1.0/af_heart/1.0/48k"
+ },
  "22f15100": {
   "text": "You have 411 eggs.",
   "spoken": "You have 411 eggs.",
@@ -1069,6 +1169,11 @@
   "spoken": "Yes! It was Sunrise in the Coop!",
   "settings": "kokoro-v1.0/af_heart/1.0/48k"
  },
+ "24417ced": {
+  "text": "No letters! Start on a landmark, then step and skip.",
+  "spoken": "No letters! Start on a landmark, then step and skip.",
+  "settings": "kokoro-v1.0/af_heart/1.0/48k"
+ },
  "24c8a5f1": {
   "text": "New song: Chicken Can-Can!",
   "spoken": "New song: Chicken Can-Can!",
@@ -1077,6 +1182,11 @@
  "24cdfe91": {
   "text": "You have 166 eggs.",
   "spoken": "You have 166 eggs.",
+  "settings": "kokoro-v1.0/af_heart/1.0/48k"
+ },
+ "2547a5e6": {
+  "text": "This is The Coop Is Falling Down.",
+  "spoken": "This is The Coop Is Falling Down.",
   "settings": "kokoro-v1.0/af_heart/1.0/48k"
  },
  "255c5d86": {
@@ -1124,6 +1234,11 @@
   "spoken": "Hi, Pickle! Let's play!",
   "settings": "kokoro-v1.0/af_heart/1.0/48k"
  },
+ "26deb96a": {
+  "text": "This is Go Tell Aunt Henny.",
+  "spoken": "This is Go Tell Aunt Henny.",
+  "settings": "kokoro-v1.0/af_heart/1.0/48k"
+ },
  "274c7c99": {
   "text": "You have 441 eggs.",
   "spoken": "You have 441 eggs.",
@@ -1137,6 +1252,11 @@
  "275cfdb1": {
   "text": "You have 364 eggs.",
   "spoken": "You have 364 eggs.",
+  "settings": "kokoro-v1.0/af_heart/1.0/48k"
+ },
+ "27731d44": {
+  "text": "This is Cluck Cluck Cluck CLUCK!.",
+  "spoken": "This is Cluck Cluck Cluck CLUCK!.",
   "settings": "kokoro-v1.0/af_heart/1.0/48k"
  },
  "2803f021": {
@@ -1174,9 +1294,9 @@
   "spoken": "You have 431 eggs.",
   "settings": "kokoro-v1.0/af_heart/1.0/48k"
  },
- "29dea44c": {
-  "text": "Walk up the keys: C, D, E. Each step sounds a little higher. Tap the three glowing keys.",
-  "spoken": "Walk up the keys: C, D, E. Each step sounds a little higher. Tap the three glowing keys.",
+ "29107e56": {
+  "text": "This is Deck the Coop.",
+  "spoken": "This is Deck the Coop.",
   "settings": "kokoro-v1.0/af_heart/1.0/48k"
  },
  "29eadb7b": {
@@ -1184,9 +1304,9 @@
   "spoken": "Yes! It was Hot Cross Buns!",
   "settings": "kokoro-v1.0/af_heart/1.0/48k"
  },
- "2a1179d1": {
-  "text": "Start on C and walk up. C, D, E, F, G. Tap them all.",
-  "spoken": "Start on C and walk up. C, D, E, F, G. Tap them all.",
+ "29eece9b": {
+  "text": "This is Yankee Doodle.",
+  "spoken": "This is Yankee Doodle.",
   "settings": "kokoro-v1.0/af_heart/1.0/48k"
  },
  "2a2376a6": {
@@ -1274,6 +1394,11 @@
   "spoken": "New song: Roll, Roll, Roll Your Egg!",
   "settings": "kokoro-v1.0/af_heart/1.0/48k"
  },
+ "2d85b3c3": {
+  "text": "This is Happy Hens.",
+  "spoken": "This is Happy Hens.",
+  "settings": "kokoro-v1.0/af_heart/1.0/48k"
+ },
  "2dbb2bf7": {
   "text": "Let's play Michael, Row the Boat Ashore!",
   "spoken": "Let's play Michael, Row the Boat Ashore!",
@@ -1299,9 +1424,19 @@
   "spoken": "Let's play Amazing Hens!",
   "settings": "kokoro-v1.0/af_heart/1.0/48k"
  },
+ "2e2fdfbd": {
+  "text": "This is Moonlight Chicks.",
+  "spoken": "This is Moonlight Chicks.",
+  "settings": "kokoro-v1.0/af_heart/1.0/48k"
+ },
  "2e8e5ec8": {
   "text": "You have 91 eggs.",
   "spoken": "You have 91 eggs.",
+  "settings": "kokoro-v1.0/af_heart/1.0/48k"
+ },
+ "2e9d5c37": {
+  "text": "This is Henny Henny.",
+  "spoken": "This is Henny Henny.",
   "settings": "kokoro-v1.0/af_heart/1.0/48k"
  },
  "2ea506e8": {
@@ -1314,9 +1449,9 @@
   "spoken": "Yes! It was Minuet in G!",
   "settings": "kokoro-v1.0/af_heart/1.0/48k"
  },
- "2ec7ced6": {
-  "text": "The notes in the spaces spell FACE! F, A, C, E. Play them going up.",
-  "spoken": "The notes in the spaces spell FACE! F, A, C, E. Play them going up.",
+ "2efb8b8e": {
+  "text": "Find that white key, then go one key left.",
+  "spoken": "Find that white key, then go one key left.",
   "settings": "kokoro-v1.0/af_heart/1.0/48k"
  },
  "2f22d8fb": {
@@ -1337,6 +1472,11 @@
  "2f6bb500": {
   "text": "That's 73 days in a row!",
   "spoken": "That's 73 days in a row!",
+  "settings": "kokoro-v1.0/af_heart/1.0/48k"
+ },
+ "2f701ea1": {
+  "text": "This is Joy to the World.",
+  "spoken": "This is Joy to the World.",
   "settings": "kokoro-v1.0/af_heart/1.0/48k"
  },
  "2f7af955": {
@@ -1362,6 +1502,11 @@
  "2ff5b2fc": {
   "text": "You have 68 eggs.",
   "spoken": "You have 68 eggs.",
+  "settings": "kokoro-v1.0/af_heart/1.0/48k"
+ },
+ "3026aefb": {
+  "text": "Jumping over a key is a skip. Play C, E, G!",
+  "spoken": "Jumping over a key is a skip. Play C, E, G!",
   "settings": "kokoro-v1.0/af_heart/1.0/48k"
  },
  "30332b5e": {
@@ -1402,6 +1547,11 @@
  "317d5878": {
   "text": "You have 419 eggs.",
   "spoken": "You have 419 eggs.",
+  "settings": "kokoro-v1.0/af_heart/1.0/48k"
+ },
+ "321f2375": {
+  "text": "This is Dancing Hens.",
+  "spoken": "This is Dancing Hens.",
   "settings": "kokoro-v1.0/af_heart/1.0/48k"
  },
  "328053da": {
@@ -1504,6 +1654,11 @@
   "spoken": "You have 381 eggs.",
   "settings": "kokoro-v1.0/af_heart/1.0/48k"
  },
+ "363d17f6": {
+  "text": "The space notes spell FACE! Play them going up.",
+  "spoken": "The space notes spell FACE! Play them going up.",
+  "settings": "kokoro-v1.0/af_heart/1.0/48k"
+ },
  "3646eff9": {
   "text": "You have 412 eggs.",
   "spoken": "You have 412 eggs.",
@@ -1532,6 +1687,11 @@
  "37a990bf": {
   "text": "You have 304 eggs.",
   "spoken": "You have 304 eggs.",
+  "settings": "kokoro-v1.0/af_heart/1.0/48k"
+ },
+ "380cf7fd": {
+  "text": "Find that white key, then go one key right.",
+  "spoken": "Find that white key, then go one key right.",
   "settings": "kokoro-v1.0/af_heart/1.0/48k"
  },
  "38186082": {
@@ -1569,6 +1729,11 @@
   "spoken": "That's Lightly Row!",
   "settings": "kokoro-v1.0/af_heart/1.0/48k"
  },
+ "39144780": {
+  "text": "This is The Ice Cream Hen.",
+  "spoken": "This is The Ice Cream Hen.",
+  "settings": "kokoro-v1.0/af_heart/1.0/48k"
+ },
  "391d0221": {
   "text": "That's 18 days in a row!",
   "spoken": "That's 18 days in a row!",
@@ -1584,9 +1749,19 @@
   "spoken": "You have 200 eggs.",
   "settings": "kokoro-v1.0/af_heart/1.0/48k"
  },
+ "39fd8546": {
+  "text": "This is Amazing Grace.",
+  "spoken": "This is Amazing Grace.",
+  "settings": "kokoro-v1.0/af_heart/1.0/48k"
+ },
  "3a3cc7c7": {
   "text": "Start on D flat.",
   "spoken": "Start on D flat.",
+  "settings": "kokoro-v1.0/af_heart/1.0/48k"
+ },
+ "3a627302": {
+  "text": "This is Skip to My Coop.",
+  "spoken": "This is Skip to My Coop.",
   "settings": "kokoro-v1.0/af_heart/1.0/48k"
  },
  "3acba7b8": {
@@ -1629,6 +1804,11 @@
   "spoken": "You have 299 eggs.",
   "settings": "kokoro-v1.0/af_heart/1.0/48k"
  },
+ "3c40bd1f": {
+  "text": "This is The Itsy Bitsy Spider.",
+  "spoken": "This is The Itsy Bitsy Spider.",
+  "settings": "kokoro-v1.0/af_heart/1.0/48k"
+ },
  "3c8188d9": {
   "text": "Yes! It was Roll, Roll, Roll Your Egg!",
   "spoken": "Yes! It was Roll, Roll, Roll Your Egg!",
@@ -1637,6 +1817,11 @@
  "3c8f8ed3": {
   "text": "New song: Lightly Peck!",
   "spoken": "New song: Lightly Peck!",
+  "settings": "kokoro-v1.0/af_heart/1.0/48k"
+ },
+ "3ccab014": {
+  "text": "This is Oh Henrietta.",
+  "spoken": "This is Oh Henrietta.",
   "settings": "kokoro-v1.0/af_heart/1.0/48k"
  },
  "3d72d3c3": {
@@ -1677,11 +1862,6 @@
  "3ec14dff": {
   "text": "Black keys have two names! Tap C sharp.",
   "spoken": "Black keys have two names! Tap C sharp.",
-  "settings": "kokoro-v1.0/af_heart/1.0/48k"
- },
- "3ec2f939": {
-  "text": "Now both hands at once! Your left hand holds low C while your right hand walks up C, D, E, F.",
-  "spoken": "Now both hands at once! Your left hand holds low C while your right hand walks up C, D, E, F.",
   "settings": "kokoro-v1.0/af_heart/1.0/48k"
  },
  "3ee64848": {
@@ -1739,11 +1919,6 @@
   "spoken": "New song: My Coop, 'Tis of Thee!",
   "settings": "kokoro-v1.0/af_heart/1.0/48k"
  },
- "40734c75": {
-  "text": "A hollow note with a stick is a half note. Two beats. Clu, uck! Play G and hold it.",
-  "spoken": "A hollow note with a stick is a half note. Two beats. Cluck, cluck! Play G and hold it.",
-  "settings": "kokoro-v1.0/af_heart/1.0/48k"
- },
  "40c1dc29": {
   "text": "You have 276 eggs.",
   "spoken": "You have 276 eggs.",
@@ -1762,6 +1937,11 @@
  "40f57381": {
   "text": "That's 32 days in a row!",
   "spoken": "That's 32 days in a row!",
+  "settings": "kokoro-v1.0/af_heart/1.0/48k"
+ },
+ "4221f060": {
+  "text": "Left hand with the pecks: C, E, G, then hold C.",
+  "spoken": "Left hand with the pecks: C, E, G, then hold C.",
   "settings": "kokoro-v1.0/af_heart/1.0/48k"
  },
  "42245ca5": {
@@ -1797,6 +1977,11 @@
  "42d6401b": {
   "text": "Let's play Chicken Boogie!",
   "spoken": "Let's play Chicken Boogie!",
+  "settings": "kokoro-v1.0/af_heart/1.0/48k"
+ },
+ "42e1959a": {
+  "text": "Find two black keys. C is just to their left.",
+  "spoken": "Find two black keys. C is just to their left.",
   "settings": "kokoro-v1.0/af_heart/1.0/48k"
  },
  "42f311d7": {
@@ -1862,6 +2047,11 @@
  "45d6df9c": {
   "text": "C lives just to the left of the two black keys. It is the chicken coop door! Tap the glowing C.",
   "spoken": "C lives just to the left of the two black keys. It is the chicken coop door! Tap the glowing C.",
+  "settings": "kokoro-v1.0/af_heart/1.0/48k"
+ },
+ "462e1775": {
+  "text": "F chord: F, A, C. G chord: G, B, D. Same shape!",
+  "spoken": "F chord: F, A, C. G chord: G, B, D. Same shape!",
   "settings": "kokoro-v1.0/af_heart/1.0/48k"
  },
  "4666bbe8": {
@@ -1964,9 +2154,19 @@
   "spoken": "New song: Chicken Gallop!",
   "settings": "kokoro-v1.0/af_heart/1.0/48k"
  },
+ "4a4e8784": {
+  "text": "This is Au Clair de la Lune.",
+  "spoken": "This is Au Clair de la Lune.",
+  "settings": "kokoro-v1.0/af_heart/1.0/48k"
+ },
  "4a6cc19a": {
   "text": "Yes! It was Moonlight Chicks!",
   "spoken": "Yes! It was Moonlight Chicks!",
+  "settings": "kokoro-v1.0/af_heart/1.0/48k"
+ },
+ "4a7ca7e8": {
+  "text": "This is Chicken Races.",
+  "spoken": "This is Chicken Races.",
   "settings": "kokoro-v1.0/af_heart/1.0/48k"
  },
  "4a8a5804": {
@@ -2007,6 +2207,11 @@
  "4bc24be8": {
   "text": "Let's play Three Blind Mice!",
   "spoken": "Let's play Three Blind Mice!",
+  "settings": "kokoro-v1.0/af_heart/1.0/48k"
+ },
+ "4c30a0cc": {
+  "text": "This is Oh! Susanna.",
+  "spoken": "This is Oh! Susanna.",
   "settings": "kokoro-v1.0/af_heart/1.0/48k"
  },
  "4c4ffc12": {
@@ -2082,6 +2287,16 @@
  "5072b968": {
   "text": "And 7 baby chicks.",
   "spoken": "And 7 baby chicks.",
+  "settings": "kokoro-v1.0/af_heart/1.0/48k"
+ },
+ "5083c8c4": {
+  "text": "This is Spring by Vivaldi.",
+  "spoken": "This is Spring by Vivaldi.",
+  "settings": "kokoro-v1.0/af_heart/1.0/48k"
+ },
+ "50877f32": {
+  "text": "This is London Bridge.",
+  "spoken": "This is London Bridge.",
   "settings": "kokoro-v1.0/af_heart/1.0/48k"
  },
  "50a76997": {
@@ -2319,6 +2534,11 @@
   "spoken": "You have 111 eggs.",
   "settings": "kokoro-v1.0/af_heart/1.0/48k"
  },
+ "5822189f": {
+  "text": "A quarter note gets one beat. Play G four times!",
+  "spoken": "A quarter note gets one beat. Play G four times!",
+  "settings": "kokoro-v1.0/af_heart/1.0/48k"
+ },
  "58455def": {
   "text": "E flat",
   "spoken": "E flat",
@@ -2379,14 +2599,14 @@
   "spoken": "Let's play Spooky Barn Organ!",
   "settings": "kokoro-v1.0/af_heart/1.0/48k"
  },
- "5abb916f": {
-  "text": "A half step is next door. A whole step skips one. Play E and F, then C and D.",
-  "spoken": "A half step is next door. A whole step skips one. Play E and F, then C and D.",
-  "settings": "kokoro-v1.0/af_heart/1.0/48k"
- },
  "5ade4289": {
   "text": "Yes! It was Go Tell Aunt Henny!",
   "spoken": "Yes! It was Go Tell Aunt Henny!",
+  "settings": "kokoro-v1.0/af_heart/1.0/48k"
+ },
+ "5aed818c": {
+  "text": "Walk up: C, D, E. Each step sounds higher!",
+  "spoken": "Walk up: C, D, E. Each step sounds higher!",
   "settings": "kokoro-v1.0/af_heart/1.0/48k"
  },
  "5afeabca": {
@@ -2434,11 +2654,6 @@
   "spoken": "Let's play Higgledy Piggledy!",
   "settings": "kokoro-v1.0/af_heart/1.0/48k"
  },
- "5c516087": {
-  "text": "Jumping over one key is called a skip. Hop like a kangaroo! Play C, E, G. Skip, skip!",
-  "spoken": "Jumping over one key is called a skip. Hop like a kangaroo! Play C, E, G. Skip, skip!",
-  "settings": "kokoro-v1.0/af_heart/1.0/48k"
- },
  "5cd1004a": {
   "text": "That's 93 days in a row!",
   "spoken": "That's 93 days in a row!",
@@ -2479,6 +2694,11 @@
   "spoken": "A tie glues two notes. Play G once and hold!",
   "settings": "kokoro-v1.0/af_heart/1.0/48k"
  },
+ "5dc03599": {
+  "text": "Start on C and walk up: C, D, E, F, G.",
+  "spoken": "Start on C and walk up: C, D, E, F, G.",
+  "settings": "kokoro-v1.0/af_heart/1.0/48k"
+ },
  "5dc159d2": {
   "text": "You have 88 eggs.",
   "spoken": "You have 88 eggs.",
@@ -2504,6 +2724,11 @@
   "spoken": "You have 351 eggs.",
   "settings": "kokoro-v1.0/af_heart/1.0/48k"
  },
+ "5e8bba50": {
+  "text": "Play two boxes with the pecks. Count to four in each!",
+  "spoken": "Play two boxes with the pecks. Count to four in each!",
+  "settings": "kokoro-v1.0/af_heart/1.0/48k"
+ },
  "5eb7921e": {
   "text": "A dot makes it longer: three beats! Hold G.",
   "spoken": "A dot makes it longer: three beats! Hold G.",
@@ -2522,6 +2747,11 @@
  "5fb47517": {
   "text": "New song: Minuet in G!",
   "spoken": "New song: Minuet in G!",
+  "settings": "kokoro-v1.0/af_heart/1.0/48k"
+ },
+ "5fc8600b": {
+  "text": "This is Hens in a Row.",
+  "spoken": "This is Hens in a Row.",
   "settings": "kokoro-v1.0/af_heart/1.0/48k"
  },
  "5fcd2185": {
@@ -2629,6 +2859,11 @@
   "spoken": "New song: Michael, Row the Boat Ashore!",
   "settings": "kokoro-v1.0/af_heart/1.0/48k"
  },
+ "643ecaef": {
+  "text": "f is loud, p is soft. Listen! Then play C twice.",
+  "spoken": "f is loud, p is soft. Listen! Then play C twice.",
+  "settings": "kokoro-v1.0/af_heart/1.0/48k"
+ },
  "648bdc8e": {
   "text": "You have 277 eggs.",
   "spoken": "You have 277 eggs.",
@@ -2652,6 +2887,11 @@
  "65153446": {
   "text": "Listen to my note. Then find it on the piano!",
   "spoken": "Listen to my note. Then find it on the piano!",
+  "settings": "kokoro-v1.0/af_heart/1.0/48k"
+ },
+ "653bd587": {
+  "text": "This is When the Chicks Go Marching In.",
+  "spoken": "This is When the Chicks Go Marching In.",
   "settings": "kokoro-v1.0/af_heart/1.0/48k"
  },
  "6566b1d7": {
@@ -2697,6 +2937,11 @@
  "66b87551": {
   "text": "You have 232 eggs.",
   "spoken": "You have 232 eggs.",
+  "settings": "kokoro-v1.0/af_heart/1.0/48k"
+ },
+ "671674b9": {
+  "text": "F is left of three black keys. G comes next.",
+  "spoken": "F is left of three black keys. G comes next.",
   "settings": "kokoro-v1.0/af_heart/1.0/48k"
  },
  "678c335d": {
@@ -2764,19 +3009,9 @@
   "spoken": "D is between the two black keys. Tap D.",
   "settings": "kokoro-v1.0/af_heart/1.0/48k"
  },
- "69c6de37": {
-  "text": "Tempo is how fast. Play C, D, E fast, then slow!",
-  "spoken": "Tempo is how fast. Play C, D, E fast, then slow!",
-  "settings": "kokoro-v1.0/af_heart/1.0/48k"
- },
  "69f0f4f0": {
   "text": "New song: Scrambled Eggs!",
   "spoken": "New song: Scrambled Eggs!",
-  "settings": "kokoro-v1.0/af_heart/1.0/48k"
- },
- "6a1ac181": {
-  "text": "Look for the two black keys. D is in the middle, E is on the right.",
-  "spoken": "Look for the two black keys. D is in the middle, E is on the right.",
   "settings": "kokoro-v1.0/af_heart/1.0/48k"
  },
  "6a77f860": {
@@ -2802,6 +3037,16 @@
  "6af08ac2": {
   "text": "New song: Barn Clock!",
   "spoken": "New song: Barn Clock!",
+  "settings": "kokoro-v1.0/af_heart/1.0/48k"
+ },
+ "6af3c01d": {
+  "text": "Waltz with the pecks! Hold the last C for three.",
+  "spoken": "Waltz with the pecks! Hold the last C for three.",
+  "settings": "kokoro-v1.0/af_heart/1.0/48k"
+ },
+ "6b44ffdb": {
+  "text": "This is Minuet in G.",
+  "spoken": "This is Minuet in G.",
   "settings": "kokoro-v1.0/af_heart/1.0/48k"
  },
  "6b52c2dc": {
@@ -2849,6 +3094,11 @@
   "spoken": "That's 56 days in a row!",
   "settings": "kokoro-v1.0/af_heart/1.0/48k"
  },
+ "6ce14dc9": {
+  "text": "This is Yankee Chicken.",
+  "spoken": "This is Yankee Chicken.",
+  "settings": "kokoro-v1.0/af_heart/1.0/48k"
+ },
  "6d2d6bbb": {
   "text": "That's 70 days in a row!",
   "spoken": "That's 70 days in a row!",
@@ -2889,14 +3139,14 @@
   "spoken": "New song: Sleepy Hen!",
   "settings": "kokoro-v1.0/af_heart/1.0/48k"
  },
- "6ecbca2d": {
-  "text": "F lives just to the left of the three black keys. Tap F.",
-  "spoken": "F lives just to the left of the three black keys. Tap F.",
-  "settings": "kokoro-v1.0/af_heart/1.0/48k"
- },
  "6f017e48": {
   "text": "How many beats in all?",
   "spoken": "How many beats in all?",
+  "settings": "kokoro-v1.0/af_heart/1.0/48k"
+ },
+ "6f08d6c2": {
+  "text": "Step: next door. Skip: jump one. Play E F, E G.",
+  "spoken": "Step: next door. Skip: jump one. Play E F, E G.",
   "settings": "kokoro-v1.0/af_heart/1.0/48k"
  },
  "6f2bce1d": {
@@ -2922,6 +3172,16 @@
  "6f751660": {
   "text": "That's 82 days in a row!",
   "spoken": "That's 82 days in a row!",
+  "settings": "kokoro-v1.0/af_heart/1.0/48k"
+ },
+ "6fb34a78": {
+  "text": "This is Morning Mood.",
+  "spoken": "This is Morning Mood.",
+  "settings": "kokoro-v1.0/af_heart/1.0/48k"
+ },
+ "70657420": {
+  "text": "This is Go Tell Aunt Rhody.",
+  "spoken": "This is Go Tell Aunt Rhody.",
   "settings": "kokoro-v1.0/af_heart/1.0/48k"
  },
  "706b03fa": {
@@ -2972,6 +3232,11 @@
  "71d388e0": {
   "text": "You have 42 eggs.",
   "spoken": "You have 42 eggs.",
+  "settings": "kokoro-v1.0/af_heart/1.0/48k"
+ },
+ "71fafbe8": {
+  "text": "This is Good King Wenceslas.",
+  "spoken": "This is Good King Wenceslas.",
   "settings": "kokoro-v1.0/af_heart/1.0/48k"
  },
  "72319260": {
@@ -3029,6 +3294,11 @@
   "spoken": "You have 58 eggs.",
   "settings": "kokoro-v1.0/af_heart/1.0/48k"
  },
+ "74454545": {
+  "text": "This is We Wish You a Merry Christmas.",
+  "spoken": "This is We Wish You a Merry Christmas.",
+  "settings": "kokoro-v1.0/af_heart/1.0/48k"
+ },
  "745b76c5": {
   "text": "New song: Deep Cluck!",
   "spoken": "New song: Deep Cluck!",
@@ -3052,6 +3322,11 @@
  "7521fede": {
   "text": "You have 268 eggs.",
   "spoken": "You have 268 eggs.",
+  "settings": "kokoro-v1.0/af_heart/1.0/48k"
+ },
+ "756aabfa": {
+  "text": "This is Roll, Roll, Roll Your Egg.",
+  "spoken": "This is Roll, Roll, Roll Your Egg.",
   "settings": "kokoro-v1.0/af_heart/1.0/48k"
  },
  "75a81b6e": {
@@ -3174,6 +3449,11 @@
   "spoken": "Two dots mean play it again! Play C, D, E twice.",
   "settings": "kokoro-v1.0/af_heart/1.0/48k"
  },
+ "797faa63": {
+  "text": "This is Westminster Chimes.",
+  "spoken": "This is Westminster Chimes.",
+  "settings": "kokoro-v1.0/af_heart/1.0/48k"
+ },
  "79a19d6d": {
   "text": "New song: Peck and Rest!",
   "spoken": "New song: Peck and Rest!",
@@ -3212,6 +3492,11 @@
  "7aad77f2": {
   "text": "That's 75 days in a row!",
   "spoken": "That's 75 days in a row!",
+  "settings": "kokoro-v1.0/af_heart/1.0/48k"
+ },
+ "7ad53eb2": {
+  "text": "This is This Old Man.",
+  "spoken": "This is This Old Man.",
   "settings": "kokoro-v1.0/af_heart/1.0/48k"
  },
  "7adced69": {
@@ -3304,6 +3589,11 @@
   "spoken": "Yes! It was Scrambled Eggs!",
   "settings": "kokoro-v1.0/af_heart/1.0/48k"
  },
+ "7caf34f1": {
+  "text": "This is Brother Chick.",
+  "spoken": "This is Brother Chick.",
+  "settings": "kokoro-v1.0/af_heart/1.0/48k"
+ },
  "7cd31492": {
   "text": "Let's play Go Tell Aunt Henny!",
   "spoken": "Let's play Go Tell Aunt Henny!",
@@ -3327,6 +3617,11 @@
  "7d42f7c4": {
   "text": "You have 15 eggs.",
   "spoken": "You have 15 eggs.",
+  "settings": "kokoro-v1.0/af_heart/1.0/48k"
+ },
+ "7da97685": {
+  "text": "This is In the Hall of the Rooster King.",
+  "spoken": "This is In the Hall of the Rooster King.",
   "settings": "kokoro-v1.0/af_heart/1.0/48k"
  },
  "7dc0d2ce": {
@@ -3374,6 +3669,11 @@
   "spoken": "You have 12 eggs.",
   "settings": "kokoro-v1.0/af_heart/1.0/48k"
  },
+ "7e832b51": {
+  "text": "This is Greensleeves.",
+  "spoken": "This is Greensleeves.",
+  "settings": "kokoro-v1.0/af_heart/1.0/48k"
+ },
  "7ea40f5c": {
   "text": "Make music",
   "spoken": "Make music",
@@ -3389,14 +3689,14 @@
   "spoken": "You have 335 eggs.",
   "settings": "kokoro-v1.0/af_heart/1.0/48k"
  },
+ "7f338232": {
+  "text": "This is Scrambled Eggs.",
+  "spoken": "This is Scrambled Eggs.",
+  "settings": "kokoro-v1.0/af_heart/1.0/48k"
+ },
  "7f386d93": {
   "text": "You have 182 eggs.",
   "spoken": "You have 182 eggs.",
-  "settings": "kokoro-v1.0/af_heart/1.0/48k"
- },
- "7f418276": {
-  "text": "Move your hand! Put your thumb on G, and your fingers on G, A, B, C, D. Play them all.",
-  "spoken": "Move your hand! Put your thumb on G, and your fingers on G, A, B, C, D. Play them all.",
   "settings": "kokoro-v1.0/af_heart/1.0/48k"
  },
  "7f5c153a": {
@@ -3409,9 +3709,19 @@
   "spoken": "New song: Chicken Ladder!",
   "settings": "kokoro-v1.0/af_heart/1.0/48k"
  },
+ "7fa01509": {
+  "text": "Both hands! Left holds low C. Right walks up!",
+  "spoken": "Both hands! Left holds low C. Right walks up!",
+  "settings": "kokoro-v1.0/af_heart/1.0/48k"
+ },
  "7fc32ef4": {
   "text": "You have 271 eggs.",
   "spoken": "You have 271 eggs.",
+  "settings": "kokoro-v1.0/af_heart/1.0/48k"
+ },
+ "7fdf6190": {
+  "text": "This is Toccata and Fugue in D minor by Bach.",
+  "spoken": "This is Toccata and Fugue in D minor by Bach.",
   "settings": "kokoro-v1.0/af_heart/1.0/48k"
  },
  "803c2195": {
@@ -3442,11 +3752,6 @@
  "813fe274": {
   "text": "Oops! Find B.",
   "spoken": "Oops! Find B.",
-  "settings": "kokoro-v1.0/af_heart/1.0/48k"
- },
- "8180dc94": {
-  "text": "The notes on the lines are E, G, B, D, F. Remember: Every Good Chick Does Fine! Play them going up.",
-  "spoken": "The notes on the lines are E, G, B, D, F. Remember: Every Good Chick Does Fine! Play them going up.",
   "settings": "kokoro-v1.0/af_heart/1.0/48k"
  },
  "81a63036": {
@@ -3509,6 +3814,11 @@
   "spoken": "Let's play Chicken Ladder!",
   "settings": "kokoro-v1.0/af_heart/1.0/48k"
  },
+ "83c74414": {
+  "text": "This is Silent Night.",
+  "spoken": "This is Silent Night.",
+  "settings": "kokoro-v1.0/af_heart/1.0/48k"
+ },
  "83d3df06": {
   "text": "New song: Cluck Cluck Hen!",
   "spoken": "New song: Cluck Cluck Hen!",
@@ -3542,6 +3852,11 @@
  "84a42d04": {
   "text": "New song: Corn for Lunch!",
   "spoken": "New song: Corn for Lunch!",
+  "settings": "kokoro-v1.0/af_heart/1.0/48k"
+ },
+ "84a70200": {
+  "text": "This is Hot Cross Buns.",
+  "spoken": "This is Hot Cross Buns.",
   "settings": "kokoro-v1.0/af_heart/1.0/48k"
  },
  "84abeb24": {
@@ -3584,9 +3899,24 @@
   "spoken": "Yes! It was My Coop, 'Tis of Thee!",
   "settings": "kokoro-v1.0/af_heart/1.0/48k"
  },
+ "86fffde6": {
+  "text": "This is Ode to Joy.",
+  "spoken": "This is Ode to Joy.",
+  "settings": "kokoro-v1.0/af_heart/1.0/48k"
+ },
+ "8713dcc3": {
+  "text": "Move your thumb to G. Play G, A, B, C, D!",
+  "spoken": "Move your thumb to G. Play G, A, B, C, D!",
+  "settings": "kokoro-v1.0/af_heart/1.0/48k"
+ },
  "87289215": {
   "text": "Little lines go below the fence. Play B, A, G.",
   "spoken": "Little lines go below the fence. Play B, A, G.",
+  "settings": "kokoro-v1.0/af_heart/1.0/48k"
+ },
+ "875b11b7": {
+  "text": "This is Can-Can by Offenbach.",
+  "spoken": "This is Can-Can by Offenbach.",
   "settings": "kokoro-v1.0/af_heart/1.0/48k"
  },
  "876cb95a": {
@@ -3689,14 +4019,14 @@
   "spoken": "Finish two songs or lessons to lay today's egg!",
   "settings": "kokoro-v1.0/af_heart/1.0/48k"
  },
+ "89fe9b74": {
+  "text": "This is Camptown Races.",
+  "spoken": "This is Camptown Races.",
+  "settings": "kokoro-v1.0/af_heart/1.0/48k"
+ },
  "8a32e975": {
   "text": "New song: F\u00fcr Eggs-lise!",
   "spoken": "New song: Fur Eggs-leeze!",
-  "settings": "kokoro-v1.0/af_heart/1.0/48k"
- },
- "8ab0c4f8": {
-  "text": "Count eighth notes with and: one and two and three and four and! Play these notes.",
-  "spoken": "Count eighth notes with and: one and two and three and four and! Play these notes.",
   "settings": "kokoro-v1.0/af_heart/1.0/48k"
  },
  "8ab22c0f": {
@@ -3767,6 +4097,11 @@
  "8cddf030": {
   "text": "Yes! It was The Itsy Bitsy Spider!",
   "spoken": "Yes! It was The Itsy Bitsy Spider!",
+  "settings": "kokoro-v1.0/af_heart/1.0/48k"
+ },
+ "8cfc10fe": {
+  "text": "This is Chickens Row the Boat Ashore.",
+  "spoken": "This is Chickens Row the Boat Ashore.",
   "settings": "kokoro-v1.0/af_heart/1.0/48k"
  },
  "8d08c78f": {
@@ -3944,6 +4279,11 @@
   "spoken": "The top 4 means four beats a box. Tap C!",
   "settings": "kokoro-v1.0/af_heart/1.0/48k"
  },
+ "90cbfe11": {
+  "text": "This is Clucky's Egg.",
+  "spoken": "This is Clucky's Egg.",
+  "settings": "kokoro-v1.0/af_heart/1.0/48k"
+ },
  "9150966f": {
   "text": "You have 69 eggs.",
   "spoken": "You have 69 eggs.",
@@ -4009,11 +4349,6 @@
   "spoken": "Write a song! Pick how long each note is, then play the keys. Tap the green button to save it.",
   "settings": "kokoro-v1.0/af_heart/1.0/48k"
  },
- "9432d88e": {
-  "text": "E lives just to the right of the two black keys. Tap E.",
-  "spoken": "E lives just to the right of the two black keys. Tap E.",
-  "settings": "kokoro-v1.0/af_heart/1.0/48k"
- },
  "944e31ed": {
   "text": "You have 401 eggs.",
   "spoken": "You have 401 eggs.",
@@ -4039,6 +4374,11 @@
   "spoken": "Let's play Sleepy Hen!",
   "settings": "kokoro-v1.0/af_heart/1.0/48k"
  },
+ "951e5dfc": {
+  "text": "Line notes: E, G, B, D, F. Every Good Chick Does Fine!",
+  "spoken": "Line notes: E, G, B, D, F. Every Good Chick Does Fine!",
+  "settings": "kokoro-v1.0/af_heart/1.0/48k"
+ },
  "95245a82": {
   "text": "You have 400 eggs.",
   "spoken": "You have 400 eggs.",
@@ -4062,6 +4402,11 @@
  "967d7876": {
   "text": "You have 329 eggs.",
   "spoken": "You have 329 eggs.",
+  "settings": "kokoro-v1.0/af_heart/1.0/48k"
+ },
+ "96b5acc6": {
+  "text": "This is Row, Row, Row Your Boat.",
+  "spoken": "This is Row, Row, Row Your Boat.",
   "settings": "kokoro-v1.0/af_heart/1.0/48k"
  },
  "96ef1073": {
@@ -4099,6 +4444,11 @@
   "spoken": "You have 288 eggs.",
   "settings": "kokoro-v1.0/af_heart/1.0/48k"
  },
+ "9819908c": {
+  "text": "This is Old Friends in the Coop.",
+  "spoken": "This is Old Friends in the Coop.",
+  "settings": "kokoro-v1.0/af_heart/1.0/48k"
+ },
  "9833061d": {
   "text": "That's Oh My Darling, Clementine!",
   "spoken": "That's Oh My Darling, Clementine!",
@@ -4107,11 +4457,6 @@
  "98791557": {
   "text": "You have 447 eggs.",
   "spoken": "You have 447 eggs.",
-  "settings": "kokoro-v1.0/af_heart/1.0/48k"
- },
- "98c012c8": {
-  "text": "The F chord is F, A, C. The G chord is G, B, D. Same shape, just moved over! Play them.",
-  "spoken": "The F chord is F, A, C. The G chord is G, B, D. Same shape, just moved over! Play them.",
   "settings": "kokoro-v1.0/af_heart/1.0/48k"
  },
  "9904729e": {
@@ -4189,19 +4534,24 @@
   "spoken": "New song: Sunrise in the Coop!",
   "settings": "kokoro-v1.0/af_heart/1.0/48k"
  },
+ "9b6314f4": {
+  "text": "This is Barn Clock.",
+  "spoken": "This is Barn Clock.",
+  "settings": "kokoro-v1.0/af_heart/1.0/48k"
+ },
  "9bb01c25": {
   "text": "That's Vivaldi: Spring!",
   "spoken": "That's Vivaldi: Spring!",
   "settings": "kokoro-v1.0/af_heart/1.0/48k"
  },
+ "9c05cbc7": {
+  "text": "This is Symphony No. 5 by Beethoven.",
+  "spoken": "This is Symphony No. 5 by Beethoven.",
+  "settings": "kokoro-v1.0/af_heart/1.0/48k"
+ },
  "9c06b147": {
   "text": "You have 403 eggs.",
   "spoken": "You have 403 eggs.",
-  "settings": "kokoro-v1.0/af_heart/1.0/48k"
- },
- "9c0709e9": {
-  "text": "Waltz with the pecks! One, two, three. Then hold the last C for all three.",
-  "spoken": "Waltz with the pecks! One, two, three. Then hold the last C for all three.",
   "settings": "kokoro-v1.0/af_heart/1.0/48k"
  },
  "9c2dd4d3": {
@@ -4214,6 +4564,11 @@
   "spoken": "You have 30 eggs.",
   "settings": "kokoro-v1.0/af_heart/1.0/48k"
  },
+ "9d0c7291": {
+  "text": "This is F\u00fcr Eggs-lise.",
+  "spoken": "This is Fur Eggs-leeze.",
+  "settings": "kokoro-v1.0/af_heart/1.0/48k"
+ },
  "9d3bca4f": {
   "text": "Let's play Sunrise in the Coop!",
   "spoken": "Let's play Sunrise in the Coop!",
@@ -4222,6 +4577,11 @@
  "9d64168c": {
   "text": "Start on E flat.",
   "spoken": "Start on E flat.",
+  "settings": "kokoro-v1.0/af_heart/1.0/48k"
+ },
+ "9d68131b": {
+  "text": "This is The Entertainer by Scott Joplin.",
+  "spoken": "This is The Entertainer by Scott Joplin.",
   "settings": "kokoro-v1.0/af_heart/1.0/48k"
  },
  "9d7189e1": {
@@ -4249,9 +4609,34 @@
   "spoken": "Let's play Hen Minuet!",
   "settings": "kokoro-v1.0/af_heart/1.0/48k"
  },
+ "9eacbc6a": {
+  "text": "F is left of the three black keys. Tap F.",
+  "spoken": "F is left of the three black keys. Tap F.",
+  "settings": "kokoro-v1.0/af_heart/1.0/48k"
+ },
  "9eb84f33": {
   "text": "You have 380 eggs.",
   "spoken": "You have 380 eggs.",
+  "settings": "kokoro-v1.0/af_heart/1.0/48k"
+ },
+ "9eed704c": {
+  "text": "This is La Cluckaracha.",
+  "spoken": "This is La Cluckaracha.",
+  "settings": "kokoro-v1.0/af_heart/1.0/48k"
+ },
+ "9f0ac048": {
+  "text": "This is Joy to the Coop.",
+  "spoken": "This is Joy to the Coop.",
+  "settings": "kokoro-v1.0/af_heart/1.0/48k"
+ },
+ "9f189c7c": {
+  "text": "This is Going Home to Roost.",
+  "spoken": "This is Going Home to Roost.",
+  "settings": "kokoro-v1.0/af_heart/1.0/48k"
+ },
+ "9f2d8189": {
+  "text": "This is Jingle Clucks.",
+  "spoken": "This is Jingle Clucks.",
   "settings": "kokoro-v1.0/af_heart/1.0/48k"
  },
  "9f32b807": {
@@ -4277,6 +4662,11 @@
  "9f791bcd": {
   "text": "You have 131 eggs.",
   "spoken": "You have 131 eggs.",
+  "settings": "kokoro-v1.0/af_heart/1.0/48k"
+ },
+ "9ffb0347": {
+  "text": "This is Oh My Darling, Clementine.",
+  "spoken": "This is Oh My Darling, Clementine.",
   "settings": "kokoro-v1.0/af_heart/1.0/48k"
  },
  "a0074c27": {
@@ -4332,11 +4722,6 @@
  "a140815b": {
   "text": "New song: Funeral March by Chopin!",
   "spoken": "New song: Funeral March by Chopin!",
-  "settings": "kokoro-v1.0/af_heart/1.0/48k"
- },
- "a1770632": {
-  "text": "A step is next door. A skip jumps one. Play E and F, then E and G.",
-  "spoken": "A step is next door. A skip jumps one. Play E and F, then E and G.",
   "settings": "kokoro-v1.0/af_heart/1.0/48k"
  },
  "a1810d3c": {
@@ -4429,6 +4814,11 @@
   "spoken": "That's 100 days in a row!",
   "settings": "kokoro-v1.0/af_heart/1.0/48k"
  },
+ "a4ad9747": {
+  "text": "This is New World Symphony by Dvo\u0159\u00e1k.",
+  "spoken": "This is New World Symphony by Dvo\u0159\u00e1k.",
+  "settings": "kokoro-v1.0/af_heart/1.0/48k"
+ },
  "a4b7427c": {
   "text": "Walk up from C to C. Tuck your thumb after E!",
   "spoken": "Walk up from C to C. Tuck your thumb after E!",
@@ -4484,11 +4874,6 @@
   "spoken": "You have 446 eggs.",
   "settings": "kokoro-v1.0/af_heart/1.0/48k"
  },
- "a62740e3": {
-  "text": "A filled in note with a stick is a quarter note. It gets one beat. Cluck! Play G four times.",
-  "spoken": "A filled in note with a stick is a quarter note. It gets one beat. Cluck! Play G four times.",
-  "settings": "kokoro-v1.0/af_heart/1.0/48k"
- },
  "a64a398d": {
   "text": "That's F\u00fcr Elise!",
   "spoken": "That's F\u00fcr Elise!",
@@ -4534,6 +4919,11 @@
   "spoken": "You have 362 eggs.",
   "settings": "kokoro-v1.0/af_heart/1.0/48k"
  },
+ "a7e16609": {
+  "text": "E is right of the two black keys. Tap E.",
+  "spoken": "E is right of the two black keys. Tap E.",
+  "settings": "kokoro-v1.0/af_heart/1.0/48k"
+ },
  "a8078c12": {
   "text": "Yes! That sounds sad. Musicians call it minor.",
   "spoken": "Yes! That sounds sad. Musicians call it minor.",
@@ -4562,6 +4952,11 @@
  "a8fd34cc": {
   "text": "You have 253 eggs.",
   "spoken": "You have 253 eggs.",
+  "settings": "kokoro-v1.0/af_heart/1.0/48k"
+ },
+ "a95f6310": {
+  "text": "This is Pop Goes the Weasel.",
+  "spoken": "This is Pop Goes the Weasel.",
   "settings": "kokoro-v1.0/af_heart/1.0/48k"
  },
  "a986d8bf": {
@@ -4779,6 +5174,11 @@
   "spoken": "Yes! It was Three Brown Hens!",
   "settings": "kokoro-v1.0/af_heart/1.0/48k"
  },
+ "b0531383": {
+  "text": "This is Twinkle Twinkle Little Star.",
+  "spoken": "This is Twinkle Twinkle Little Star.",
+  "settings": "kokoro-v1.0/af_heart/1.0/48k"
+ },
  "b07b10fb": {
   "text": "Let's play La Cucaracha!",
   "spoken": "Let's play La Cucaracha!",
@@ -4792,6 +5192,11 @@
  "b0cecfe6": {
   "text": "You finished level 6! A baby chick hatched! Next is level 7.",
   "spoken": "You finished level 6! A baby chick hatched! Next is level 7.",
+  "settings": "kokoro-v1.0/af_heart/1.0/48k"
+ },
+ "b0fefb1c": {
+  "text": "This is When the Saints Go Marching In.",
+  "spoken": "This is When the Saints Go Marching In.",
   "settings": "kokoro-v1.0/af_heart/1.0/48k"
  },
  "b109b650": {
@@ -4812,6 +5217,11 @@
  "b130d38d": {
   "text": "The treble clef curls around one line, like a snail. That line is G! G and middle C are landmarks. Find them first, then count from them. Play G.",
   "spoken": "The treble clef curls around one line, like a snail. That line is G! G and middle C are landmarks. Find them first, then count from them. Play G.",
+  "settings": "kokoro-v1.0/af_heart/1.0/48k"
+ },
+ "b15df7aa": {
+  "text": "This is Green Feathers.",
+  "spoken": "This is Green Feathers.",
   "settings": "kokoro-v1.0/af_heart/1.0/48k"
  },
  "b165a70b": {
@@ -4852,6 +5262,11 @@
  "b2f0b691": {
   "text": "You have 315 eggs.",
   "spoken": "You have 315 eggs.",
+  "settings": "kokoro-v1.0/af_heart/1.0/48k"
+ },
+ "b2fcc323": {
+  "text": "This is Funeral March by Chopin.",
+  "spoken": "This is Funeral March by Chopin.",
   "settings": "kokoro-v1.0/af_heart/1.0/48k"
  },
  "b318fef3": {
@@ -4899,6 +5314,11 @@
   "spoken": "You have 330 eggs.",
   "settings": "kokoro-v1.0/af_heart/1.0/48k"
  },
+ "b49741da": {
+  "text": "This is Mary Had a Little Lamb.",
+  "spoken": "This is Mary Had a Little Lamb.",
+  "settings": "kokoro-v1.0/af_heart/1.0/48k"
+ },
  "b4a4801a": {
   "text": "Start on G flat.",
   "spoken": "Start on G flat.",
@@ -4939,9 +5359,19 @@
   "spoken": "Start on F flat.",
   "settings": "kokoro-v1.0/af_heart/1.0/48k"
  },
+ "b5d6208b": {
+  "text": "Left hand! Hold low C for four pecks. Then again!",
+  "spoken": "Left hand! Hold low C for four pecks. Then again!",
+  "settings": "kokoro-v1.0/af_heart/1.0/48k"
+ },
  "b5ffbeab": {
   "text": "Let's play New World Symphony by Dvo\u0159\u00e1k!",
   "spoken": "Let's play New World Symphony by Dvo\u0159\u00e1k!",
+  "settings": "kokoro-v1.0/af_heart/1.0/48k"
+ },
+ "b6760300": {
+  "text": "This is Auld Lang Syne.",
+  "spoken": "This is Auld Lang Syne.",
   "settings": "kokoro-v1.0/af_heart/1.0/48k"
  },
  "b6a32229": {
@@ -5004,6 +5434,11 @@
   "spoken": "You have 287 eggs.",
   "settings": "kokoro-v1.0/af_heart/1.0/48k"
  },
+ "b918a715": {
+  "text": "This is Spring Chicks.",
+  "spoken": "This is Spring Chicks.",
+  "settings": "kokoro-v1.0/af_heart/1.0/48k"
+ },
  "b9271c5a": {
   "text": "Pick a nest!",
   "spoken": "Pick a nest!",
@@ -5049,11 +5484,6 @@
   "spoken": "Yes! It was Mary Had a Little Lamb!",
   "settings": "kokoro-v1.0/af_heart/1.0/48k"
  },
- "bbd0f23d": {
-  "text": "Left hand, play with the pecks. C, E, G, then hold C for two.",
-  "spoken": "Left hand, play with the pecks. C, E, G, then hold C for two.",
-  "settings": "kokoro-v1.0/af_heart/1.0/48k"
- },
  "bbd8ec31": {
   "text": "Let's play Twinkle Twinkle Little Star!",
   "spoken": "Let's play Twinkle Twinkle Little Star!",
@@ -5062,6 +5492,11 @@
  "bbde2b7a": {
   "text": "New song: Peck Peck Peck!",
   "spoken": "New song: Peck Peck Peck!",
+  "settings": "kokoro-v1.0/af_heart/1.0/48k"
+ },
+ "bbe7b61a": {
+  "text": "The C chord is C, E, G. Skip a key each time!",
+  "spoken": "The C chord is C, E, G. Skip a key each time!",
   "settings": "kokoro-v1.0/af_heart/1.0/48k"
  },
  "bd1b2fc8": {
@@ -5299,6 +5734,11 @@
   "spoken": "New song: Chicken Boogie!",
   "settings": "kokoro-v1.0/af_heart/1.0/48k"
  },
+ "c3e52aee": {
+  "text": "This is Amazing Hens.",
+  "spoken": "This is Amazing Hens.",
+  "settings": "kokoro-v1.0/af_heart/1.0/48k"
+ },
  "c3ece3ce": {
   "text": "You have 134 eggs.",
   "spoken": "You have 134 eggs.",
@@ -5334,11 +5774,6 @@
   "spoken": "New song: Westminster Chimes!",
   "settings": "kokoro-v1.0/af_heart/1.0/48k"
  },
- "c545ecea": {
-  "text": "Here are C, D, E, F, G down low, on the bass staff. Play them with your left hand.",
-  "spoken": "Here are C, D, E, F, G down low, on the bass staff. Play them with your left hand.",
-  "settings": "kokoro-v1.0/af_heart/1.0/48k"
- },
  "c55da4d0": {
   "text": "That's 60 days in a row!",
   "spoken": "That's 60 days in a row!",
@@ -5354,6 +5789,11 @@
   "spoken": "Let's play Rooster in the Yard!",
   "settings": "kokoro-v1.0/af_heart/1.0/48k"
  },
+ "c5d75c99": {
+  "text": "This is Sunrise in the Coop.",
+  "spoken": "This is Sunrise in the Coop.",
+  "settings": "kokoro-v1.0/af_heart/1.0/48k"
+ },
  "c5d921dc": {
   "text": "Start on B sharp.",
   "spoken": "Start on B sharp.",
@@ -5362,11 +5802,6 @@
  "c5e8c23e": {
   "text": "Now play with the pecks! A quarter note gets one peck. The half note gets two, so hold it!",
   "spoken": "Now play with the pecks! A quarter note gets one peck. The half note gets two, so hold it!",
-  "settings": "kokoro-v1.0/af_heart/1.0/48k"
- },
- "c600ac2a": {
-  "text": "Find the two black keys. C is right next to them, on the left.",
-  "spoken": "Find the two black keys. C is right next to them, on the left.",
   "settings": "kokoro-v1.0/af_heart/1.0/48k"
  },
  "c60bf9f2": {
@@ -5444,6 +5879,11 @@
   "spoken": "You have 193 eggs.",
   "settings": "kokoro-v1.0/af_heart/1.0/48k"
  },
+ "c9012698": {
+  "text": "This is Jingle Bells.",
+  "spoken": "This is Jingle Bells.",
+  "settings": "kokoro-v1.0/af_heart/1.0/48k"
+ },
  "c912bf32": {
   "text": "In three four time, every box has three beats. One, two, three! One, two, three! It feels like a dance. Play C, E, G.",
   "spoken": "In three four time, every box has three beats. One, two, three! One, two, three! It feels like a dance. Play C, E, G.",
@@ -5457,6 +5897,16 @@
  "c941abe6": {
   "text": "New song: Cluck Cluck Cluck CLUCK!!",
   "spoken": "New song: Cluck Cluck Cluck CLUCK!!",
+  "settings": "kokoro-v1.0/af_heart/1.0/48k"
+ },
+ "c94b2571": {
+  "text": "This is Three Brown Hens.",
+  "spoken": "This is Three Brown Hens.",
+  "settings": "kokoro-v1.0/af_heart/1.0/48k"
+ },
+ "c9777046": {
+  "text": "This is Haunted Henhouse March.",
+  "spoken": "This is Haunted Henhouse March.",
   "settings": "kokoro-v1.0/af_heart/1.0/48k"
  },
  "ca10d2ce": {
@@ -5487,6 +5937,11 @@
  "cb0c4d77": {
   "text": "New song: Rooster in the Yard!",
   "spoken": "New song: Rooster in the Yard!",
+  "settings": "kokoro-v1.0/af_heart/1.0/48k"
+ },
+ "cb24e7d8": {
+  "text": "This is A Little Night Cluck.",
+  "spoken": "This is A Little Night Cluck.",
   "settings": "kokoro-v1.0/af_heart/1.0/48k"
  },
  "cb37b539": {
@@ -5584,9 +6039,19 @@
   "spoken": "That's 90 days in a row!",
   "settings": "kokoro-v1.0/af_heart/1.0/48k"
  },
+ "cddc706f": {
+  "text": "This is F\u00fcr Elise.",
+  "spoken": "This is F\u00fcr Elise.",
+  "settings": "kokoro-v1.0/af_heart/1.0/48k"
+ },
  "cde89deb": {
   "text": "You have 432 eggs.",
   "spoken": "You have 432 eggs.",
+  "settings": "kokoro-v1.0/af_heart/1.0/48k"
+ },
+ "ce143951": {
+  "text": "This is Sonata facile by Mozart.",
+  "spoken": "This is Sonata facile by Mozart.",
   "settings": "kokoro-v1.0/af_heart/1.0/48k"
  },
  "ce5b2ef2": {
@@ -5612,6 +6077,16 @@
  "ce6d4e71": {
   "text": "You have 56 eggs.",
   "spoken": "You have 56 eggs.",
+  "settings": "kokoro-v1.0/af_heart/1.0/48k"
+ },
+ "ce8eaeb5": {
+  "text": "Tempo is how fast. Listen! Then play C, D, E.",
+  "spoken": "Tempo is how fast. Listen! Then play C, D, E.",
+  "settings": "kokoro-v1.0/af_heart/1.0/48k"
+ },
+ "ce936e81": {
+  "text": "This is Happy Hatch Day.",
+  "spoken": "This is Happy Hatch Day.",
   "settings": "kokoro-v1.0/af_heart/1.0/48k"
  },
  "ce94ae75": {
@@ -5649,11 +6124,6 @@
   "spoken": "You have 290 eggs.",
   "settings": "kokoro-v1.0/af_heart/1.0/48k"
  },
- "d06df101": {
-  "text": "F is next to the three black keys, on the left. G is right after F.",
-  "spoken": "F is next to the three black keys, on the left. G is right after F.",
-  "settings": "kokoro-v1.0/af_heart/1.0/48k"
- },
  "d086ddb2": {
   "text": "You have 325 eggs.",
   "spoken": "You have 325 eggs.",
@@ -5664,11 +6134,6 @@
   "spoken": "That's 63 days in a row!",
   "settings": "kokoro-v1.0/af_heart/1.0/48k"
  },
- "d0a80f6b": {
-  "text": "Hands take turns! Your right hand plays C, E, G. Then your left hand plays low C.",
-  "spoken": "Hands take turns! Your right hand plays C, E, G. Then your left hand plays low C.",
-  "settings": "kokoro-v1.0/af_heart/1.0/48k"
- },
  "d0b0d956": {
   "text": "That's In the Hall of the Mountain King!",
   "spoken": "That's In the Hall of the Mountain King!",
@@ -5677,6 +6142,11 @@
  "d0ce055b": {
   "text": "That's Westminster Chimes!",
   "spoken": "That's Westminster Chimes!",
+  "settings": "kokoro-v1.0/af_heart/1.0/48k"
+ },
+ "d14708d1": {
+  "text": "This is Korobeiniki.",
+  "spoken": "This is Korobeiniki.",
   "settings": "kokoro-v1.0/af_heart/1.0/48k"
  },
  "d16ca59f": {
@@ -5939,11 +6409,6 @@
   "spoken": "You have 327 eggs.",
   "settings": "kokoro-v1.0/af_heart/1.0/48k"
  },
- "d8d33980": {
-  "text": "The space notes on the bass staff are A, C, E, G. All Cows Eat Grass! Play C, E and G.",
-  "spoken": "The space notes on the bass staff are A, C, E, G. All Cows Eat Grass! Play C, E and G.",
-  "settings": "kokoro-v1.0/af_heart/1.0/48k"
- },
  "d92adbd2": {
   "text": "You have 206 eggs.",
   "spoken": "You have 206 eggs.",
@@ -5964,6 +6429,11 @@
   "spoken": "Yes! It was We Wish You a Merry Christmas!",
   "settings": "kokoro-v1.0/af_heart/1.0/48k"
  },
+ "d9987211": {
+  "text": "Try the black keys!",
+  "spoken": "Try the black keys!",
+  "settings": "kokoro-v1.0/af_heart/1.0/48k"
+ },
  "da132e02": {
   "text": "You have 259 eggs.",
   "spoken": "You have 259 eggs.",
@@ -5982,6 +6452,11 @@
  "da36737b": {
   "text": "You have 421 eggs.",
   "spoken": "You have 421 eggs.",
+  "settings": "kokoro-v1.0/af_heart/1.0/48k"
+ },
+ "da77492c": {
+  "text": "This is Good Hen Wenceslas.",
+  "spoken": "This is Good Hen Wenceslas.",
   "settings": "kokoro-v1.0/af_heart/1.0/48k"
  },
  "da84083d": {
@@ -6029,6 +6504,11 @@
   "spoken": "B flat",
   "settings": "kokoro-v1.0/af_heart/1.0/48k"
  },
+ "dca706b1": {
+  "text": "This is Canon by Pachelbel.",
+  "spoken": "This is Canon by Pachelbel.",
+  "settings": "kokoro-v1.0/af_heart/1.0/48k"
+ },
  "dceb11e6": {
   "text": "Let's play Chicken Races!",
   "spoken": "Let's play Chicken Races!",
@@ -6069,6 +6549,11 @@
   "spoken": "Oops! Find G sharp.",
   "settings": "kokoro-v1.0/af_heart/1.0/48k"
  },
+ "ddf879cc": {
+  "text": "This is Daisy Bell.",
+  "spoken": "This is Daisy Bell.",
+  "settings": "kokoro-v1.0/af_heart/1.0/48k"
+ },
  "de4aea7d": {
   "text": "Let's play Symphony No. 5 by Beethoven!",
   "spoken": "Let's play Symphony No. 5 by Beethoven!",
@@ -6089,6 +6574,11 @@
   "spoken": "You have 247 eggs.",
   "settings": "kokoro-v1.0/af_heart/1.0/48k"
  },
+ "df2b3862": {
+  "text": "Count eighths with and: one and two and! Play them.",
+  "spoken": "Count eighths with and: one and two and! Play them.",
+  "settings": "kokoro-v1.0/af_heart/1.0/48k"
+ },
  "df339eb6": {
   "text": "You have 101 eggs.",
   "spoken": "You have 101 eggs.",
@@ -6107,6 +6597,11 @@
  "dfcc1db3": {
   "text": "Find each key!",
   "spoken": "Find each key!",
+  "settings": "kokoro-v1.0/af_heart/1.0/48k"
+ },
+ "e026cf40": {
+  "text": "This is Oh My Darling Chickentine.",
+  "spoken": "This is Oh My Darling Chickentine.",
   "settings": "kokoro-v1.0/af_heart/1.0/48k"
  },
  "e0795e11": {
@@ -6169,6 +6664,16 @@
   "spoken": "Let's play Flat Little Hen!",
   "settings": "kokoro-v1.0/af_heart/1.0/48k"
  },
+ "e3003c4b": {
+  "text": "Bass spaces: A, C, E, G. All Cows Eat Grass!",
+  "spoken": "Bass spaces: A, C, E, G. All Cows Eat Grass!",
+  "settings": "kokoro-v1.0/af_heart/1.0/48k"
+ },
+ "e30fd6ef": {
+  "text": "This is Skip to My Lou.",
+  "spoken": "This is Skip to My Lou.",
+  "settings": "kokoro-v1.0/af_heart/1.0/48k"
+ },
  "e3566650": {
   "text": "You have 213 eggs.",
   "spoken": "You have 213 eggs.",
@@ -6202,6 +6707,11 @@
  "e3cf0efd": {
   "text": "New song: Quiet Night!",
   "spoken": "New song: Quiet Night!",
+  "settings": "kokoro-v1.0/af_heart/1.0/48k"
+ },
+ "e3d714d3": {
+  "text": "This is La Cucaracha.",
+  "spoken": "This is La Cucaracha.",
   "settings": "kokoro-v1.0/af_heart/1.0/48k"
  },
  "e3e6461f": {
@@ -6354,6 +6864,11 @@
   "spoken": "You have 140 eggs.",
   "settings": "kokoro-v1.0/af_heart/1.0/48k"
  },
+ "e94da0ff": {
+  "text": "This is Rain, Rain, Go Away.",
+  "spoken": "This is Rain, Rain, Go Away.",
+  "settings": "kokoro-v1.0/af_heart/1.0/48k"
+ },
  "e9572d43": {
   "text": "Yes! It was Au Clair de la Lune!",
   "spoken": "Yes! It was Au Clair de la Lune!",
@@ -6372,6 +6887,11 @@
  "e9e5b65e": {
   "text": "I did not hear any notes!",
   "spoken": "I did not hear any notes!",
+  "settings": "kokoro-v1.0/af_heart/1.0/48k"
+ },
+ "e9fbdb76": {
+  "text": "Two black keys: D is in the middle, E on the right.",
+  "spoken": "Two black keys: D is in the middle, E on the right.",
   "settings": "kokoro-v1.0/af_heart/1.0/48k"
  },
  "ea0d0e02": {
@@ -6404,6 +6924,11 @@
   "spoken": "Let's play Roll, Roll, Roll Your Egg!",
   "settings": "kokoro-v1.0/af_heart/1.0/48k"
  },
+ "ebd0ba24": {
+  "text": "This is My Coop, 'Tis of Thee.",
+  "spoken": "This is My Coop, 'Tis of Thee.",
+  "settings": "kokoro-v1.0/af_heart/1.0/48k"
+ },
  "ebebc1fd": {
   "text": "Let's play Rain, Rain, Go Away!",
   "spoken": "Let's play Rain, Rain, Go Away!",
@@ -6432,6 +6957,11 @@
  "ed10edbd": {
   "text": "You have 342 eggs.",
   "spoken": "You have 342 eggs.",
+  "settings": "kokoro-v1.0/af_heart/1.0/48k"
+ },
+ "ed13f7c9": {
+  "text": "This is Lightly Peck.",
+  "spoken": "This is Lightly Peck.",
   "settings": "kokoro-v1.0/af_heart/1.0/48k"
  },
  "ed1dfc72": {
@@ -6479,6 +7009,11 @@
   "spoken": "New song: A Little Night Cluck!",
   "settings": "kokoro-v1.0/af_heart/1.0/48k"
  },
+ "ef2bc5d7": {
+  "text": "Champion quiz! Play C, E, G, C to start.",
+  "spoken": "Champion quiz! Play C, E, G, C to start.",
+  "settings": "kokoro-v1.0/af_heart/1.0/48k"
+ },
  "ef452090": {
   "text": "Yes! It was Rain, Rain, Go Away!",
   "spoken": "Yes! It was Rain, Rain, Go Away!",
@@ -6504,14 +7039,14 @@
   "spoken": "New song: Egg Hunt!",
   "settings": "kokoro-v1.0/af_heart/1.0/48k"
  },
- "f00fd33a": {
-  "text": "f is loud, p is soft. Play C loud, then soft!",
-  "spoken": "f is loud, p is soft. Play C loud, then soft!",
-  "settings": "kokoro-v1.0/af_heart/1.0/48k"
- },
  "f02be357": {
   "text": "You have one egg.",
   "spoken": "You have one egg.",
+  "settings": "kokoro-v1.0/af_heart/1.0/48k"
+ },
+ "f04ac33c": {
+  "text": "A half note gets two beats. Play G and hold it!",
+  "spoken": "A half note gets two beats. Play G and hold it!",
   "settings": "kokoro-v1.0/af_heart/1.0/48k"
  },
  "f0501fe0": {
@@ -6522,6 +7057,11 @@
  "f07814bf": {
   "text": "That's Michael, Row the Boat Ashore!",
   "spoken": "That's Michael, Row the Boat Ashore!",
+  "settings": "kokoro-v1.0/af_heart/1.0/48k"
+ },
+ "f07be2d3": {
+  "text": "This is Deck the Halls.",
+  "spoken": "This is Deck the Halls.",
   "settings": "kokoro-v1.0/af_heart/1.0/48k"
  },
  "f0931c20": {
@@ -6557,11 +7097,6 @@
  "f17be289": {
   "text": "Start on G.",
   "spoken": "Start on G.",
-  "settings": "kokoro-v1.0/af_heart/1.0/48k"
- },
- "f1bdeda3": {
-  "text": "Left hand! Play low C and hold it for four pecks. Then play it again.",
-  "spoken": "Left hand! Play low C and hold it for four pecks. Then play it again.",
   "settings": "kokoro-v1.0/af_heart/1.0/48k"
  },
  "f2093019": {
@@ -6669,11 +7204,6 @@
   "spoken": "Let's play F\u00fcr Elise!",
   "settings": "kokoro-v1.0/af_heart/1.0/48k"
  },
- "f5f0fe00": {
-  "text": "On the bass staff, the line notes are G, B, D, F, A. Good Burritos Don't Fall Apart! Play low G.",
-  "spoken": "On the bass staff, the line notes are G, B, D, F, A. Good Burritos Don't Fall Apart! Play low G.",
-  "settings": "kokoro-v1.0/af_heart/1.0/48k"
- },
  "f5f98b56": {
   "text": "You have 233 eggs.",
   "spoken": "You have 233 eggs.",
@@ -6719,11 +7249,6 @@
   "spoken": "Let's play The Coop Is Falling Down!",
   "settings": "kokoro-v1.0/af_heart/1.0/48k"
  },
- "f7644d80": {
-  "text": "Hold G for three pecks. Then E for two, and one more E.",
-  "spoken": "Hold G for three pecks. Then E for two, and one more E.",
-  "settings": "kokoro-v1.0/af_heart/1.0/48k"
- },
  "f7676116": {
   "text": "New song: Auld Lang Syne!",
   "spoken": "New song: Auld Lang Syne!",
@@ -6742,16 +7267,6 @@
  "f860e076": {
   "text": "You have 260 eggs.",
   "spoken": "You have 260 eggs.",
-  "settings": "kokoro-v1.0/af_heart/1.0/48k"
- },
- "f89bb70b": {
-  "text": "Look and listen. Is it a step, a skip, or the same note?",
-  "spoken": "Look and listen. Is it a step, a skip, or the same note?",
-  "settings": "kokoro-v1.0/af_heart/1.0/48k"
- },
- "f95b4284": {
-  "text": "Find the white key with that letter, then go one key to the right.",
-  "spoken": "Find the white key with that letter, then go one key to the right.",
   "settings": "kokoro-v1.0/af_heart/1.0/48k"
  },
  "fa2ca960": {
@@ -6819,11 +7334,6 @@
   "spoken": "Yes! It was Happy Hens!",
   "settings": "kokoro-v1.0/af_heart/1.0/48k"
  },
- "fc76a686": {
-  "text": "You know so much music now! Play C, E, G, C to start the champion quiz.",
-  "spoken": "You know so much music now! Play C, E, G, C to start the champion quiz.",
-  "settings": "kokoro-v1.0/af_heart/1.0/48k"
- },
  "fcad9baa": {
   "text": "You have 264 eggs.",
   "spoken": "You have 264 eggs.",
@@ -6842,6 +7352,16 @@
  "fd4cf990": {
   "text": "Yes! It was Hens in a Row!",
   "spoken": "Yes! It was Hens in a Row!",
+  "settings": "kokoro-v1.0/af_heart/1.0/48k"
+ },
+ "fd70d32c": {
+  "text": "Hold G for three pecks, E for two, then E.",
+  "spoken": "Hold G for three pecks, E for two, then E.",
+  "settings": "kokoro-v1.0/af_heart/1.0/48k"
+ },
+ "fd80d423": {
+  "text": "This is This Old Hen.",
+  "spoken": "This is This Old Hen.",
   "settings": "kokoro-v1.0/af_heart/1.0/48k"
  },
  "fd837ee9": {
@@ -6879,6 +7399,11 @@
   "spoken": "And 10 baby chicks.",
   "settings": "kokoro-v1.0/af_heart/1.0/48k"
  },
+ "febef137": {
+  "text": "This is Eine kleine Nachtmusik by Mozart.",
+  "spoken": "This is Eine kleine Nachtmusik by Mozart.",
+  "settings": "kokoro-v1.0/af_heart/1.0/48k"
+ },
  "fecf8708": {
   "text": "That's 24 days in a row!",
   "spoken": "That's 24 days in a row!",
@@ -6907,6 +7432,16 @@
  "ff6df05a": {
   "text": "You have 220 eggs.",
   "spoken": "You have 220 eggs.",
+  "settings": "kokoro-v1.0/af_heart/1.0/48k"
+ },
+ "ff85596d": {
+  "text": "This is Quiet Night.",
+  "spoken": "This is Quiet Night.",
+  "settings": "kokoro-v1.0/af_heart/1.0/48k"
+ },
+ "ff897023": {
+  "text": "This is Michael, Row the Boat Ashore.",
+  "spoken": "This is Michael, Row the Boat Ashore.",
   "settings": "kokoro-v1.0/af_heart/1.0/48k"
  },
  "ff9c698a": {

@@ -8,6 +8,7 @@ import { drawStaff } from './staff.js';
 import { makeKeyboard } from './keyboard.js';
 import { EAR_STAGES, EAR_ROUNDS, earEggs, earPuzzle } from './ear.js';
 import { EAR_PICK, EAR_START, EAR_HINT, ECHO_AGAIN, songDone } from './lines.js';
+import { poolWords } from './games.js';
 import type { NoteSource, EarStage } from './types';
 
 const $ = <T extends HTMLElement = HTMLElement>(s: string): T => document.querySelector<T>(s)!;
@@ -55,7 +56,7 @@ export function setupEarTraining(app: EarApp) {
   function renderPicker() {
     const nx = nextStage();
     $('#earCards').innerHTML = EAR_STAGES.map((s, i) => `<button class="card reccard earcard${i === nx ? ' next' : ''}" data-ear="${i}">
-      <div class="em">${s.emoji}</div><div class="t">${'🎵'.repeat(s.len)}</div><div class="pool">${dots(s.pool)}</div>
+      <div class="badge">${i === nx ? '👉' : ''}</div><div class="em">${s.emoji}</div><div class="t">${'🎵'.repeat(s.len)}</div><div class="pool">${dots(s.pool)}</div>
       <div class="eggs">${eggRow(eggsOf(s.id))}</div></button>`).join('');
     say(EAR_PICK);
   }
@@ -95,7 +96,7 @@ export function setupEarTraining(app: EarApp) {
     E.pos = 0; E.missHere = 0;
     kb.setTarget(null);
     paint();
-    if (first) { E.ready = false; const t = ++E.tok; say(EAR_START(stage().len), () => t === E.tok && listen()); }
+    if (first) { E.ready = false; const t = ++E.tok; say([...poolWords(stage().pool), EAR_START(stage().len)], () => t === E.tok && listen()); }
     else listen();
   }
   // the chicken plays the puzzle; keys don't count until it has finished

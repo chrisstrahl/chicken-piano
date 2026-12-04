@@ -130,6 +130,8 @@ export type LessonStep = { more?: string } & (
       echo?: boolean; // the staff shows each key as it is played
       count?: boolean; // beat numbers under the staff, each note on a band as long as it lasts
       lh?: Tokens; // a left-hand part: the staff becomes a grand staff
+      wrong?: string; // said after a wrong key when the step has no letters yet (instead of "Oops! Find C sharp")
+      together?: boolean; // the goal keys are a chord: press them all at once (the mic only needs to hear one)
     }
   | { type: 'key'; say: string; targets: Tokens; letters?: string; hint?: string; range?: string }
   // read: no letters and no glowing keys, so the child reads the staff

@@ -25,6 +25,22 @@ const { chromium } = require('playwright');
   }
   check(okCards, 'mystery cards: right count, different pictures, answer among them, six notes to play');
   check(okRepeat, 'mystery: never the same song twice in a row');
+  // songs the kid has played come first: the answer is always one of them, and the cards are filled up
+  const byEmoji = [...new Map(known.filter((s) => s.level >= 5).map((s) => [s.emoji, s])).values()];
+  for (const n of [1, 2, 5]) {
+    const played = new Set(byEmoji.slice(0, n).map((s) => s.id));
+    let okPlayed = true;
+    last = null;
+    for (const st of Q.MYSTERY_STAGES) for (let i = 0; i < 30; i++) {
+      const p = Q.mysteryPuzzle(st, SONGS, last, rnd, played);
+      if (!played.has(p.answer.id) && n > 1) okPlayed = false;
+      if (n === 1 && !played.has(p.answer.id) && last !== [...played][0]) okPlayed = false;
+      if (p.cards.length !== st.choices || new Set(p.cards.map((c) => c.emoji)).size !== st.choices) okPlayed = false;
+      if (n >= st.choices && p.cards.some((c) => !played.has(c.id))) okPlayed = false;
+      last = p.answer.id;
+    }
+    check(okPlayed, `mystery with ${n} played song(s): the tune is one the kid played, cards filled up`);
+  }
   const moods = { happy: 0, sad: 0 };
   let thirds = true;
   for (const st of Q.MOOD_STAGES) for (let i = 0; i < 60; i++) {
@@ -58,7 +74,7 @@ const { chromium } = require('playwright');
     await page.click(`#learn [data-quiz=${kind}]`); await page.waitForTimeout(300);
     const nests = await page.locator('#quizCards [data-qi]').count();
     check(nests === (kind === 'mystery' ? 4 : 3), `${kind}: nests ${nests}`);
-    await page.click('#quizCards [data-qi="0"]');
+    await page.click('#quizCards [data-qi="0"]', { force: true }); // the next nest pulses
     await ready();
     await page.waitForTimeout(600);
     await page.screenshot({ path: `${out}/quiz-${kind}.png` });
