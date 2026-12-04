@@ -46,7 +46,9 @@ export function setupRecordings(app: RecordingsApp) {
     });
   }
   // quiet: starts by itself (Black-key Jam records every jam), so no talking over the music
+  let auto = false; // this take started by itself (Black-key Jam)
   function start(b: HTMLElement, what: RecInfo, quiet = false) {
+    auto = quiet;
     if (!quiet) stopTalking();
     btn = b;
     info = what;
@@ -63,7 +65,7 @@ export function setupRecordings(app: RecordingsApp) {
     const notes = recorder.stop();
     paint();
     if (!notes) { if (open) say('I did not hear any notes!'); return null; }
-    const rec: Recording = { id: 'r' + Date.now().toString(36), at: Date.now(), ...info!, notes };
+    const rec: Recording = { id: 'r' + Date.now().toString(36), at: Date.now(), ...info!, notes, ...(auto ? { auto: true } : {}) };
     if (!saveRecording(app.player(), rec)) { saveFailed = true; app.toast('🎙️ 📦 ❌'); return null; }
     if (open) { openRec(rec.id); say('I saved your song! Tap play to hear it.'); }
     return rec;

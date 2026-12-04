@@ -24,6 +24,8 @@ import type { Ask, NoteSource } from './types';
 export const MIDIWEB_URL = 'https://apps.apple.com/app/id6757226617';
 // a backup older than this gets a reminder on the grown-ups' page
 export const BACKUP_NAG_DAYS = 30;
+// lines of What's new shown before "Show more"
+export const NEWS_LINES = 5;
 // the per-kid switches a grown-up can set for every kid here
 export type KidSetting = 'all' | 'realNames';
 
@@ -80,6 +82,9 @@ export interface ParentApp {
   resetLag: (source?: NoteSource) => void;
   // USB keyboards: can this browser use one, and which are plugged in
   midi: () => { supported: boolean; names: string[] };
+  // recordings dropped to make room (recorder.ts), and dismissing that note
+  trimmed: (id: string) => { at: number; mine: number; auto: number } | null;
+  clearTrimmed: (id: string) => void;
   // open a song to play (after adding one)
   playSong: (id: string) => void;
   players: () => Player[];
@@ -316,13 +321,31 @@ export function setupParent(app: ParentApp) {
   function newsCard() {
     if (!WHATSNEW.length) return '';
     const day = (d: { date: string; items: string[] }) => `<div class="psec">${d.date}</div><ul class="pnews">${d.items.map((i) => `<li>${i}</li>`).join('')}</ul>`;
+    // the newest five lines show; the rest of that day and the days before fold away
     const [first, ...older] = WHATSNEW;
+    const top = { ...first, items: first.items.slice(0, NEWS_LINES) }, rest = { ...first, date: `${first.date}, more`, items: first.items.slice(NEWS_LINES) };
+    const more = [...(rest.items.length ? [rest] : []), ...older];
     return `<div class="pcard" id="newsCard">
       <div class="phead">🆕 <b>What's new</b></div>
-      ${day(first)}
-      ${older.length ? `<details class="pmore"><summary>Earlier changes</summary>${older.map(day).join('')}</details>` : ''}
+      ${day(top)}
+      ${more.length ? `<details class="pmore"><summary>Show more</summary>${more.map(day).join('')}</details>` : ''}
     </div>`;
   }
+
+  /* ---------- recordings that had to go to make room ---------- */
+  function trimNote(pl: Player) {
+    const t = app.trimmed(pl.id);
+    if (!t || !(t.mine + t.auto)) return '';
+    const n = (k: number, w: string) => `${k} ${w}${k === 1 ? '' : 's'}`;
+    const parts = [t.auto ? n(t.auto, 'automatic Black-key Jam save') : '', t.mine ? n(t.mine, `of ${esc(pl.name)}'s own recording`) : ''].filter(Boolean);
+    return `<div class="pwarn">🎙️ To make room, ${parts.join(' and ')} ${t.mine + t.auto === 1 ? 'was' : 'were'} removed (${ago(t.at)}). Each kid keeps up to ${app.limits.recordings}; automatic jam saves go first. <button class="btn small blue" data-untrim="${esc(pl.id)}">OK</button></div>`;
+  }
+  document.addEventListener('click', (e) => {
+    const t = (e.target as Element).closest('[data-untrim]') as HTMLElement | null;
+    if (!t || !t.closest('#parentCards')) return;
+    app.clearTrimmed(t.dataset.untrim!);
+    render();
+  });
 
   /* ---------- players: switches per kid, take a kid out of the coop, bring one back ---------- */
   const sw = (id: string, key: KidSetting, on: boolean, label: string) =>
@@ -375,7 +398,7 @@ export function setupParent(app: ParentApp) {
   }
   function calDone(r: CalResult) {
     const name = (k: NoteSource) => INPUTS.find(([x]) => x === k)![1];
-    calNote = r.ok ? `✅ Saved: ${name(r.source)} ${ms(r.lag)}. Notes are now counted that much earlier for this input.`
+    calNote = r.ok ? `✅ Saved: ${name(r.source)} ${ms(r.lag)}. ${r.lag >= 0 ? `Notes from it reach the app ${r.lag} ms late, so games now count them that much earlier.` : `Notes from it reach the app ${-r.lag} ms early, so games now count them that much later.`}`
       : r.why === 'cancelled' ? ''
       : r.why === 'few' ? `❌ Only ${r.count || 0} of the 10 pecks had a key, so nothing was saved. Try again and play on every peck.`
       : `❌ The keys were too uneven to measure (they spread over ${r.spread} ms), so nothing was saved. Try again, right on each peck.`;
@@ -428,6 +451,7 @@ export function setupParent(app: ParentApp) {
         ${s.games.map((g) => `<div class="prow"><span>${g.name}</span><b>${g.eggs} / ${g.max}</b>${bar(g.eggs, g.max)}</div>`).join('')}
         ${s.fastestRush ? `<div class="prow sub"><span>Fastest Egg Rush</span><b>${(s.fastestRush / 1000).toFixed(1)} s</b></div>` : ''}
         <div class="prow"><span>🎙️ Recordings</span><b>${s.recordings}</b></div>
+        ${trimNote(pl)}
         <div class="psec">Notes missed most <small>(songs and Fresh Tunes)</small></div>
         <div class="pmiss">${s.missed.length ? s.missed.map(([n, c]) => `<span><b>${esc(n)}</b> ${Number(c) || 0}×</span>`).join('') : '<i>Nothing yet</i>'}</div>
         <div class="psec">Settings</div>
