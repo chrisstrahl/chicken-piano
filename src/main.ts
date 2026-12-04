@@ -1,5 +1,6 @@
 import { SONGS, LEVELS, PRAISE, COLORS, BEATS, letterOf, nameOf, isBlack, parse, songById, songsForLevel, setUserSongs, userSongs, setPrivateSongs } from './music.js';
 import { coop, openSongsAsk, letsPlay, oopsFind, songDone, lessonDone, noteWords, whoPlays, pickChicken, hello, removeAsk, dayEgg, NAMES_REAL, NAMES_CHICKEN, dayTalk, SPEED_WORDS, BEAT_START, ECHO_START, ECHO_AGAIN, RHYTHM_TURN, RHYTHM_AGAIN, RHYTHM_GOOD, RHYTHM_OK, RHYTHM_HOLD, RHYTHM_SHH, LEARN_CATS, EAR_HINT, NEW_SONGS, SPOT_START, SPOT_FASTER, SPOT_AGAIN, SPOT_FIXED, UNDO_BACK } from './lines.js';
+import { HAND_WORDS, CLEF_WORDS, LETTER_WORDS, BACK_TO_NORMAL, FROM_THE_TOP, NO_NOTES, TOO_MANY_KEYS } from './lines.js';
 import { setRealNames, realNames, songName, otherName, spokenName } from './names.js';
 import { startAudio, playNote, noteDown, noteUp, playSequence, cluck, peck, bawk, silly, say, stopTalking, preloadVoice, startBeat } from './audio.js';
 import { isTalking } from './audio.js';
@@ -17,7 +18,7 @@ import { startMic, stopMic, micOn, micSupported, expectNote, micHealth } from '.
 import { startMidi, midiSupported, midiAllowed } from './midi.js';
 import { drawStaff, focusX } from './staff.js';
 import { watchGlyphs } from './glyphs.js';
-import { makeKeyboard, LOW, HIGH } from './keyboard.js';
+import { makeKeyboard, LOW, HIGH, releaseAllKeys } from './keyboard.js';
 import { makeLane } from './highway.js';
 import type { LaneResult } from './highway.ts';
 import type { Keyboard } from './keyboard.ts';
@@ -61,7 +62,9 @@ declare global {
   interface Window { __cp: { progress: Progress } & Record<string, unknown>; __cpMs: unknown; __cpHeard: unknown; __cpFree: unknown; __cpFreeTokens: unknown; __cpMidi: unknown }
 }
 // max: eggs there were to win (a lesson gives 1, so it shows no empty ones)
-type PartyOptions = { again: () => void; next: () => void; words: string | string[]; chick?: boolean; rec?: { id: string } | null; day?: DayWin | null; max?: number };
+// back: the screen the ⬅️ button returns to (the level or list the kid came from); without it the button goes home
+// score: a line under the eggs, like the 🎯 hits · 🙈 misses of a play-in-time try
+type PartyOptions = { again: () => void; next: () => void; words: string | string[]; chick?: boolean; rec?: { id: string } | null; day?: DayWin | null; max?: number; back?: string; score?: string };
 
 // every element the app looks up is in index.html, so a lookup always finds it
 const $ = <T extends HTMLElement = HTMLElement>(s: string, r: ParentNode = document) => r.querySelector(s) as T;
@@ -153,6 +156,7 @@ function show(id: string) {
   fresh.leave();
   leaveHooks.forEach((f) => f());
   leaveHooks = [];
+  releaseAllKeys();
   stopTalking();
   gen++;
   $$('.screen').forEach((s) => s.classList.toggle('active', s.id === id));
@@ -640,7 +644,7 @@ $('#levelSongs').addEventListener('click', songTap);
 /* ---------- chicken names or real names (per kid) ---------- */
 function setNamesBtn() {
   setRealNames(!!progress.realNames);
-  document.querySelectorAll<HTMLElement>('.namesbtn').forEach((b) => { b.textContent = progress.realNames ? '🎵' : '🐔'; b.classList.toggle('on', !!progress.realNames); });
+  document.querySelectorAll<HTMLElement>('.namesbtn').forEach((b) => { b.textContent = '🏷️'; b.classList.toggle('on', !!progress.realNames); });
 }
 document.querySelectorAll('.namesbtn').forEach((b) => b.addEventListener('click', () => {
   progress.realNames = !progress.realNames;
@@ -678,7 +682,7 @@ const playKb = makeKeyboard($('#playKb'), (m) => noteIn(m, 'tap'), keyUp);
 // song is set by openSong before anything reads it
 const P: PlayState = { song: null as unknown as Song, e: 0, events: [], hands: 'rh', mistakes: 0, missed: false, wrongRow: 0, drawn: null, stopDemo: null, back: 'songs',
   // play-with-the-beat and echo follow the melody note by note (P.i)
-  i: 0, mode: null, tok: null, beat: null, loop: null, judge: null, stopEcho: null, phrases: [], ph: 0, turn: false, echoWrong: 0 };
+  i: 0, mode: null, tok: null, beat: null, loop: null, judge: null, stopEcho: null, phrases: [], ph: 0, turn: false, echoWrong: 0, wrongKeys: 0, rightKeys: 0 };
 const playCard = $('#playStaff');
 // the note lane: notes fall onto their keys (src/highway.ts). In 🥁 and 🔁 they fall in time; in plain
 // play they wait on the line for the right key, then the next ones slide down.
@@ -702,6 +706,8 @@ type PlayState = {
   i: number; mode: 'beat' | 'echo' | 'spot' | null; tok: object | null; beat: ReturnType<typeof startBeat> | null;
   loop: ReturnType<typeof setInterval> | null; judge: BeatJudge | null; stopEcho: (() => void) | null;
   phrases: [number, number][]; ph: number; turn: boolean; echoWrong: number;
+  // every key pressed this try, right and wrong (slapping the whole keyboard must not win eggs)
+  wrongKeys: number; rightKeys: number;
   solo?: Part | null; soloNotes?: Note[] | null; shown?: number; grade?: string;
 };
 const playChicken = () => $('#playChicken');
@@ -754,14 +760,15 @@ function setLetters() {
   playKb.setLetters(on ? 'all' : 'none');
   [P.drawn, P.drawn && P.drawn.lh].forEach((d) => d && d.letterEls.forEach((g) => g && g.querySelectorAll<SVGElement>('circle:not(.fing circle), text.lt:not(.fing text)').forEach((x) => { if (!x.closest('.fing')) x.style.display = on ? '' : 'none'; })));
 }
-$('#btnLetters').addEventListener('click', () => { progress.letters = !progress.letters; save(); setLetters(); });
+$('#btnLetters').addEventListener('click', () => { progress.letters = !progress.letters; save(); setLetters(); setNormalBtn(); say(LETTER_WORDS[progress.letters ? 1 : 0]); });
 $('#btnPlayBack').addEventListener('click', () => show(P.back));
 $('#btnClef').addEventListener('click', () => {
   progress.clefFlip = !progress.clefFlip;
   save();
   drawSong();
   restartSong(false);
-  cluck();
+  setNormalBtn();
+  say(CLEF_WORDS[$('#btnClef').dataset.clef as 'treble' | 'bass']);
 });
 $('#btnHands').addEventListener('click', () => {
   P.hands = ({ rh: 'lh', lh: 'both', both: 'rh' } as const)[P.hands];
@@ -769,11 +776,14 @@ $('#btnHands').addEventListener('click', () => {
   save();
   drawSong();
   restartSong(false);
-  say({ rh: 'Right hand', lh: 'Left hand', both: 'Both hands!' }[P.hands]);
+  setNormalBtn();
+  say(HAND_WORDS[P.hands]);
 });
 
 function drawSong() {
   const s = P.song;
+  // both hands: the grand staff gets the room (CSS), and plain play drops the lane for it
+  playCard.closest('.stage')!.classList.toggle('grand', bothHandsView());
   $('#btnHands').style.display = twoHands() ? '' : 'none';
   $('#btnHands').textContent = HANDS[P.hands];
   // One hand at a time can be read on either clef (remembered per player).
@@ -784,6 +794,7 @@ function drawSong() {
   const clef = flip ? (home === 'bass' ? 'treble' : 'bass') : home;
   $('#btnClef').style.display = one ? '' : 'none';
   $('#btnClef').textContent = clef === 'bass' ? '𝄢' : '𝄞';
+  $('#btnClef').dataset.clef = clef;
   // On a phone the grand staff is tiny, so one hand alone gets just its own staff; so does a flipped clef.
   // P.solo names the hand drawn on its own (beat and echo modes follow it); P.soloNotes are its notes as shown.
   const grand = twoHands() && !flip && (P.hands === 'both' || playCard.clientHeight > 220);
@@ -823,6 +834,10 @@ function openSong(id: string, back = 'songs') {
   const pref = progress.hands || 'rh';
   P.hands = !twoHands() ? 'rh' : P.song.melodyHand === 'lh' && pref === 'rh' ? 'lh' : pref;
   if (P.song.level) levelN = P.song.level;
+  // speed is for one song only: every song starts at normal speed
+  if (progress.speed !== undefined) { delete progress.speed; save(); }
+  closeMore();
+  setRealKeys();
   // the lane takes its space before the staff is drawn (the staff picks grand or single by its height)
   $('#playLane').classList.toggle('on', roomForLane());
   playCard.closest('.stage')!.classList.toggle('laneOn', roomForLane());
@@ -830,14 +845,15 @@ function openSong(id: string, back = 'songs') {
   drawSong();
   restartSong(true);
   onNote = playInput;
-  leaveHooks.push(stopDemo, stopMode, stopHint);
+  leaveHooks.push(stopDemo, stopMode, stopHint, closeMore);
   setSpeedBtn();
+  setNormalBtn();
   askForEars();
 }
 function restartSong(first: boolean) {
   stopDemo();
   stopMode();
-  P.e = 0; P.i = 0; P.mistakes = 0; P.missed = false; P.wrongRow = 0;
+  P.e = 0; P.i = 0; P.mistakes = 0; P.missed = false; P.wrongRow = 0; P.wrongKeys = 0; P.rightKeys = 0;
   markUpTo(0);
   setLetters();
   setCurrent();
@@ -881,7 +897,8 @@ function laneBeat(now: number) {
 const partBeats = (notes: Note[]) => { let b = 0; return notes.map((n) => { const x = b; b += BEATS[n.d] || 1; return x; }); };
 // A phone held sideways has no room for both the lane and a readable staff: there, plain play keeps just
 // the staff (playing in time still gets the lane).
-const roomForLane = () => innerHeight >= 500;
+const bothHandsView = () => twoHands() && P.hands === 'both';
+const roomForLane = () => innerHeight >= 500 && !bothHandsView();
 function waitLane() {
   if (!roomForLane()) { if (playLane.run === W.run) playLane.stop(); W.run = null; return; }
   const hands: Part[] = !twoHands() ? ['rh'] : P.hands === 'both' ? ['rh', 'lh'] : [P.hands as Part];
@@ -932,6 +949,7 @@ function playInput(m: number, source: NoteSource) {
   const hit = ev.need.find((k) => pc(k.m) === pc(m) && !ev.got.has(k));
   if (hit) {
     ev.got.add(hit);
+    P.rightKeys++;
     playKb.flash(hit.m, 'good', 300);
     peck();
     act(playChicken(), 'peck', 300);
@@ -946,6 +964,7 @@ function playInput(m: number, source: NoteSource) {
     if (!P.missed) { P.mistakes++; missedNote(ev.need[0].label); }
     P.missed = true;
     P.wrongRow++;
+    P.wrongKeys++;
     playKb.flash(m, 'bad', 500);
     act(playChicken(), 'oops');
     bubble($('#playBubble'), `${bigLetter(m)} 🙈 👉 ${needHtml(ev.need)}`);
@@ -953,14 +972,36 @@ function playInput(m: number, source: NoteSource) {
     if (P.wrongRow === 2) { say(oopsFind(ev.need[0].label)); nudgeHint($('#btnHint')); }
   }
 }
-function finishSong(eggs: number = P.mistakes === 0 ? 3 : P.mistakes <= 3 ? 2 : 1) {
+// Eggs come from the share of notes played right, so a long song with a few slips still earns two.
+// No egg (and no practice credit) when nothing was played in time, or when wrong keys far outnumber the
+// right ones (a flat hand slapping the keyboard).
+const MASH_MIN = 8;
+function songResult(): { eggs: number; score?: string; words?: string } {
+  const mashed = (right: number) => P.wrongKeys >= MASH_MIN && P.wrongKeys > 2 * right;
+  if (P.mode === 'beat' && P.judge) {
+    const c = P.judge.counts(), n = P.judge.items.length || 1;
+    const hits = c.good + c.early + c.late;
+    const score = `🎯 ${hits} · 🙈 ${c.miss}`;
+    if (!hits) return { eggs: 0, score, words: NO_NOTES };
+    if (mashed(hits)) return { eggs: 0, score, words: TOO_MANY_KEYS };
+    const share = (c.good + 0.5 * (c.early + c.late)) / n;
+    const eggs = share >= 0.85 ? 3 : share >= 0.5 ? 2 : share >= 0.25 ? 1 : 0;
+    return { eggs, score, words: eggs ? undefined : NO_NOTES };
+  }
+  if (mashed(P.rightKeys)) return { eggs: 0, words: TOO_MANY_KEYS };
+  const n = P.mode === 'echo' ? notesP().filter((x, i) => !x.r && !skippable(i)).length : P.events.length;
+  const share = 1 - P.mistakes / Math.max(1, n);
+  return { eggs: P.mistakes === 0 ? 3 : share >= 0.8 ? 2 : 1 };
+}
+function finishSong() {
   const mode = P.mode;
+  const { eggs, score, words } = songResult();
   stopMode();
   playKb.setTarget(null);
   playKb.setFingers({});
   $('#playProg').style.width = '100%';
   // a kid's own song is practice (it counts for today) but its eggs don't go in the coop
-  if (P.song.level) progress.songs[P.song.id] = Math.max(progress.songs[P.song.id] || 0, eggs);
+  if (eggs && P.song.level) progress.songs[P.song.id] = Math.max(progress.songs[P.song.id] || 0, eggs);
   save();
   const rec = recs.finish({ open: false });
   const list = songsForLevel(P.song.level);
@@ -968,9 +1009,11 @@ function finishSong(eggs: number = P.mistakes === 0 ? 3 : P.mistakes <= 3 ? 2 : 
   party(eggs, {
     again: () => { openSong(P.song.id, P.back); if (mode === 'beat') startBeatMode(); if (mode === 'echo') startEcho(); },
     next: () => (nxt && songOpen(nxt) ? openSong(nxt.id, P.back) : show(P.song.level ? 'level' : 'songs')),
-    words: songDone(eggs),
+    words: words || songDone(eggs),
     rec,
-    day: dayWin(),
+    day: eggs ? dayWin() : null,
+    back: P.back,
+    score,
   });
 }
 function stopDemo() {
@@ -1031,18 +1074,20 @@ $('#btnRestart').addEventListener('click', () => {
   if (P.mode === 'beat') return startBeatMode();
   if (P.mode === 'echo') return startEcho();
   restartSong(false);
+  say(FROM_THE_TOP);
 });
 
 /* ---------- SPEED: snail, turtle, bunny ---------- */
 // Slows down Listen, play-with-the-beat and echo. Remembered on this device.
 const speed = () => (SPEEDS.includes(progress.speed!) ? progress.speed! : 1);
 const SPEED_ICON = ['🐌', '🐢', '🐇'];
-function setSpeedBtn() { $('#btnSpeed').textContent = SPEED_ICON[SPEEDS.indexOf(speed())]; }
+function setSpeedBtn() { $('#btnSpeed').textContent = SPEED_ICON[SPEEDS.indexOf(speed())]; $('#btnSpeed').classList.toggle('changed', speed() !== 1); }
 $('#btnSpeed').addEventListener('click', () => {
   const k = (SPEEDS.indexOf(speed()) + SPEEDS.length - 1) % SPEEDS.length; // bunny → turtle → snail → bunny
   progress.speed = SPEEDS[k];
   save();
   setSpeedBtn();
+  setNormalBtn();
   act(playChicken(), 'happy');
   // a running play-along starts over at the new speed; echo uses it from the next phrase
   if (P.mode === 'beat') return startBeatMode();
@@ -1063,6 +1108,7 @@ function stopMode() {
   $('#btnEcho').classList.remove('on');
   $('#btnSpot').classList.remove('on');
   spot = null;
+  setMoreBadge();
   playChicken()?.classList.remove('dance');
   [P.drawn, P.drawn && P.drawn.lh].forEach((d) => d && [d.noteEls, d.letterEls, d.lyricEls].forEach((list) => list.forEach((e) => e && e.classList.remove('miss', 'later'))));
 }
@@ -1074,6 +1120,7 @@ function startMode(mode: 'beat' | 'echo') {
   P.tok = {};
   playLane.stop();
   $(mode === 'beat' ? '#btnBeat' : '#btnEcho').classList.add('on');
+  setMoreBadge();
   playKb.setTarget(null);
   expectNote(null);
   return P.tok;
@@ -1123,7 +1170,7 @@ function beatLoop() {
   if (!j) return;
   const now = performance.now();
   if (j.tick(now).length) paintJudge();
-  if (j.done) return finishSong(j.eggs());
+  if (j.done) return finishSong();
   const k = j.current(now);
   if (k === null || k === P.shown) return;
   // show the next note a moment before it's due
@@ -1143,6 +1190,7 @@ function beatInput(m: number, source: NoteSource) {
   const j = P.judge;
   if (!j) return; // still counting in
   const r = j.input(m, struckAt(source));
+  if (!r || r.grade === 'wrong') P.wrongKeys++;
   if (!r) return;
   if (r.grade === 'wrong') { playKb.flash(m, 'bad', 400); act(playChicken(), 'oops'); return; }
   const i = j.items[r.k].i;
@@ -1151,7 +1199,7 @@ function beatInput(m: number, source: NoteSource) {
   playKb.flash(notesP()[i].m, 'good', 300);
   P.grade = GRADE[r.grade];
   if (r.grade === 'good') act(playChicken(), 'happy', 400);
-  if (j.done) setTimeout(() => P.judge === j && finishSong(j.eggs()), 400);
+  if (j.done) setTimeout(() => P.judge === j && finishSong(), 400);
 }
 $('#btnBeat').addEventListener('click', () => {
   if (P.mode === 'beat') { stopMode(); restartSong(false); return; }
@@ -1251,6 +1299,7 @@ function echoPhraseDone() {
   }, 1200);
 }
 $('#btnEcho').addEventListener('click', () => {
+  closeMore();
   if (P.mode === 'echo') { stopMode(); restartSong(false); return; }
   stopDemo();
   startEcho();
@@ -1276,6 +1325,7 @@ function startSpot() {
   playLane.stop();
   spot = { a: ph[0], b: ph[1], lvl: 0, tries: 0 };
   $('#btnSpot').classList.add('on');
+  setMoreBadge();
   const tok = P.tok;
   say(SPOT_START, () => tok === P.tok && spotRound());
 }
@@ -1291,7 +1341,7 @@ function spotRound() {
   expectNote(null);
   focusMel(sp.a);
   playChicken().classList.add('dance');
-  bubble($('#playBubble'), `🔁 ${SPOT_ICON[sp.lvl]} 👂`);
+  bubble($('#playBubble'), `🔍 ${SPOT_ICON[sp.lvl]} 👂`);
   P.stopEcho = playSequence(part, tempo, (j) => {
     focusMel(sp.a + j);
     part[j].r || part[j].keys.forEach((k) => playKb.flash(k.m, 'hl', 350));
@@ -1360,7 +1410,7 @@ function spotPassDone() {
   if (clean && sp.lvl === SPOT_SPEEDS.length - 1) {
     // fixed: back to normal playing, from the start of the spot
     cluck(2); confetti(20); act(playChicken(), 'happy', 900);
-    bubble($('#playBubble'), '✅ 🔁 🎉');
+    bubble($('#playBubble'), '✅ 🔍 🎉');
     say(SPOT_FIXED);
     const beat = melDrawn().beats[sp.a];
     stopMode();
@@ -1374,6 +1424,7 @@ function spotPassDone() {
   say(sp.tries === 0 ? SPOT_FASTER : SPOT_AGAIN, () => tok === P.tok && spotRound());
 }
 $('#btnSpot').addEventListener('click', () => {
+  closeMore();
   if (P.mode === 'spot') { stopMode(); setCurrent(); return; }
   if (P.mode) stopMode();
   startSpot();
@@ -1385,6 +1436,98 @@ window.addEventListener('resize', () => {
   if (P.mode) return focusMel(P.i);
   const ev = evNow();
   focusX(playCard, P.drawn, ev ? P.drawn.beatX(ev.beat) : null);
+});
+
+/* ---------- 🧰 MORE TOOLS, and BACK TO NORMAL ---------- */
+// The song screen shows four big tools (listen, hint, start over, beat). The rest live in the 🧰 drawer.
+const moreBtn = $('#btnTools'), moreBox = $('#moreTools');
+function closeMore() { moreBox.hidden = true; moreBtn.setAttribute('aria-expanded', 'false'); }
+moreBtn.addEventListener('click', (e) => {
+  e.stopPropagation();
+  const open = moreBox.hidden;
+  moreBox.hidden = !open;
+  moreBtn.setAttribute('aria-expanded', String(open));
+  if (open) cluck();
+});
+// a tap anywhere else closes it (the tools inside keep it open, so a kid can see what changed)
+document.addEventListener('pointerdown', (e) => {
+  if (moreBox.hidden) return;
+  const t = e.target as Element;
+  if (!t.closest('#moreTools') && !t.closest('#btnTools')) closeMore();
+});
+// the 🧰 shows what is going on inside it: recording, echo or tricky spot
+function setMoreBadge() {
+  const on = $('#playRec').classList.contains('on') ? '🔴' : P.mode === 'echo' ? '🦜' : P.mode === 'spot' ? '🔍' : '';
+  moreBtn.querySelector('.badge')!.textContent = on;
+}
+// While recording, the ⏹️ button moves out of the drawer next to the big tools, so it is easy to stop.
+const recBtn = $('#playRec');
+new MutationObserver(() => {
+  const on = recBtn.classList.contains('on');
+  const home = on ? $('#play .playtools') : moreBox;
+  if (recBtn.parentElement !== home) { if (on) home.insertBefore(recBtn, $('#btnListen')); else home.insertBefore(recBtn, home.firstChild); }
+  recBtn.classList.toggle('round', on);
+  if (on) closeMore();
+  setMoreBadge();
+}).observe(recBtn, { attributes: true, attributeFilter: ['class'] });
+
+// Settings a stray tap can change and that stay per kid (hand, clef, letters) show as a pill next to the
+// big tools when they are not the normal ones; one tap puts them all back. Speed is per song (see openSong).
+const notNormal = () => ({
+  hands: twoHands() && (progress.hands || 'rh') !== 'rh',
+  clef: !!progress.clefFlip && $('#btnClef').style.display !== 'none',
+  letters: !progress.letters,
+  speed: speed() !== 1,
+});
+function setNormalBtn() {
+  const n = notNormal();
+  const icons: string[] = [];
+  if (n.hands) icons.push(`<span>${HANDS[(progress.hands || 'rh') as Hands]}</span>`);
+  if (n.clef) icons.push(`<span>${$('#btnClef').textContent}</span>`);
+  if (n.letters) icons.push('<span class="nope">🔤</span>');
+  if (n.speed) icons.push(`<span>${SPEED_ICON[SPEEDS.indexOf(speed())]}</span>`);
+  const b = $('#btnNormal');
+  b.hidden = !icons.length;
+  b.querySelector('.what')!.innerHTML = icons.join('');
+  $('#btnHands').classList.toggle('changed', n.hands);
+  $('#btnClef').classList.toggle('changed', n.clef);
+  $('#btnLetters').classList.toggle('changed', n.letters);
+}
+$('#btnNormal').addEventListener('click', () => {
+  const redraw = notNormal().hands || notNormal().clef;
+  delete progress.hands; delete progress.clefFlip; delete progress.speed;
+  progress.letters = true;
+  save();
+  if (redraw) {
+    stopDemo(); stopMode();
+    P.hands = !twoHands() ? 'rh' : P.song.melodyHand === 'lh' ? 'lh' : 'rh';
+    drawSong();
+    restartSong(false);
+  } else setLetters();
+  setSpeedBtn();
+  setNormalBtn();
+  act(playChicken(), 'happy');
+  say(BACK_TO_NORMAL);
+});
+// A real piano is playing (the mic is listening, or a USB keyboard is plugged in): the on-screen keys shrink
+// to a strip and the music gets the room.
+function setRealKeys() {
+  const real = micOn() || midiNames.length > 0;
+  if ($('#play').classList.contains('realkeys') === real) return;
+  $('#play').classList.toggle('realkeys', real);
+  if (current === 'play' && P.drawn) requestAnimationFrame(() => window.dispatchEvent(new Event('resize')));
+}
+new MutationObserver(setRealKeys).observe($('#mic'), { attributes: true, attributeFilter: ['class'] });
+new MutationObserver(setRealKeys).observe($('#midi'), { attributes: true, attributeFilter: ['class'] });
+// A phone turned upright shows "turn me sideways" over the song: stop what is playing, so the round is not
+// lost underneath. The kid starts it again when the phone is back on its side.
+const upright = matchMedia('(orientation:portrait) and (max-width:700px)');
+upright.addEventListener('change', () => {
+  if (!upright.matches || current !== 'play') return;
+  stopDemo();
+  if (P.mode) { stopMode(); restartSong(false); }
+  closeMore();
+  bubble($('#playBubble'), '⏸️');
 });
 
 /* ---------- HINT: the chicken shows (and plays) the next note ---------- */
@@ -1409,13 +1552,13 @@ $('#btnHint').addEventListener('click', () => {
     if (!P.turn) return;
     const n = notesP()[P.i];
     playKb.setTarget(n.m);
-    bubble($('#playBubble'), `🐔 👉 ${bigLetter(n.m, n.label)}`);
+    bubble($('#playBubble'), `💡 👉 ${bigLetter(n.m, n.label)}`);
     showHint(playKb, n.keys.map((k) => k.m), n.label, playChicken());
     return armHint($('#btnHint'));
   }
   const ev = evNow();
   if (!ev) return;
-  bubble($('#playBubble'), `🐔 👉 ${needHtml(ev.need)}`);
+  bubble($('#playBubble'), `💡 👉 ${needHtml(ev.need)}`);
   pulse(P.drawn!.cur);
   showHint(playKb, ev.need.map((k) => k.m), ev.need[0].label, playChicken());
   armHint($('#btnHint'));
@@ -1609,15 +1752,16 @@ function hideUndo() { clearTimeout(undoTimer!); $('#undo').classList.remove('sho
 // eggs won (a lesson gives 1, a song up to 3); chick: a level was just finished
 // rec: a recording that just stopped with the song, to listen to from here
 // day: today's practice (dayWin()); laying today's egg gets its own cheer
-function party(eggs: number, { again, next, words, chick = false, rec = null, day = null, max = 3 }: PartyOptions) {
+function party(eggs: number, { again, next, words, chick = false, rec = null, day = null, max = 3, back, score }: PartyOptions) {
   eggs = Math.max(0, Math.min(max, eggs));
   $('#partyEggs').innerHTML = chick ? '<span>🥚</span><span>🐣</span>'
     : '<span>🥚</span>'.repeat(eggs) + '<span style="filter:grayscale(1) opacity(.25)">🥚</span>'.repeat(max - eggs);
   $('#partyTitle').textContent = eggs === max ? 'BAWK-TASTIC!' : 'BAWK!';
+  $('#partyScore').textContent = score || '';
   $('#party').classList.add('show');
-  $('#partyChicken').classList.add('dance');
-  bawk();
-  confetti();
+  $('#partyChicken').classList.toggle('dance', eggs > 0 || chick);
+  // no egg (nothing played, or the keyboard was slapped): no cheering
+  if (eggs > 0 || chick) { bawk(); confetti(); }
   const pd = $('#partyDay');
   pd.style.display = day ? '' : 'none';
   if (day) {
@@ -1630,7 +1774,8 @@ function party(eggs: number, { again, next, words, chick = false, rec = null, da
   const close = () => { $('#party').classList.remove('show'); $('#partyChicken').classList.remove('dance'); };
   $('#partyAgain').onclick = () => { close(); again(); };
   $('#partyNext').onclick = () => { close(); next(); };
-  $('#partyHome').onclick = () => { close(); show('home'); };
+  $('#partyHome').textContent = back ? '⬅️' : '🏠';
+  $('#partyHome').onclick = () => { close(); show(back || 'home'); };
   $('#partyRec').style.display = rec ? '' : 'none';
   $('#partyRec').onclick = () => { close(); recs.openRec(rec!.id); };
 }
@@ -1765,6 +1910,7 @@ function finishLesson() {
     },
     words,
     day: dayWin(),
+    back: 'level',
   });
   // the last level: a much bigger party
   if (hatched && lv.n === LEVELS.length) { const g = gen; [600, 1400, 2200, 3000].forEach((t) => setTimeout(() => g === gen && confetti(60), t)); $('#party').classList.add('champion'); leaveHooks.push(() => $('#party').classList.remove('champion')); }

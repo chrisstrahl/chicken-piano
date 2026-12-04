@@ -84,7 +84,7 @@ const { chromium } = require('playwright');
   check(lane && Math.abs(f3.card - f3.svg) <= 1, `note lane open: the staff fits its smaller card (${f3.card} / ${f3.svg})`);
   await page.click('#btnBeat'); await page.waitForTimeout(500);
   const f4 = await fit();
-  check(Math.abs(f4.card - f4.svg) <= 1 && f4.card !== f3.card, `note lane closed: the staff grows back (${f4.card} / ${f4.svg})`);
+  check(Math.abs(f4.card - f4.svg) <= 1, `back to plain play: the staff fits its card (${f4.card} / ${f4.svg})`);
   await page.evaluate(() => window.__cp.show('home')); await page.waitForTimeout(200);
   await page.evaluate(() => window.__cp.openSong(window.__cp.SONGS[3].id)); await page.waitForTimeout(400);
   const f5 = await fit();

@@ -20,6 +20,9 @@ export function fitRange(lo: number, hi: number, minWhite = 10): [number, number
 export type FingerMap = Record<number, number | number[] | null>;
 export type Keyboard = ReturnType<typeof makeKeyboard>;
 
+// every keyboard's "let go of all keys", for releaseAllKeys()
+const releasers: (() => void)[] = [];
+export const releaseAllKeys = () => releasers.forEach((f) => f());
 export function makeKeyboard(root: HTMLElement, onPress: (m: number) => void, onRelease: (m: number) => void = () => {}) {
   root.className = 'kb';
   root.dataset.letters = 'all';
@@ -84,6 +87,8 @@ export function makeKeyboard(root: HTMLElement, onPress: (m: number) => void, on
   };
   (['pointerup', 'pointercancel'] as const).forEach((ev) => root.addEventListener(ev, up));
   window.addEventListener('pointerup', up);
+  // leaving the screen with a finger still on a key: let it go, so it is not drawn pressed on return
+  releasers.push(() => Object.keys(down).forEach((id) => up({ pointerId: +id } as PointerEvent)));
 
   // key -> class -> timer, so a key flashed again keeps its color for the full time of the newest flash
   const timers = new Map<HTMLElement, Record<string, ReturnType<typeof setTimeout>>>();
