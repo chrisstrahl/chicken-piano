@@ -25,9 +25,10 @@ const { chromium } = require('playwright');
   check(`heard at least two whole loops (${loops.length})`, loops.length >= 2);
   // the timer in a test browser jitters by tens of ms, so lengths are checked over all loops together
   const runs = [], es = [];
-  for (const l of loops) {
+  for (const [i, l] of loops.entries()) {
     const ns = l.trim().split(' ');
-    check(`long C is a half note (${ns[0]})`, ns[0] === 'C4:h');
+    // the first C starts while the chicken says "I'm listening" (the mic is muted while it talks), so it can come out short
+    if (i > 0) check(`long C is a half note (${ns[0]})`, ns[0] === 'C4:h');
     check(`the pause after it is a rest (${ns[1]})`, /^R:/.test(ns[1]));
     const run = ns.filter((x) => /^[GA]4:/.test(x));
     check(`fast run heard (${run.join(' ')})`, run.length >= 3 && run.length <= 4);

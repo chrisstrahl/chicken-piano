@@ -22,7 +22,11 @@ const { chromium } = require('playwright');
 
   // add a second kid: avatar Sunny, no name typed
   await page.click('#btnWho'); await page.waitForTimeout(300);
-  await page.click('#players [data-edit="new"]'); await page.waitForTimeout(300);
+  // a short tap on ➕ does not add anyone; holding it does
+  await page.click('#players [data-add]'); await page.waitForTimeout(300);
+  r.shortTapOpens = await page.evaluate(() => document.querySelector('#editor').classList.contains('show'));
+  await page.click('#players [data-add]', { delay: 1400 }); await page.waitForTimeout(300);
+  r.placeholder = await page.evaluate(() => document.querySelector('#edName').placeholder);
   await page.screenshot({ path: (process.argv[2] || '.') + '/players-new.png' });
   await page.click('#edAvatars [data-av="sunny"]');
   await page.click('#edYes'); await page.waitForTimeout(400);
@@ -64,7 +68,7 @@ const { chromium } = require('playwright');
 
   const ok = r.migrated === '🥚 5' && r.firstScreen1 === 'home' && r.letters === false && r.secondName === 'Sunny' && r.secondEggs === '🥚 0'
     && r.secondColor === '#ffe45c' && r.notesWhileTyping === 0 && r.tiles === 'Clucky,Max' && r.firstScreen2 === 'who'
-    && r.backToFirst === '🥚 5' && r.left === 'p1' && r.storedGone && !errors.length;
+    && r.backToFirst === '🥚 5' && r.left === 'p1' && r.storedGone && !r.shortTapOpens && r.placeholder === '✏️' && !errors.length;
   console.log(`${ok ? 'PASS' : 'FAIL'} ${JSON.stringify(r)}${errors.length ? ' errors: ' + errors.join(' | ') : ''}`);
   await browser.close();
   process.exit(ok ? 0 : 1);

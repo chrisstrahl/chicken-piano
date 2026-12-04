@@ -2,6 +2,8 @@ import { SONGS, LEVELS, PRAISE, COLORS, BEATS, letterOf, nameOf, isBlack, parse,
 import { coop, openSongsAsk, letsPlay, oopsFind, songDone, lessonDone, noteWords, whoPlays, pickChicken, hello, removeAsk, dayEgg, NAMES_REAL, NAMES_CHICKEN, dayTalk, SPEED_WORDS, BEAT_START, ECHO_START, ECHO_AGAIN, RHYTHM_TURN, RHYTHM_AGAIN, RHYTHM_GOOD, RHYTHM_OK, RHYTHM_HOLD, RHYTHM_SHH, LEARN_CATS, EAR_HINT, NEW_SONGS, SPOT_START, SPOT_FASTER, SPOT_AGAIN, SPOT_FIXED } from './lines.js';
 import { setRealNames, realNames, songName, otherName, spokenName } from './names.js';
 import { startAudio, playNote, noteDown, noteUp, playSequence, cluck, peck, bawk, silly, say, stopTalking, preloadVoice, startBeat } from './audio.js';
+import { isTalking } from './audio.js';
+import { EARS_ON, EARS_OFF, EARS_TAP, EARS_BLOCKED, EARS_NONE, EARS_QUIET, KB_PLUG, KB_NO, KB_UNPLUGGED, WELCOME, ADD_HOLD } from './lines.js';
 import { BeatJudge, phrases, SPEEDS, barBeats, peckEvery, timeline } from './beat.js';
 import { struckAt, markTap, setLag, reloadLags } from './timing.js';
 import { browserStore } from './storage.js';
@@ -84,8 +86,9 @@ const lessonsDone = (lv: Level) => lv.lessons.filter((l) => progress.lessons[l.i
 const levelDone = (lv: Level) => lessonsDone(lv) === 4;
 const currentLevel = () => (LEVELS.find((lv) => !levelDone(lv)) || LEVELS[9]).n;
 const nextLesson = (lv: Level) => lv.lessons.findIndex((l) => !progress.lessons[l.id]);
-// progress.open[n]: a grown-up (or kid) chose to open every song in level n without doing its lessons
-const songsOpenIn = (lv: Level) => (progress.all || (progress.open || {})[lv.n] ? Infinity : [0, 1, 2, 3, Infinity][lessonsDone(lv)]);
+// progress.open[n]: a grown-up (or kid) chose to open every song in level n without doing its lessons.
+// Level 1's songs are open from the start, so a new kid can play a song straight away.
+const songsOpenIn = (lv: Level) => (lv.n === 1 || progress.all || (progress.open || {})[lv.n] ? Infinity : [0, 1, 2, 3, Infinity][lessonsDone(lv)]);
 const songOpen = (s: Song) => s.level === 0 || !!s.priv || songsForLevel(s.level).indexOf(s) < songsOpenIn(LEVELS[s.level - 1]);
 
 /* ---------- chicken mascot ---------- */
@@ -173,6 +176,7 @@ function keyUp(m: number) {
 // vel: 0..1, only known for MIDI.
 function noteIn(m: number, source: NoteSource, vel?: number) {
   if (source === 'mic' && midiNames.length) return; // a plugged-in keyboard is exact; don't let the mic second-guess it
+  notesSeen++;
   recs.down(m, source, vel, struckAt(source, true));
   if (source === 'tap') noteDown(m);
   const hd = $('#mic .heard');
@@ -181,27 +185,26 @@ function noteIn(m: number, source: NoteSource, vel?: number) {
   onNote && onNote(m, source);
 }
 
-/* ---------- microphone button ---------- */
+/* ---------- microphone button ("ears") ---------- */
+// The pill shows a microphone: struck through and red when off, green with a level meter when on.
+// (👂 means "listen" on the song screen, so the pill doesn't use it.)
+// Whether this device had the ears on is remembered (not per kid, not in backups), so the egg tap can turn
+// them on again by itself.
 const micBtn = $('#mic');
 const micLevel = $('#mic .lvl i');
+const MIC_KEY = 'cp-device:mic';
+const deviceFlag = (k: string) => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+const setDeviceFlag = (k: string, v: string) => { try { localStorage.setItem(k, v); } catch (e) {} };
 let lastQuietTip = 0;
 let heardCount = 0;
-// Grown-ups: hold the mic button for 1.5s to see what the microphone is doing (for bug reports).
-{
-  let t: ReturnType<typeof setTimeout> | null = null;
-  micBtn.addEventListener('pointerdown', () => {
-    t = setTimeout(() => {
-      t = null;
-      const h = micHealth();
-      toast(`🎤 ${micOn() ? 'on' : 'off'} · audio ${h.ctx} · stream ${h.open ? 'open' : 'closed'} · heard ${heardCount} · fixes ${h.fixes}`, 8000);
-    }, 1500);
-  });
-  ['pointerup', 'pointerleave', 'pointercancel'].forEach((ev) => micBtn.addEventListener(ev, () => clearTimeout(t!)));
+let notesSeen = 0; // every played note from any source; the ears nudge only nags a kid who has played nothing
+function micShow() {
+  micBtn.classList.toggle('on', micOn());
+  micBtn.setAttribute('aria-label', micOn() ? 'Ears on' : 'Ears off');
+  if (micOn() || midiNames.length) earsTipOff();
 }
-micBtn.addEventListener('click', async () => {
-  await startAudio();
-  if (micOn()) { stopMic(); micBtn.classList.remove('on'); $('#mic .ic').textContent = '🎤'; return; }
-  if (!micSupported()) { toast('🎤 This browser can’t use the microphone here. Tap the keys instead!'); return; }
+async function earsOn(spoken: boolean) {
+  if (!micSupported()) { toast('🎤🚫 👆🎹', 6000); if (spoken) say(EARS_NONE); return; }
   try {
     await startMic({
       onNote: (m) => noteIn(m, 'mic'),
@@ -212,26 +215,95 @@ micBtn.addEventListener('click', async () => {
         // nothing loud enough for 20s while waiting for notes: the tablet is probably too far from the piano
         if (quietMs! > 20000 && ['play', 'lesson'].includes(current) && performance.now() - lastQuietTip > 120000) {
           lastQuietTip = performance.now();
-          toast('🐔👂 Clucky can’t hear the piano well. Move the tablet closer, or play a little louder!', 6000);
+          toast('🐔🎤❓ 📱➡️🎹 🔊', 6000);
+          say(EARS_QUIET);
         }
       },
     });
-    micBtn.classList.add('on');
-    $('#mic .ic').textContent = '👂';
+    setDeviceFlag(MIC_KEY, '1');
+    micShow();
     cluck(2);
+    if (spoken) setTimeout(() => say(EARS_ON), 350);
   } catch (e) {
     console.warn(e);
-    toast('🎤 Clucky can’t hear here. Tap the keys on screen instead!', 6000);
+    micShow();
+    const name = (e as { name?: string })?.name;
+    if (name === 'NotAllowedError' || name === 'SecurityError') {
+      // the grown-up has to fix this, so the toast has words; the chicken says who to ask
+      setDeviceFlag(MIC_KEY, '0');
+      toast('🎤🚫 Grown-ups: on iPad, tap aA in the address bar › Website Settings › Microphone › Allow (or Settings › Apps › Safari › Microphone). Then tap 🎤 again.', 12000);
+      if (spoken) say(EARS_BLOCKED);
+    } else {
+      toast('🎤❓ 👆🎹', 6000);
+      if (spoken) say(EARS_NONE);
+    }
   }
+}
+function earsOff() {
+  stopMic();
+  setDeviceFlag(MIC_KEY, '0');
+  micShow();
+  say(EARS_OFF);
+}
+// Grown-ups: hold the mic button for 1.5s to see what the microphone is doing (for bug reports).
+// The hold must not also switch the ears on or off when the finger lifts.
+let micHeld = false;
+{
+  let t: ReturnType<typeof setTimeout> | null = null;
+  micBtn.addEventListener('pointerdown', () => {
+    micHeld = false;
+    t = setTimeout(() => {
+      t = null;
+      micHeld = true;
+      const h = micHealth();
+      toast(`🎤 ${micOn() ? 'on' : 'off'} · audio ${h.ctx} · stream ${h.open ? 'open' : 'closed'} · heard ${heardCount} · fixes ${h.fixes}`, 8000);
+    }, 1500);
+  });
+  ['pointerup', 'pointerleave', 'pointercancel'].forEach((ev) => micBtn.addEventListener(ev, () => clearTimeout(t!)));
+}
+micBtn.addEventListener('click', async () => {
+  if (micHeld) { micHeld = false; return; }
+  await startAudio();
+  if (micOn()) earsOff(); else await earsOn(true);
 });
+// A song or lesson is waiting, the ears are off and no USB keyboard is plugged in: if nothing has been played
+// for a few seconds, the chicken asks once (per visit to the screen) to tap its ears, and the pill pulses until
+// it is tapped.
+let earsWait: ReturnType<typeof setTimeout> | undefined;
+function earsTipOff() {
+  clearTimeout(earsWait);
+  micBtn.classList.remove('beg');
+  $('#earTip').classList.remove('show');
+}
+function askForEars() {
+  earsTipOff();
+  if (micOn() || midiNames.length || !micSupported()) return;
+  const seen = notesSeen;
+  const check = (tries: number) => {
+    earsWait = setTimeout(() => {
+      if (micOn() || midiNames.length || notesSeen !== seen) return;
+      if (isTalking() && tries < 8) return check(tries + 1); // let the song or lesson finish its sentence
+      micBtn.classList.add('beg');
+      $('#earTip').classList.add('show');
+      say(EARS_TAP);
+      // the bubble steps aside after a while so it never hides the screen's own buttons; the pill keeps pulsing
+      earsWait = setTimeout(() => $('#earTip').classList.remove('show'), 9000);
+    }, tries ? 1500 : 6000);
+  };
+  check(0);
+  leaveHooks.push(earsTipOff);
+}
+$('#earTip').addEventListener('click', () => micBtn.click());
 
 /* ---------- USB keyboard (Web MIDI) ---------- */
-// The 🎹 button only appears where the browser can talk to a keyboard (not iPad/iPhone Safari).
-// First time: tap it to allow MIDI. After that it connects by itself whenever a keyboard is plugged in.
+// The 🎹 button only appears where the browser can talk to a keyboard (not iPad/iPhone Safari), and only
+// while it can do something: before MIDI is allowed (a tap asks), and while a keyboard is plugged in.
+// After that it connects by itself whenever a keyboard is plugged in.
 const midiBtn = $('#midi');
 let midiNames: string[] = [];
 let midiStarted = false;
 let midiCount = 0;
+function showMidiBtn(v: boolean) { midiBtn.classList.toggle('can', v); document.body.classList.toggle('midican', v); }
 async function connectMidi(asked: boolean) {
   if (midiStarted) return;
   try {
@@ -243,21 +315,22 @@ async function connectMidi(asked: boolean) {
         midiNames = names;
         midiBtn.classList.toggle('on', !!names.length);
         document.body.classList.toggle('midi', !!names.length);
+        showMidiBtn(!!names.length);
+        if (names.length) earsTipOff();
         if (names.length && !was) cluck(2);
-        else if (!names.length && was && micOn()) toast('🎤 Keyboard unplugged. Clucky is listening with the microphone again.', 4000);
+        else if (!names.length && was && micOn()) { toast('🔌🎹 ➡️ 🎤', 4000); say(KB_UNPLUGGED); }
       },
     });
     midiStarted = true;
-    if (asked && !midiNames.length) toast('🔌🎹 Plug the piano in with a USB cable!', 5000);
+    showMidiBtn(!!midiNames.length);
+    if (asked && !midiNames.length) { toast('🔌🎹', 5000); say(KB_PLUG); }
   } catch (e) {
     console.warn(e);
-    if (asked) toast('🎹 The browser said no. Allow MIDI in the site settings, then tap 🎹 again.', 6000);
+    if (asked) { toast('🎹🚫 Grown-ups: allow MIDI devices in the site settings, then reload.', 8000); say(KB_NO); showMidiBtn(false); }
   }
 }
 if (midiSupported()) {
-  midiBtn.classList.add('can');
-  document.body.classList.add('midican');
-  midiAllowed().then((ok): unknown => ok && connectMidi(false));
+  midiAllowed().then((ok): unknown => (ok ? connectMidi(false) : showMidiBtn(true)));
 }
 // Grown-ups: hold 🎹 for 1.5s to see which keyboard is connected.
 {
@@ -271,22 +344,42 @@ if (midiSupported()) {
     if (held) return;
     startAudio();
     if (!midiStarted) connectMidi(true);
-    else if (!midiNames.length) toast('🔌🎹 Plug the piano in with a USB cable!', 5000);
+    else if (!midiNames.length) { toast('🔌🎹', 5000); say(KB_PLUG); }
     else cluck(1);
   });
 }
 
 /* ---------- HOME ---------- */
+// The big ▶ "keep going" button: a song the kid's last lessons opened and has not played yet,
+// otherwise the next lesson, otherwise (every lesson done) the open song with the fewest eggs.
+function keepGoing(): { lesson: [number, number] } | { song: Song } {
+  const lv = LEVELS[currentLevel() - 1];
+  if (lv.n > 1 && !progress.all && !(progress.open || {})[lv.n]) {
+    const fresh = songsForLevel(lv.n).slice(0, songsOpenIn(lv)).find((x) => !progress.songs[x.id]);
+    if (fresh) return { song: fresh };
+  }
+  const i = nextLesson(lv);
+  if (i >= 0) return { lesson: [lv.n, i] };
+  const open = SONGS.filter((x) => x.level > 0 && songOpen(x));
+  const fewest = Math.min(...open.map((x) => progress.songs[x.id] || 0));
+  return { song: open.filter((x) => (progress.songs[x.id] || 0) === fewest).pop() || open[0] };
+}
 function renderHome() {
-  $('#homeLevel').textContent = currentLevel() as unknown as string;
+  const k = keepGoing();
+  $('#goWhat').innerHTML = 'song' in k ? `<span>${esc(k.song.emoji)}</span>` : `<span>${LEVELS[k.lesson[0] - 1].emoji}</span><span class="n">${k.lesson[0]}</span>`;
   const eggs = totalEggs();
   const chicks = LEVELS.filter(levelDone).length;
   const days = streak(progress.days);
   $('#coop').innerHTML = `<span class="lbl">🏡</span><span class="cnt">🥚 ${eggs}</span>${chicks ? `<span class="cnt">${'🐥'.repeat(chicks)}</span>` : ''}${days ? `<span class="cnt">🔥 ${days}</span>` : ''}`;
 }
 $('#coop').addEventListener('click', () => show('nest'));
+$('#btnGo').addEventListener('click', () => {
+  $('#btnGo').classList.remove('pulse');
+  const k = keepGoing();
+  if ('song' in k) openSong(k.song.id, 'level'); else openLesson(k.lesson[0], k.lesson[1]);
+});
 // Learn: lessons, and the games that practise what they teach
-function renderLearn() { $('#learnLevel').textContent = currentLevel() as unknown as string; }
+function renderLearn() {}
 
 // The coop: eggs from lessons (1 each) and songs (up to 3 each), one chick for every finished level,
 // and the practice calendar: a day's egg is laid by finishing DAILY_GOAL songs or lessons that day.
@@ -325,10 +418,19 @@ $('#start').addEventListener('pointerdown', async () => {
   $('#start').classList.add('hatch');
   silly();
   setTimeout(() => $('#start').remove(), 700);
+  // the ears were on last time on this device: turn them on again (no permission prompt once allowed)
+  if (deviceFlag(MIC_KEY) === '1') earsOn(false);
   // two or more kids share the tablet: ask who is playing first
   if (players.list().length > 1) { show('who'); setTimeout(() => current === 'who' && say(whoPlays), 900); return; }
   setTimeout(() => act($('#home .chicken'), 'happy', 900), 500);
+  // first time on this device: say hello and point at the big green button
+  if (!deviceFlag(WELCOME_KEY) && !Object.keys(progress.lessons).length && !Object.keys(progress.songs).length) {
+    setDeviceFlag(WELCOME_KEY, '1');
+    $('#btnGo').classList.add('pulse');
+    setTimeout(() => current === 'home' && say(WELCOME), 1100);
+  }
 }, { once: true });
+const WELCOME_KEY = 'cp-device:welcomed';
 
 /* ---------- PLAYERS: who is playing? ---------- */
 // Each kid has their own chicken (and eggs, chicks, open songs). Every chicken in the app wears the player's colors.
@@ -351,7 +453,28 @@ function renderWho() {
   $('#players').innerHTML = players.list().map((p) => `<div class="player${p.id === cur ? ' cur' : ''}">
     <button class="pick" data-player="${esc(p.id)}">${avatarChicken(p.avatar)}<span class="nm">${esc(p.name)}</span></button>
     <button class="btn round edit" data-edit="${esc(p.id)}" aria-label="Change">✏️</button></div>`).join('')
-    + (players.list().length < MAX_PLAYERS ? '<div class="player"><button class="pick add" data-edit="new" aria-label="New player"><span class="plus">➕</span></button></div>' : '');
+    + (players.list().length < MAX_PLAYERS ? '<div class="player"><button class="pick add" data-add aria-label="New player: hold"><span class="plus">➕</span></button></div>' : '');
+}
+// Adding a chicken takes a deliberate 1.2 s hold on ➕ (random taps used to fill the coop). A short tap says so.
+{
+  let t: ReturnType<typeof setTimeout> | null = null, b: HTMLElement | null = null;
+  const cancel = (short: boolean) => {
+    if (!b) return;
+    clearTimeout(t!);
+    b.classList.remove('holding');
+    if (short) { replay(b, 'nope'); say(ADD_HOLD); }
+    b = null;
+  };
+  $('#players').addEventListener('pointerdown', (e) => {
+    const a = (e.target as Element).closest<HTMLElement>('[data-add]');
+    if (!a) return;
+    e.preventDefault();
+    b = a;
+    a.classList.add('holding');
+    t = setTimeout(() => { if (!b) return; b.classList.remove('holding'); b = null; cluck(1); openEditor(null); }, 1200);
+  });
+  $('#players').addEventListener('pointerup', () => cancel(true));
+  ['pointerleave', 'pointercancel'].forEach((ev) => $('#players').addEventListener(ev, () => cancel(false)));
 }
 function startAs(id: string) {
   usePlayer(id);
@@ -382,7 +505,7 @@ function openEditor(id: string | null) {
 }
 function paintEditor() {
   $('#edAvatars').innerHTML = AVATARS.map((a) => `<button class="avbtn${a.id === ED.avatar ? ' on' : ''}" data-av="${a.id}" aria-label="${a.name}">${avatarChicken(a.id)}</button>`).join('');
-  $<HTMLInputElement>('#edName').placeholder = avatarOf(ED).name;
+  $<HTMLInputElement>('#edName').placeholder = '✏️';
 }
 const closeEditor = () => { $('#editor').classList.remove('show'); $('#edName').blur(); stopTalking(); };
 $('#edAvatars').addEventListener('click', (e) => {
@@ -485,6 +608,7 @@ function songCard(s: Song) {
   return `<button class="card song" data-song="${s.id}"><div class="em">${esc(s.emoji)}</div><div class="t">${esc(songName(s))}</div>${otherName(s) ? `<div class="orig">${esc(otherName(s))}</div>` : ''}<div class="eggs">${eggRow(progress.songs[s.id] || 0)}</div></button>`;
 }
 function renderLevel() {
+  listShownAt = performance.now();
   const lv = LEVELS[levelN - 1];
   $('#levelTitle').textContent = `${lv.emoji} Level ${lv.n}: ${lv.title}`;
   $('#level').style.setProperty('--lc', lv.color);
@@ -509,7 +633,10 @@ $('#levelLessons').addEventListener('click', (e) => {
   const lv = LEVELS[levelN - 1];
   openLesson(lv.n, lv.lessons.findIndex((l) => l.id === c.dataset.lesson));
 });
+// A double tap on Play Songs (or a level) must not land its second tap on a song card.
+let listShownAt = 0;
 function songTap(e: Event) {
+  if (performance.now() - listShownAt < 450) return;
   const ed = (e.target as Element).closest<HTMLElement>('[data-editsong]');
   if (ed) { e.stopPropagation(); return write.open(ed.dataset.editsong!); }
   const c = (e.target as Element).closest<HTMLElement>('[data-song]');
@@ -546,6 +673,7 @@ setNamesBtn();
 // the kid's own songs (Write a Song) come first, with a ➕ to write another
 const mySongCard = (s: Song) => `<button class="card song mine" data-song="${esc(s.id)}"><div class="em">${esc(s.emoji)}</div><div class="t">${esc(s.title)}</div><span class="editsong" data-editsong="${esc(s.id)}" aria-label="Change">✏️</span></button>`;
 function renderSongs() {
+  listShownAt = performance.now();
   $('#songCards').innerHTML = `<div class="lvrow mine" style="--lc:#9b6bff"><div class="lvtag">✏️</div><div class="mycards">
     ${userSongs().map(mySongCard).join('')}<button class="card addsong" data-write aria-label="Write a song"><div class="em">➕</div></button></div></div>` + LEVELS.map((lv) => `<div class="lvrow" style="--lc:${lv.color}"><div class="lvtag">${lv.n}<small>${lv.emoji}</small></div>
     ${songsForLevel(lv.n).map(songCard).join('')}</div>`).join('');
@@ -722,7 +850,7 @@ function openSong(id: string, back = 'songs') {
   onNote = playInput;
   leaveHooks.push(stopDemo, stopMode, stopHint);
   setSpeedBtn();
-  if (!micOn()) micBtn.classList.add('nudge'), setTimeout(() => micBtn.classList.remove('nudge'), 3200);
+  askForEars();
 }
 function restartSong(first: boolean) {
   stopDemo();
@@ -1514,6 +1642,7 @@ function openLesson(n: number, i: number) {
   leaveHooks.push(stopHear, stopHint, stopLessonHelp);
   preloadVoice(lesson().steps.map((st) => [st.say, st.more, (st as Step<'key'>).hint]));
   renderStep();
+  askForEars();
 }
 function stopHear() { L.stopHear && L.stopHear(); L.stopHear = null; }
 function hear(tokens: string | undefined, { tempo = 92, vel = 0.8 as number | number[], clap = false } = {}) {

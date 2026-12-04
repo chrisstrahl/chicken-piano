@@ -277,6 +277,8 @@ function speak(text: string, id: number, finish: () => void) {
     setTimeout(finish, est * 1.6 + 1500); // iOS sometimes never fires onend
   } catch (e) { setTimeout(finish, 300); }
 }
+// true while the chicken is speaking (a clip, or the device voice)
+export const isTalking = () => !!talking || (typeof speechSynthesis !== 'undefined' && speechSynthesis.speaking);
 export function stopTalking() {
   if (talking) talking.stop();
   try { if (window.speechSynthesis && speechSynthesis.speaking) { speechSynthesis.cancel(); busy(300, true); } } catch (e) {}

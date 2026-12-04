@@ -884,6 +884,11 @@
   "spoken": "New song: Owl at the Coop!",
   "settings": "kokoro-v1.0/af_heart/1.0/48k"
  },
+ "1a811dd3": {
+  "text": "I can't hear the piano well. Move me closer, or play louder!",
+  "spoken": "I can't hear the piano well. Move me closer, or play louder!",
+  "settings": "kokoro-v1.0/af_heart/1.0/48k"
+ },
  "1acebb30": {
   "text": "You have 190 eggs.",
   "spoken": "You have 190 eggs.",
@@ -1172,6 +1177,11 @@
  "24417ced": {
   "text": "No letters! Start on a landmark, then step and skip.",
   "spoken": "No letters! Start on a landmark, then step and skip.",
+  "settings": "kokoro-v1.0/af_heart/1.0/48k"
+ },
+ "24aedff8": {
+  "text": "I can't hear here. Tap the keys on the screen!",
+  "spoken": "I can't hear here. Tap the keys on the screen!",
   "settings": "kokoro-v1.0/af_heart/1.0/48k"
  },
  "24c8a5f1": {
@@ -1529,6 +1539,11 @@
   "spoken": "Your fastest time ever!",
   "settings": "kokoro-v1.0/af_heart/1.0/48k"
  },
+ "30e36d5a": {
+  "text": "Ask a grown-up to allow the keyboard.",
+  "spoken": "Ask a grown-up to allow the keyboard.",
+  "settings": "kokoro-v1.0/af_heart/1.0/48k"
+ },
  "3105864e": {
   "text": "Yes! It was Quiet Night!",
   "spoken": "Yes! It was Quiet Night!",
@@ -1632,6 +1647,11 @@
  "34f35d73": {
   "text": "Let's play Line and Space Race!",
   "spoken": "Let's play Line and Space Race!",
+  "settings": "kokoro-v1.0/af_heart/1.0/48k"
+ },
+ "3506318d": {
+  "text": "Plug the piano in with a USB cable!",
+  "spoken": "Plug the piano in with a USB cable!",
   "settings": "kokoro-v1.0/af_heart/1.0/48k"
  },
  "3557999e": {
@@ -3574,6 +3594,11 @@
   "spoken": "You have 180 eggs.",
   "settings": "kokoro-v1.0/af_heart/1.0/48k"
  },
+ "7c5113ef": {
+  "text": "I'm listening to your piano!",
+  "spoken": "I'm listening to your piano!",
+  "settings": "kokoro-v1.0/af_heart/1.0/48k"
+ },
  "7c8d4996": {
   "text": "New song: Good Hen Wenceslas!",
   "spoken": "New song: Good Hen Wenceslas!",
@@ -3757,6 +3782,11 @@
  "81a63036": {
   "text": "Let's play Spring by Vivaldi!",
   "spoken": "Let's play Spring by Vivaldi!",
+  "settings": "kokoro-v1.0/af_heart/1.0/48k"
+ },
+ "81e23067": {
+  "text": "Ears off. Tap the keys on the screen.",
+  "spoken": "Ears off. Tap the keys on the screen.",
   "settings": "kokoro-v1.0/af_heart/1.0/48k"
  },
  "820c7755": {
@@ -4317,6 +4347,11 @@
  "92acd513": {
   "text": "You have 3 eggs.",
   "spoken": "You have 3 eggs.",
+  "settings": "kokoro-v1.0/af_heart/1.0/48k"
+ },
+ "92ae4ba4": {
+  "text": "I can't hear. Ask a grown-up to let me use the microphone.",
+  "spoken": "I can't hear. Ask a grown-up to let me use the microphone.",
   "settings": "kokoro-v1.0/af_heart/1.0/48k"
  },
  "92d3a430": {
@@ -5369,6 +5404,11 @@
   "spoken": "Let's play New World Symphony by Dvo\u0159\u00e1k!",
   "settings": "kokoro-v1.0/af_heart/1.0/48k"
  },
+ "b657228f": {
+  "text": "Hold the plus to add a new chicken.",
+  "spoken": "Hold the plus to add a new chicken.",
+  "settings": "kokoro-v1.0/af_heart/1.0/48k"
+ },
  "b6760300": {
   "text": "This is Auld Lang Syne.",
   "spoken": "This is Auld Lang Syne.",
@@ -5924,6 +5964,11 @@
   "spoken": "A flat sign means play the very next key down, to the left. B flat is the black key just left of B! Tap B flat.",
   "settings": "kokoro-v1.0/af_heart/1.0/48k"
  },
+ "ca58687f": {
+  "text": "Welcome to Chicken Piano! Tap the big green button to start.",
+  "spoken": "Welcome to Chicken Piano! Tap the big green button to start.",
+  "settings": "kokoro-v1.0/af_heart/1.0/48k"
+ },
  "caf0b5ab": {
   "text": "You have 164 eggs.",
   "spoken": "You have 164 eggs.",
@@ -6392,6 +6437,11 @@
  "d7cc0a49": {
   "text": "Now find C all by yourself!",
   "spoken": "Now find C all by yourself!",
+  "settings": "kokoro-v1.0/af_heart/1.0/48k"
+ },
+ "d83e0244": {
+  "text": "Piano unplugged. I will listen with my ears again.",
+  "spoken": "Piano unplugged. I will listen with my ears again.",
   "settings": "kokoro-v1.0/af_heart/1.0/48k"
  },
  "d8632eea": {
@@ -7262,6 +7312,11 @@
  "f790535a": {
   "text": "Yes! It was F\u00fcr Eggs-lise!",
   "spoken": "Yes! It was Fur Eggs-leeze!",
+  "settings": "kokoro-v1.0/af_heart/1.0/48k"
+ },
+ "f7dbbde5": {
+  "text": "Tap my ears so I can hear your piano!",
+  "spoken": "Tap my ears so I can hear your piano!",
   "settings": "kokoro-v1.0/af_heart/1.0/48k"
  },
  "f860e076": {

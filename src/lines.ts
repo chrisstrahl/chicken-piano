@@ -88,6 +88,18 @@ export const twinkleStart = (word: string) => `Twinkle twist! Play Twinkle with 
 export const whoPlays = 'Who is playing?';
 export const pickChicken = 'Pick your chicken!';
 export const hello = (name: string) => `Hi, ${name}! Let's play!`;
+// microphone ("ears"), USB keyboard and first run
+export const EARS_ON = "I'm listening to your piano!";
+export const EARS_OFF = 'Ears off. Tap the keys on the screen.';
+export const EARS_TAP = 'Tap my ears so I can hear your piano!';
+export const EARS_BLOCKED = "I can't hear. Ask a grown-up to let me use the microphone.";
+export const EARS_NONE = "I can't hear here. Tap the keys on the screen!";
+export const EARS_QUIET = "I can't hear the piano well. Move me closer, or play louder!";
+export const KB_PLUG = 'Plug the piano in with a USB cable!';
+export const KB_NO = 'Ask a grown-up to allow the keyboard.';
+export const KB_UNPLUGGED = 'Piano unplugged. I will listen with my ears again.';
+export const WELCOME = 'Welcome to Chicken Piano! Tap the big green button to start.';
+export const ADD_HOLD = 'Hold the plus to add a new chicken.';
 export const removeAsk = (name: string) => `Take ${name} out of the coop? Their eggs go too.`;
 // Practice days (streaks.ts): DAILY_GOAL is 2 songs or lessons a day, and "two" below says so
 export const MAX_STREAK_CLIP = 100; // longer streaks use the device voice
@@ -135,6 +147,7 @@ export function templatedLines(songs: Song[], levels: Level[]): string[] {
     GAMES_PICK, RUSH_START, RUSH_BEST, CLUCK_START, JAM_START, JAM_STOP, ...LEARN_CATS, MYSTERY_START, MOOD_START, FRESH_START, FRESH_HEAR, SPOT_START, SPOT_FASTER, SPOT_AGAIN, SPOT_FIXED, WRITE_START, WRITE_SAVED, WRITE_EMPTY, WRITE_FULL, ...Object.values(MOOD_RIGHT), ...knownSongs(songs).flatMap((s) => [thisIs(s.title), ...(originalName(s) ? [thisIs(spokenTune(originalName(s)!))] : []), mysteryWas(s.title), ...(originalName(s) ? [mysteryWas(spokenTune(originalName(s)!))] : [])]), ...TWINKLE_STAGES.map((s) => twinkleStart(s.word)),
     whoPlays,
     pickChicken,
+    EARS_ON, EARS_OFF, EARS_TAP, EARS_BLOCKED, EARS_NONE, EARS_QUIET, KB_PLUG, KB_NO, KB_UNPLUGGED, WELCOME, ADD_HOLD,
     ...AVATARS.map((a) => hello(a.name)),
     ...AVATARS.map((a) => removeAsk(a.name)),
     ...dayEgg(1), ...dayTalk(1, false, 0), ...dayTalk(0, true, 0), ONE_MORE,
