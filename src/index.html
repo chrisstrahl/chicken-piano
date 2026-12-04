@@ -89,12 +89,9 @@ button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulat
 body.midi #mic:not(.on){opacity:.6}
 #mic.nudge{animation:pulse 1s ease-in-out 3}
 #mic.beg{animation:pulse 1s ease-in-out infinite;box-shadow:0 5px 0 var(--barn-d),0 0 0 6px #ffe45c}
-/* "tap my ears": a speech bubble under the pill, pointing up at it */
-#earTip{position:fixed;z-index:49;top:calc(max(10px,env(safe-area-inset-top)) + clamp(44px,7vh,60px) + 16px);right:max(12px,env(safe-area-inset-right));
-  display:none;gap:10px;align-items:center;background:#fff;border-radius:22px;padding:10px 18px;box-shadow:0 6px 0 rgba(0,0,0,.12);
-  font-size:clamp(28px,5vh,44px);cursor:pointer}
-#earTip::before{content:'';position:absolute;top:-14px;right:34px;border:14px solid transparent;border-top:0;border-bottom-color:#fff}
-#earTip.show{display:flex;animation:bpop .4s ease-out}
+/* "tap my ears": the pill grows a picture of the piano it wants to hear */
+#mic .ask{display:none;font-size:1.3em;letter-spacing:-2px}
+#mic.beg .ask{display:inline}
 
 /* chicken */
 .chicken{display:block;overflow:visible}
@@ -727,8 +724,7 @@ body.midi #mic:not(.on){opacity:.6}
 <div id="start"><div class="egg">🥚</div><div class="tap">👆</div></div>
 
 <div id="ins"><button id="midi" aria-label="Piano keyboard">🎹</button>
-<button id="mic" aria-label="Ears off"><span class="ic">🎤</span><span class="lvl"><i></i></span><span class="heard">·</span></button></div>
-<div id="earTip" role="button" aria-label="Tap my ears so I can hear your piano"><span class="pic">👆🎤</span><span class="pic">🎹🎶</span></div>
+<button id="mic" aria-label="Ears off"><span class="ic">🎤</span><span class="lvl"><i></i></span><span class="heard">·</span><span class="ask">🎹🎶</span></button></div>
 
 <section id="home" class="screen active">
   <div class="hero">

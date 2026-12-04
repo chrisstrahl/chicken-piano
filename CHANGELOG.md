@@ -14,6 +14,9 @@ home screen (or 📊 in the coop) for 3 seconds and scroll to 🆕 What's new.
 
 ## 4 December 2026
 
+- 🎤 **Asking for the microphone, gentler**: the chicken now asks a kid to tap the microphone three times at most, so a kid who plays by tapping the screen isn't asked on every song. The ask no longer puts a bubble over the screen: the 🎤 button itself pulses and shows a little piano picture.
+- 🎤 **Clearer microphone problems**: when there is no microphone, or another app is using it, the message says so in a few plain words and the chicken says to tap the keys on the screen.
+- ▶️ **Keep going plays songs too**: after a level's last lesson, the green button offers that level's songs (one the kid hasn't played yet first) until two of them have eggs, then the next level's first lesson.
 - 🔒 **Grown-ups' door, second step**: after the 3 second hold, a quick sum (for grown-ups) opens the grown-ups' page or switches on every level, so random taps can't get in.
 - ⏱️ **Stricter timing check**: random or irregular tapping is now always refused instead of saved, and the result says plainly whether the input is late or early.
 - 🎙️ **Recordings shelf**: when a kid's 30 recordings are full, automatic Black-key Jam saves go first, before the kid's own recordings, and the grown-ups' page says what was removed.
