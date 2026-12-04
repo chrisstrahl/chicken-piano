@@ -47,7 +47,7 @@ type Step<T extends LessonStep['type']> = Extract<LessonStep, { type: T }>;
 // what a player has done, saved per player (profiles.ts)
 type Progress = {
   songs: Record<string, number>; lessons: Record<string, boolean>; days: Days; letters: boolean; all: boolean;
-  open?: Record<number, boolean>; hands?: Hands; clefFlip?: boolean; realNames?: boolean; speed?: number; ears?: Record<string, number>;
+  open?: Record<number, boolean>; earsAsked?: number; hands?: Hands; clefFlip?: boolean; realNames?: boolean; speed?: number; ears?: Record<string, number>;
   games?: Record<string, number>; rushBest?: Record<string, number>;
   missed?: Record<string, number>; // note name -> wrong keys when it was wanted (songs, Fresh Tunes), for the grown-ups' page
   lessonAt?: { id: string; step: number; day: string }; // the step a kid backed out of today, to pick up again
@@ -210,7 +210,7 @@ function micShow() {
   if (micOn() || midiNames.length) earsTipOff();
 }
 async function earsOn(spoken: boolean) {
-  if (!micSupported()) { toast('🎤🚫 👆🎹', 6000); if (spoken) say(EARS_NONE); return; }
+  if (!micSupported()) { toast('🎤🚫 No microphone here. Tap the keys 👆🎹', 6000); if (spoken) say(EARS_NONE); return; }
   try {
     await startMic({
       onNote: (m) => noteIn(m, 'mic'),
@@ -240,8 +240,11 @@ async function earsOn(spoken: boolean) {
       toast('🎤🚫 Grown-ups: on iPad, tap aA in the address bar › Website Settings › Microphone › Allow (or Settings › Apps › Safari › Microphone). Then tap 🎤 again.', 12000);
       if (spoken) say(EARS_BLOCKED);
     } else {
-      toast('🎤❓ 👆🎹', 6000);
-      if (spoken) say(EARS_NONE);
+      // no microphone, or another app is using it: a few plain words for the grown-up, the voice for the kid
+      toast(name === 'NotFoundError' || name === 'OverconstrainedError' ? '🎤❓ No microphone found. Tap the keys 👆🎹'
+        : name === 'NotReadableError' || name === 'AbortError' ? '🎤⏳ Microphone busy in another app. Close it, then tap 🎤 again.'
+        : '🎤❓ Microphone not working. Tap the keys 👆🎹', 7000);
+      say(EARS_NONE);
     }
   }
 }
@@ -273,33 +276,32 @@ micBtn.addEventListener('click', async () => {
   if (micOn()) earsOff(); else await earsOn(true);
 });
 // A song or lesson is waiting, the ears are off and no USB keyboard is plugged in: if nothing has been played
-// for a few seconds, the chicken asks once (per visit to the screen) to tap its ears, and the pill pulses until
-// it is tapped.
+// for a few seconds, the chicken asks to tap its ears, and the pill grows a picture (🎹🎶) and pulses until it is
+// tapped. Nothing is drawn over the screen. Each kid is asked EARS_ASKS times at most: a kid who plays by tapping
+// the screen has heard it enough.
+const EARS_ASKS = 3;
 let earsWait: ReturnType<typeof setTimeout> | undefined;
 function earsTipOff() {
   clearTimeout(earsWait);
   micBtn.classList.remove('beg');
-  $('#earTip').classList.remove('show');
 }
 function askForEars() {
   earsTipOff();
-  if (micOn() || midiNames.length || !micSupported()) return;
+  if (micOn() || midiNames.length || !micSupported() || (progress.earsAsked || 0) >= EARS_ASKS) return;
   const seen = notesSeen;
   const check = (tries: number) => {
     earsWait = setTimeout(() => {
       if (micOn() || midiNames.length || notesSeen !== seen) return;
       if (isTalking() && tries < 8) return check(tries + 1); // let the song or lesson finish its sentence
+      progress.earsAsked = (progress.earsAsked || 0) + 1;
+      save();
       micBtn.classList.add('beg');
-      $('#earTip').classList.add('show');
       say(EARS_TAP);
-      // the bubble steps aside after a while so it never hides the screen's own buttons; the pill keeps pulsing
-      earsWait = setTimeout(() => $('#earTip').classList.remove('show'), 9000);
     }, tries ? 1500 : 6000);
   };
   check(0);
   leaveHooks.push(earsTipOff);
 }
-$('#earTip').addEventListener('click', () => micBtn.click());
 
 /* ---------- USB keyboard (Web MIDI) ---------- */
 // The 🎹 button only appears where the browser can talk to a keyboard (not iPad/iPhone Safari), and only
@@ -358,8 +360,22 @@ if (midiSupported()) {
 /* ---------- HOME ---------- */
 // The big ▶ "keep going" button: a song the kid's last lessons opened and has not played yet,
 // otherwise the next lesson, otherwise (every lesson done) the open song with the fewest eggs.
+// The song that follows a level's lessons: the first open song of level n the kid has no eggs on yet, else the
+// open one with the fewest eggs (under 3), else null. The home ▶ and the arrow after a level's last lesson use it.
+function levelSong(n: number): Song | null {
+  const open = songsForLevel(n).filter(songOpen);
+  const eggs = (x: Song) => progress.songs[x.id] || 0;
+  return open.find((x) => !eggs(x)) || open.filter((x) => eggs(x) < 3).sort((a, b) => eggs(a) - eggs(b))[0] || null;
+}
+// After a level's lessons, ▶ offers that level's songs until the kid has eggs on SONGS_BEFORE_NEXT of them.
+const SONGS_BEFORE_NEXT = 2;
 function keepGoing(): { lesson: [number, number] } | { song: Song } {
   const lv = LEVELS[currentLevel() - 1];
+  const prev = LEVELS[lv.n - 2];
+  if (prev && levelDone(prev) && !lessonsDone(lv) && songsForLevel(prev.n).filter((x) => progress.songs[x.id]).length < SONGS_BEFORE_NEXT) {
+    const s = levelSong(prev.n);
+    if (s) return { song: s };
+  }
   if (lv.n > 1 && !progress.all && !(progress.open || {})[lv.n]) {
     const fresh = songsForLevel(lv.n).slice(0, songsOpenIn(lv)).find((x) => !progress.songs[x.id]);
     if (fresh) return { song: fresh };
@@ -2539,7 +2555,7 @@ document.addEventListener('keydown', (e) => {
 });
 document.addEventListener('keyup', (e) => { if (typing(e)) return; const m = KEYMAP[e.key.toLowerCase()]; if (m) keyUp(m); });
 
-window.__cp = { recs, players, usePlayer, say, show, openSong, openLesson, noteIn, jumpToBeat, P, L, progress, LEVELS, SONGS, startBeatMode, startEcho, spot: () => spot, lessonStep: (i: number) => { L.step = i; renderStep(); }, ears, games, jam, quizzes, fresh, write, parent };
+window.__cp = { recs, players, usePlayer, say, show, openSong, openLesson, keepGoing, noteIn, jumpToBeat, P, L, progress, LEVELS, SONGS, startBeatMode, startEcho, spot: () => spot, lessonStep: (i: number) => { L.step = i; renderStep(); }, ears, games, jam, quizzes, fresh, write, parent };
 window.__cpMs = ms;
 window.__cpHeard = () => heardCount;
 window.__cpFree = () => F.notes;
