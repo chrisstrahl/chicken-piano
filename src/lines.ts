@@ -53,6 +53,16 @@ export const coop = (eggs: number, chicks: number): string[] => (eggs ? [
 ]);
 // Speed button: snail, turtle, bunny (src/beat.ts SPEEDS)
 export const SPEED_WORDS = ['Snail speed. Nice and slow.', 'Turtle speed.', 'Bunny speed!'];
+// Song screen tools (main.ts): each tap says what it did
+export const HAND_WORDS = { rh: 'Right hand', lh: 'Left hand', both: 'Both hands!' } as const;
+export const CLEF_WORDS = { treble: 'Treble clef.', bass: 'Bass clef.' } as const;
+export const LETTER_WORDS = ['Letters off.', 'Letters on!'];
+export const BACK_TO_NORMAL = 'Back to normal!';
+export const FROM_THE_TOP = 'From the top!';
+// how a song went, when it earned no egg
+export const NO_NOTES = 'I did not hear you play. Try again with the beat!';
+export const TOO_MANY_KEYS = 'Whoa, lots of keys! Play one key at a time.';
+export const SONG_SCREEN_LINES = [...Object.values(HAND_WORDS), ...Object.values(CLEF_WORDS), ...LETTER_WORDS, BACK_TO_NORMAL, FROM_THE_TOP, NO_NOTES, TOO_MANY_KEYS];
 // Play with the beat, and echo mode
 export const BEAT_START = 'Wait for the pecks, then play with the beat!';
 export const ECHO_START = 'Echo time! Listen to me, then play it back.';
@@ -150,7 +160,7 @@ export function templatedLines(songs: Song[], levels: Level[]): string[] {
     ...levels.flatMap((lv) => lessonDone([], lv.n).slice(1)),
     lessonDone([], 0)[0], NEW_SONGS,
     ...[1, 2, 3].map(songDone),
-    ...SPEED_WORDS, BEAT_START, ECHO_START, ECHO_AGAIN,
+    ...SPEED_WORDS, ...SONG_SCREEN_LINES, BEAT_START, ECHO_START, ECHO_AGAIN,
     RHYTHM_TURN, RHYTHM_AGAIN, RHYTHM_GOOD, RHYTHM_OK, RHYTHM_HOLD, RHYTHM_SHH,
     EAR_PICK, EAR_START(1), EAR_START(2), EAR_HINT,
     GAMES_PICK, RUSH_START, RUSH_BEST, CLUCK_START, JAM_START, JAM_STOP, ...LEARN_CATS, MYSTERY_START, MOOD_START, FRESH_START, FRESH_HEAR, SPOT_START, SPOT_FASTER, SPOT_AGAIN, SPOT_FIXED, WRITE_START, WRITE_SAVED, WRITE_EMPTY, WRITE_FULL, ...Object.values(MOOD_RIGHT), ...knownSongs(songs).flatMap((s) => [thisIs(s.title), ...(originalName(s) ? [thisIs(spokenTune(originalName(s)!))] : []), mysteryWas(s.title), ...(originalName(s) ? [mysteryWas(spokenTune(originalName(s)!))] : [])]), ...TWINKLE_STAGES.map((s) => twinkleStart(s.word)),

@@ -114,7 +114,8 @@ const { chromium } = require('playwright');
 
   // 6. A song: recording stops by itself when the song is done, and the celebration offers it
   await page.evaluate(() => window.__cp.openSong('peck', 'songs')); await wait(400);
-  await page.click('#playRec'); await wait(200);
+  await page.click('#btnTools'); await page.click('#playRec'); await wait(200); // 🔴 lives in the 🧰 drawer
+  check(await page.evaluate(() => document.querySelector('#playRec').parentElement.classList.contains('playtools')), 'while recording, ⏹️ sits next to the big buttons');
   const song = await page.evaluate(() => window.__cp.P.song.notes.filter((n, i, a) => !n.r && !(i > 0 && a[i - 1].tie)).map((n) => n.m));
   for (const m of song) { await page.evaluate((m) => { window.__cp.noteIn(m, 'tap'); }, m); await wait(60); await page.evaluate((m) => document.dispatchEvent(new KeyboardEvent('keyup', { key: 'x' })), m); }
   await wait(1500);

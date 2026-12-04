@@ -19,12 +19,13 @@ const { chromium } = require('playwright');
   // speed: bunny → turtle → snail → bunny
   await page.evaluate(() => window.__cp.openSong('eggs', 'level')); await page.waitForTimeout(300);
   const icons = [];
+  await page.click('#btnTools'); // speed lives in the 🧰 drawer
   for (let k = 0; k < 3; k++) { await page.click('#btnSpeed'); icons.push(await page.textContent('#btnSpeed')); }
   check(icons.join('') === '🐢🐌🐇', `speed button cycles ${icons.join(' ')}`);
 
   // play with the beat: tap every note on its moment (a little off, like a person), at bunny and snail speed
   for (const [spd, jitter, skip, want] of [[1, 60, [], 3], [1, 60, [2, 5, 9, 12], 2], [0.5, 120, [], 3], [1, 250, [], 2]]) {
-    await page.evaluate((spd) => { window.__cp.progress.speed = spd; window.__cp.openSong('eggs', 'level'); window.__cp.startBeatMode(); }, spd);
+    await page.evaluate((spd) => { window.__cp.openSong('eggs', 'level'); window.__cp.progress.speed = spd; window.__cp.startBeatMode(); }, spd);
     await page.waitForFunction(() => window.__cp.P.judge, null, { timeout: 5000 });
     if (spd === 1 && !skip.length) { await page.waitForTimeout(500); await page.screenshot({ path: `${out}/beat-countin.png` }); }
     const plan = await page.evaluate(([jitter, skip]) => {
@@ -43,12 +44,15 @@ const { chromium } = require('playwright');
     check(eggs === want, `beat mode speed ${spd}, ${jitter} ms off, ${skip.length} skipped: ${eggs} eggs`);
     await closeParty();
   }
-  // a wrong key doesn't count; no taps at all → every note missed, still finishes with 1 egg
-  await page.evaluate(() => { window.__cp.progress.speed = 1; window.__cp.openSong('peck', 'level'); window.__cp.startBeatMode(); });
+  // no taps at all → every note missed: no egg, no practice credit, and the hits/misses line
+  const before = await page.evaluate(() => JSON.stringify([window.__cp.progress.days, window.__cp.progress.songs.peck || 0]));
+  await page.evaluate(() => { window.__cp.openSong('peck', 'level'); window.__cp.startBeatMode(); });
   await page.waitForFunction(() => window.__cp.P.judge, null, { timeout: 5000 });
   const last = await page.evaluate(() => { const j = window.__cp.P.judge; return j.items[j.items.length - 1].t - performance.now(); });
   await page.waitForFunction(() => document.querySelector('#party.show'), null, { timeout: last + 6000 });
-  check(await partyEggs() === 1, 'beat mode with no playing ends with 1 egg');
+  check(await partyEggs() === 0, 'beat mode with no playing ends with no egg');
+  check(/🎯 0 · 🙈 \d+/.test(await page.textContent('#partyScore')), 'beat mode shows hits and misses: ' + await page.textContent('#partyScore'));
+  check(await page.evaluate(() => JSON.stringify([window.__cp.progress.days, window.__cp.progress.songs.peck || 0])) === before, 'no egg and no daily credit for playing nothing');
   await closeParty();
 
   // echo: wait for the chicken's turn, play the phrase back; one phrase gets three wrong notes (replays it)

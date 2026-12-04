@@ -869,6 +869,11 @@
   "spoken": "You have 285 eggs.",
   "settings": "kokoro-v1.0/af_heart/1.0/48k"
  },
+ "19bbb3f8": {
+  "text": "From the top!",
+  "spoken": "From the top!",
+  "settings": "kokoro-v1.0/af_heart/1.0/48k"
+ },
  "19ce971c": {
   "text": "New song: Surprise Symphony by Haydn!",
   "spoken": "New song: Surprise Symphony by Haydn!",
@@ -932,6 +937,11 @@
  "1cb40111": {
   "text": "That's America!",
   "spoken": "That's America!",
+  "settings": "kokoro-v1.0/af_heart/1.0/48k"
+ },
+ "1cbd46ba": {
+  "text": "I did not hear you play. Try again with the beat!",
+  "spoken": "I did not hear you play. Try again with the beat!",
   "settings": "kokoro-v1.0/af_heart/1.0/48k"
  },
  "1ce08f01": {
@@ -1459,6 +1469,11 @@
   "spoken": "Yes! It was Minuet in G!",
   "settings": "kokoro-v1.0/af_heart/1.0/48k"
  },
+ "2ef713a1": {
+  "text": "Left hand",
+  "spoken": "Left hand",
+  "settings": "kokoro-v1.0/af_heart/1.0/48k"
+ },
  "2efb8b8e": {
   "text": "Find that white key, then go one key left.",
   "spoken": "Find that white key, then go one key left.",
@@ -1809,6 +1824,11 @@
   "spoken": "Let's play Chick Steps!",
   "settings": "kokoro-v1.0/af_heart/1.0/48k"
  },
+ "3ba8368f": {
+  "text": "Letters off.",
+  "spoken": "Letters off.",
+  "settings": "kokoro-v1.0/af_heart/1.0/48k"
+ },
  "3bbfbbeb": {
   "text": "Yes! It was Jingle Bells!",
   "spoken": "Yes! It was Jingle Bells!",
@@ -2059,6 +2079,11 @@
   "spoken": "New song: Moonlight Chicks!",
   "settings": "kokoro-v1.0/af_heart/1.0/48k"
  },
+ "45bdf118": {
+  "text": "Here is the song you were writing!",
+  "spoken": "Here is the song you were writing!",
+  "settings": "kokoro-v1.0/af_heart/1.0/48k"
+ },
  "45c4a8c3": {
   "text": "Let's play Sleepy Chick!",
   "spoken": "Let's play Sleepy Chick!",
@@ -2082,6 +2107,11 @@
  "46718b7c": {
   "text": "You have 363 eggs.",
   "spoken": "You have 363 eggs.",
+  "settings": "kokoro-v1.0/af_heart/1.0/48k"
+ },
+ "46a4b63d": {
+  "text": "Back to normal!",
+  "spoken": "Back to normal!",
   "settings": "kokoro-v1.0/af_heart/1.0/48k"
  },
  "46e1cb48": {
@@ -2442,6 +2472,11 @@
  "551d1d93": {
   "text": "Yes! It was Old Friends in the Coop!",
   "spoken": "Yes! It was Old Friends in the Coop!",
+  "settings": "kokoro-v1.0/af_heart/1.0/48k"
+ },
+ "553001d9": {
+  "text": "Treble clef.",
+  "spoken": "Treble clef.",
   "settings": "kokoro-v1.0/af_heart/1.0/48k"
  },
  "5552eef4": {
@@ -2817,6 +2852,11 @@
  "6130a58a": {
   "text": "Oops! Find D.",
   "spoken": "Oops! Find D.",
+  "settings": "kokoro-v1.0/af_heart/1.0/48k"
+ },
+ "61726fb6": {
+  "text": "Right hand",
+  "spoken": "Right hand",
   "settings": "kokoro-v1.0/af_heart/1.0/48k"
  },
  "61f38a49": {
@@ -4189,6 +4229,11 @@
   "spoken": "New song: Happy Hens!",
   "settings": "kokoro-v1.0/af_heart/1.0/48k"
  },
+ "8e43e918": {
+  "text": "Whoa, lots of keys! Play one key at a time.",
+  "spoken": "Whoa, lots of keys! Play one key at a time.",
+  "settings": "kokoro-v1.0/af_heart/1.0/48k"
+ },
  "8e664ed0": {
   "text": "You have 396 eggs.",
   "spoken": "You have 396 eggs.",
@@ -4407,6 +4452,11 @@
  "94f69fd2": {
   "text": "Let's play Sleepy Hen!",
   "spoken": "Let's play Sleepy Hen!",
+  "settings": "kokoro-v1.0/af_heart/1.0/48k"
+ },
+ "94fb60ef": {
+  "text": "I did not hear any notes, so nothing was recorded.",
+  "spoken": "I did not hear any notes, so nothing was recorded.",
   "settings": "kokoro-v1.0/af_heart/1.0/48k"
  },
  "951e5dfc": {
@@ -4952,6 +5002,11 @@
  "a7cc6eef": {
   "text": "You have 362 eggs.",
   "spoken": "You have 362 eggs.",
+  "settings": "kokoro-v1.0/af_heart/1.0/48k"
+ },
+ "a7db2bf0": {
+  "text": "I kept your recording. Find it in Record a Song.",
+  "spoken": "I kept your recording. Find it in Record a Song.",
   "settings": "kokoro-v1.0/af_heart/1.0/48k"
  },
  "a7e16609": {
@@ -5644,6 +5699,11 @@
   "spoken": "Let's play Chicken Walk!",
   "settings": "kokoro-v1.0/af_heart/1.0/48k"
  },
+ "c0536dcb": {
+  "text": "Both hands!",
+  "spoken": "Both hands!",
+  "settings": "kokoro-v1.0/af_heart/1.0/48k"
+ },
  "c0b0d5a8": {
   "text": "New song: Spring by Vivaldi!",
   "spoken": "New song: Spring by Vivaldi!",
@@ -5784,6 +5844,11 @@
   "spoken": "You have 134 eggs.",
   "settings": "kokoro-v1.0/af_heart/1.0/48k"
  },
+ "c3f5f356": {
+  "text": "It is back!",
+  "spoken": "It is back!",
+  "settings": "kokoro-v1.0/af_heart/1.0/48k"
+ },
  "c40bf6cc": {
   "text": "A",
   "spoken": "\"A\"",
@@ -5887,6 +5952,11 @@
  "c72f557a": {
   "text": "Hold long notes down until the next one!",
   "spoken": "Hold long notes down until the next one!",
+  "settings": "kokoro-v1.0/af_heart/1.0/48k"
+ },
+ "c7bf3b5f": {
+  "text": "Grown-ups: hold for 3 seconds.",
+  "spoken": "Grown-ups: hold for 3 seconds.",
   "settings": "kokoro-v1.0/af_heart/1.0/48k"
  },
  "c7c8da54": {
@@ -6444,6 +6514,11 @@
   "spoken": "Piano unplugged. I will listen with my ears again.",
   "settings": "kokoro-v1.0/af_heart/1.0/48k"
  },
+ "d8559b10": {
+  "text": "Bass clef.",
+  "spoken": "Bass clef.",
+  "settings": "kokoro-v1.0/af_heart/1.0/48k"
+ },
  "d8632eea": {
   "text": "That's 40 days in a row!",
   "spoken": "That's 40 days in a row!",
@@ -6537,6 +6612,11 @@
  "dc676797": {
   "text": "New song: Merry Clucks-mas!",
   "spoken": "New song: Merry Clucks-mas!",
+  "settings": "kokoro-v1.0/af_heart/1.0/48k"
+ },
+ "dc8edfe2": {
+  "text": "Letters on!",
+  "spoken": "Letters on!",
   "settings": "kokoro-v1.0/af_heart/1.0/48k"
  },
  "dc9a52f0": {
@@ -7512,31 +7592,6 @@
  "fffeac65": {
   "text": "You have 294 eggs.",
   "spoken": "You have 294 eggs.",
-  "settings": "kokoro-v1.0/af_heart/1.0/48k"
- },
- "c7bf3b5f": {
-  "text": "Grown-ups: hold for 3 seconds.",
-  "spoken": "Grown-ups: hold for 3 seconds.",
-  "settings": "kokoro-v1.0/af_heart/1.0/48k"
- },
- "c3f5f356": {
-  "text": "It is back!",
-  "spoken": "It is back!",
-  "settings": "kokoro-v1.0/af_heart/1.0/48k"
- },
- "a7db2bf0": {
-  "text": "I kept your recording. Find it in Record a Song.",
-  "spoken": "I kept your recording. Find it in Record a Song.",
-  "settings": "kokoro-v1.0/af_heart/1.0/48k"
- },
- "94fb60ef": {
-  "text": "I did not hear any notes, so nothing was recorded.",
-  "spoken": "I did not hear any notes, so nothing was recorded.",
-  "settings": "kokoro-v1.0/af_heart/1.0/48k"
- },
- "45bdf118": {
-  "text": "Here is the song you were writing!",
-  "spoken": "Here is the song you were writing!",
   "settings": "kokoro-v1.0/af_heart/1.0/48k"
  }
 }

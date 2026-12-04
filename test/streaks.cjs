@@ -42,12 +42,12 @@ const { chromium } = require('playwright');
   };
   await playSong('clucky');
   r.party1 = await page.evaluate(() => ({ show: document.querySelector('#party').classList.contains('show'), pips: document.querySelectorAll('#partyDay .pips i.on').length, laid: document.querySelector('#partyDay').classList.contains('laid') }));
-  await page.click('#partyHome'); await page.waitForTimeout(200);
+  await page.click('#partyHome'); await page.evaluate(() => window.__cp.show('home')); await page.waitForTimeout(200);
   await playSong('clucky'); // a replay counts too
   r.party2 = await page.evaluate(() => ({ pips: document.querySelectorAll('#partyDay .pips i.on').length, laid: document.querySelector('#partyDay').classList.contains('laid'), fire: document.querySelector('#partyDay .fire')?.textContent }));
   await page.waitForTimeout(1400);
   await page.screenshot({ path: out + '/nest-party.png' });
-  await page.click('#partyHome'); await page.waitForTimeout(300);
+  await page.click('#partyHome'); await page.evaluate(() => window.__cp.show('home')); await page.waitForTimeout(300);
   r.pillAfter = await pill();
   await page.click('#coop'); await page.waitForTimeout(500);
   r.streakAfter = await page.evaluate(() => document.querySelector('#nestStreak .n').textContent);

@@ -14,6 +14,14 @@ home screen (or 📊 in the coop) for 3 seconds and scroll to 🆕 What's new.
 
 ## 4 December 2026
 
+- 🧰 **Simpler song screen**: the eleven small round buttons are now four big ones (👂 listen, 💡 hint, ⏮️ start over, 🥁 play with the beat) and a 🧰 toolbox that opens the rest: record, echo, tricky spot, speed, hand, clef and letters. Every button says what it did. While recording, the stop button sits next to the big ones.
+- ↩️ **Settings that don't stick by accident**: speed goes back to normal for every new song. If the hand, clef or letters are not the usual ones, a pill next to the big buttons shows which, and one tap puts them all back.
+- 📏 **Bigger music**: when the microphone or a USB keyboard is on, the on-screen keys shrink to a thin strip and the staff gets the room. Both hands at once drops the falling notes and gives the two staffs 40% of the screen. On a phone held sideways the staff no longer shrinks to a strip when playing with the beat.
+- ✖️ **Clearer wrong notes**: a wrong key now shakes and shows a red cross. The key to play glows yellow with its colored letter, so a red C no longer looks like a mistake.
+- 🥚 **Fairer eggs**: songs are scored by the share of notes played right, so a long song with a few slips earns two eggs instead of one. Playing nothing with the beat, or slapping the whole keyboard, earns no egg and does not count toward today's egg. Playing with the beat ends with 🎯 hits and 🙈 misses.
+- 💡 **One meaning per picture**: hint is a light bulb, the song names switch is a 🏷️ label, and tricky spot is a 🔍 magnifier, so none of them look like the chicken or the party's "again" arrows.
+- 🎉 **Party card**: confetti falls behind the card instead of over the words, ⬅️ goes back to the song list or level you came from, and today's practice shows filled yellow eggs and dashed empty ones.
+- 📱 **Small fixes**: turning a phone upright stops the song instead of letting it play on under "turn me sideways". A key held down while leaving a screen is no longer drawn pressed when you come back. The missing spoken clips for real song names are recorded.
 - 🙈 **Lessons help by themselves**: after two wrong keys, or a long wait, the chicken now says which key to find and makes it glow, the same way songs do. The very first lesson no longer answers in sharps and letters it hasn't taught yet: it says "Try the black keys!" and shows the black-key picture again.
 - ➡️ **One lesson after another**: the arrow after a lesson goes to the next lesson in the level first, so a kid who just met C isn't dropped into a song that needs C, D and E. After the level's last lesson the arrow opens a new song.
 - 📌 **Lessons remember where you were**: backing out of a lesson and coming back the same day picks up on the same step.

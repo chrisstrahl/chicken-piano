@@ -20,7 +20,7 @@ const { chromium } = require('playwright');
   await page.evaluate(() => window.__cp.openSong(window.__cp.SONGS.find((s) => s.sub === 'Twinkle Twinkle Little Star').id)); await page.waitForTimeout(500);
   // go to the second phrase by tapping the music
   await page.evaluate(() => window.__cp.jumpToBeat(8)); await page.waitForTimeout(200);
-  await page.click('#btnSpot');
+  await page.click('#btnTools'); await page.click('#btnSpot'); // tricky spot lives in the 🧰 drawer
   await page.waitForFunction(() => window.__cp.P.judge, null, { timeout: 30000 });
   const spot = await page.evaluate(() => window.__cp.spot());
   check(spot && spot.a > 0 && spot.lvl === 0, `loops the phrase you are on, snail speed first ${JSON.stringify(spot)}`);
