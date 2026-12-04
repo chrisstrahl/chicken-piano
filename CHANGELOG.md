@@ -31,6 +31,15 @@ the grown-ups' page and scroll to 🆕 What's new.
 - 🏡 **Coop**: the calendar has weekday letters and bigger dates, each baby chick peeps a note when tapped, and tapping the hen clucks. Finishing level 10 gets a crowned, golden party with extra confetti.
 - 🎵 **Songs list**: a row of level buttons at the top jumps straight to that level, and the real tune name under each title is bigger and darker.
 - 🔤 **Readable titles**: screen titles are now dark on the pale sky instead of white.
+- 🎤 **The chicken asks for its ears**: when a song or lesson is waiting, the microphone is off, no USB keyboard is plugged in and nothing has been played for a few seconds, the chicken says "Tap my ears so I can hear your piano!", shows a picture bubble and the microphone button pulses until it is tapped. It asks once per visit to a screen, not over and over.
+- 🎤 **Ears remember**: if the microphone was on last time on this iPad, it turns itself on again after the egg tap. Turning the ears on or off is now spoken, and the button is a picture (a microphone, crossed out when off) instead of the word "Ears".
+- 🎤 **Microphone blocked**: if the iPad said no to the microphone, the message now tells a grown-up where to allow it (aA in the address bar, then Website Settings, Microphone, Allow), and the chicken says to ask a grown-up.
+- 🎤 **Status hold fixed**: holding the 🎤 button to see the microphone status no longer switches the ears off when you let go.
+- 🎹 **Keyboard button only when useful**: on computers and Android, the 🎹 button now hides once the browser has allowed keyboards and none is plugged in, and comes back lit when one is. Its messages are spoken too.
+- 🎵 **Level 1 songs open for everyone**: a new kid can play any level 1 song straight away. Later levels still open as lessons are done. A quick double tap on Play Songs no longer lands in the "open these songs?" question.
+- ▶️ **Keep going button**: a big green play button on the home screen opens the next lesson, or a song the last lessons just opened. The level number badge on Learn is gone.
+- 👋 **Welcome**: the very first time, the chicken says hello and points at the green button.
+- ➕ **Adding a player takes a hold**: hold ➕ on "who is playing" for about a second to add a chicken, so random taps no longer fill the coop. A short tap says what to do. The name box no longer shows a grey name that looked filled in.
 
 ## 14 November 2026
 

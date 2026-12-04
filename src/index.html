@@ -66,14 +66,17 @@ button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulat
 #mic{
   height:clamp(44px,7vh,60px);border-radius:999px;padding:0 16px 0 10px;display:flex;align-items:center;gap:8px;
   background:var(--barn);color:#fff;box-shadow:0 5px 0 var(--barn-d);font-weight:700;font-size:clamp(15px,2.2vw,20px)}
-#mic .ic{font-size:1.5em}
+#mic .ic{font-size:1.5em;position:relative;display:inline-block}
+/* ears off: the microphone is struck through */
+#mic:not(.on) .ic::after{content:'';position:absolute;left:-4px;right:-4px;top:50%;height:5px;margin-top:-2px;border-radius:3px;
+  background:#fff;box-shadow:0 0 0 2px var(--barn-d);transform:rotate(-40deg)}
+#mic:not(.on){padding:0 14px}
 #mic .lvl{width:46px;height:12px;border-radius:6px;background:rgba(255,255,255,.35);overflow:hidden;display:none}
 #mic .lvl i{display:block;height:100%;width:0;background:#fff;border-radius:6px;transition:width .06s}
 #mic .heard{display:none;min-width:34px;height:34px;border-radius:50%;background:#fff;color:var(--ink);align-items:center;justify-content:center;font-size:20px}
 #mic.on{background:var(--good);box-shadow:0 5px 0 #26a352}
 #mic.on .lvl{display:block}
 #mic.on .heard{display:flex}
-#mic.on .txt{display:none}
 #mic:active{transform:translateY(3px)}
 /* USB keyboard (Web MIDI): hidden where the browser can't do it (iPad), dim until a keyboard is connected */
 #midi{display:none;height:clamp(44px,7vh,60px);min-width:clamp(44px,7vh,60px);border-radius:999px;align-items:center;justify-content:center;
@@ -85,6 +88,13 @@ button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulat
 #midi:active{transform:translateY(3px)}
 body.midi #mic:not(.on){opacity:.6}
 #mic.nudge{animation:pulse 1s ease-in-out 3}
+#mic.beg{animation:pulse 1s ease-in-out infinite;box-shadow:0 5px 0 var(--barn-d),0 0 0 6px #ffe45c}
+/* "tap my ears": a speech bubble under the pill, pointing up at it */
+#earTip{position:fixed;z-index:49;top:calc(max(10px,env(safe-area-inset-top)) + clamp(44px,7vh,60px) + 16px);right:max(12px,env(safe-area-inset-right));
+  display:none;gap:10px;align-items:center;background:#fff;border-radius:22px;padding:10px 18px;box-shadow:0 6px 0 rgba(0,0,0,.12);
+  font-size:clamp(28px,5vh,44px);cursor:pointer}
+#earTip::before{content:'';position:absolute;top:-14px;right:34px;border:14px solid transparent;border-top:0;border-bottom-color:#fff}
+#earTip.show{display:flex;animation:bpop .4s ease-out}
 
 /* chicken */
 .chicken{display:block;overflow:visible}
@@ -126,6 +136,20 @@ body.midi #mic:not(.on){opacity:.6}
   radial-gradient(ellipse 120% 40% at 50% 112%,var(--grass) 60%,transparent 61%)}
 #home .hero{display:flex;align-items:center;gap:3vw}
 #home .hero .chicken{height:min(30vh,34vw)}
+/* the big "keep going" button: a drawn play triangle and a picture of what it opens */
+#btnGo{height:min(24vh,19vw);aspect-ratio:1;border-radius:50%;flex-direction:column;justify-content:center;gap:.6vh;padding:0;margin-left:1vw}
+#btnGo .play{width:0;height:0;border-style:solid;border-width:min(5.5vh,4.4vw) 0 min(5.5vh,4.4vw) min(9vh,7.2vw);border-color:transparent transparent transparent #fff;
+  margin-left:min(2vh,1.6vw);filter:drop-shadow(0 3px 0 rgba(0,0,0,.18))}
+#btnGo .what{display:flex;align-items:center;gap:4px;font-size:min(5vh,4vw);line-height:1}
+#btnGo .what .n{background:#fff;color:var(--ink);border-radius:999px;padding:0 .35em;font-size:.75em;font-weight:700}
+#btnGo.pulse{animation:pulse 1s ease-in-out infinite}
+/* who is playing: ➕ fills up while held; a short tap shakes it */
+.pick.add{position:relative;overflow:hidden}
+.pick.add::before{content:'';position:absolute;left:0;right:0;bottom:0;height:0;background:rgba(60,207,110,.45)}
+.pick.add.holding::before{height:100%;transition:height 1.2s linear}
+.pick.add.nope{animation:shake .4s}
+.pick.add.nope.again{animation:shake2 .4s}
+@keyframes shake2{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
 #home h1{margin:0;font-size:min(11vh,9vw);line-height:.95;color:#fff;text-shadow:0 4px 0 var(--accent-d),0 8px 18px rgba(0,0,0,.18);letter-spacing:.5px}
 #home h1 span{display:block;color:var(--yolk);text-shadow:0 4px 0 var(--yolk-d),0 8px 18px rgba(0,0,0,.18)}
 .menu{display:flex;gap:3vw}
@@ -613,15 +637,17 @@ body.midi #mic:not(.on){opacity:.6}
 <div id="start"><div class="egg">🥚</div><div class="tap">👆</div></div>
 
 <div id="ins"><button id="midi" aria-label="Piano keyboard">🎹</button>
-<button id="mic" aria-label="Microphone"><span class="ic">🎤</span><span class="txt">Ears</span><span class="lvl"><i></i></span><span class="heard">·</span></button></div>
+<button id="mic" aria-label="Ears off"><span class="ic">🎤</span><span class="lvl"><i></i></span><span class="heard">·</span></button></div>
+<div id="earTip" role="button" aria-label="Tap my ears so I can hear your piano"><span class="pic">👆🎤</span><span class="pic">🎹🎶</span></div>
 
 <section id="home" class="screen active">
   <div class="hero">
     <div data-chicken></div>
     <h1>Chicken<span>Piano</span></h1>
+    <button class="btn green" id="btnGo" aria-label="Keep going"><span class="play"></span><span class="what" id="goWhat"></span></button>
   </div>
   <div class="menu">
-    <button class="btn blue tile" data-go="learn"><span class="em">🎓</span>Learn<span class="tbadge" id="homeLevel"></span></button>
+    <button class="btn blue tile" data-go="learn"><span class="em">🎓</span>Learn</button>
     <button class="btn orange tile" data-go="songs"><span class="em">🎵</span>Play Songs</button>
     <button class="btn red tile" data-go="recs"><span class="em">🎙️</span>Record a Song</button>
   </div>
@@ -634,7 +660,7 @@ body.midi #mic:not(.on){opacity:.6}
   <div class="topbar"><button class="btn round" data-go="home" aria-label="Home">🏠</button><h2>🎓 Learn</h2></div>
   <div class="cats">
     <div class="cat c0"><button class="cath" data-cat="0">🗺️</button>
-      <button class="btn blue tile big" data-go="map"><span class="em">🗺️</span>Lessons<span class="tbadge" id="learnLevel"></span></button></div>
+      <button class="btn blue tile big" data-go="map"><span class="em">🗺️</span>Lessons</button></div>
     <div class="cat c1"><button class="cath" data-cat="1">👀</button>
       <button class="btn orange tile" data-pick="rush"><span class="em">🥚</span>Egg Rush</button>
       <button class="btn green tile" data-go="freshes"><span class="em">📜</span>Fresh Tunes</button></div>

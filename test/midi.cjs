@@ -68,7 +68,7 @@ const btn = (page) => page.evaluate(() => { const b = document.querySelector('#m
   check(await page.evaluate(() => window.__cpFree().slice(-1)[0].keys.map((k) => k.m).join(' ')) === '60 64 67', 'chord C E G -> one chord of three keys');
   await page.evaluate(() => { __fake.unplug(); });
   await page.waitForTimeout(100);
-  check(await btn(page) === 'dim', 'unplugged -> 🎹 dim');
+  check(await btn(page) === 'hidden', 'unplugged -> 🎹 hidden (nothing to tap)');
   const d1 = await page.evaluate(() => window.__cpFreeTokens()); await page.waitForTimeout(1500);
   check(await page.evaluate(() => window.__cpFreeTokens()) === d1, `unplugged mid-chord -> held notes are let go, the chord stops growing (${d1.split(' ').slice(-1)})`);
   await page.evaluate(() => window.__cp.noteIn(65, 'mic'));
