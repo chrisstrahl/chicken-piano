@@ -1,9 +1,10 @@
 // Everything Chicken Piano saves lives in the browser's localStorage, under keys that start with 'chicken-piano':
-//   chicken-piano-players          { current, list: Player[] }                 (profiles.ts)
+//   chicken-piano-players          { current, list: Player[], removed? }       (profiles.ts; removed players wait 7 days)
 //   chicken-piano-v1:<player id>   that player's progress: eggs, lessons, days... (profiles.ts, main.ts)
 //   chicken-piano-recordings-v1    { [player id]: Recording[] }                (recorder.ts)
 //   chicken-piano-mysongs-v1       { [player id]: MySong[] }                   (mysongs.ts)
-//   chicken-piano-lag              this device's measured input delays         (timing.ts)
+//   chicken-piano-lag              this device's measured input delays         (timing.ts); not backed up
+//   chicken-piano-writedraft-v1    { [player id]: unsaved Write a Song draft } (write.ts)
 //   chicken-piano-uploads-v1      songs a grown-up uploaded from score files: (SongData & { at })[] (uploads.ts); every kid sees them
 //   chicken-piano-private-songs    private song source: repo, token, downloaded songs (privatesongs.ts); not backed up
 //   chicken-piano-schema           which layout the keys above are in (SCHEMA); migrate() brings old ones up to date
@@ -31,6 +32,7 @@ export const KEYS = {
   backupAt: 'chicken-piano-backup-at',
   privateSongs: 'chicken-piano-private-songs',
   uploads: 'chicken-piano-uploads-v1',
+  writeDraft: 'chicken-piano-writedraft-v1',
 } as const;
 export const progressKey = (id: string) => `${KEYS.oldProgress}:${id}`;
 const brokenKey = (k: string) => `${PREFIX}-broken:${k}`;
@@ -137,10 +139,12 @@ export function migrate(s: Store): number {
 
 /* ---------- backups ---------- */
 export interface Backup { app: 'chicken-piano'; schema: number; at: number; data: Record<string, string> }
-// Everything saved, as one object (the file a grown-up keeps). Broken copies and the schema stamp stay behind.
+// Everything saved, as one object (the file a grown-up keeps). Broken copies and the schema stamp stay behind,
+// and so does the delay check: it measures this device's speaker and mic, so it would be wrong on another one.
+const NOT_BACKED_UP = new Set<string>([KEYS.schema, KEYS.backupAt, KEYS.privateSongs, KEYS.lag]);
 export function makeBackup(s: Store, now = Date.now()): Backup {
   const data: Record<string, string> = {};
-  keysOf(s).filter((k) => k !== KEYS.schema && k !== KEYS.backupAt && k !== KEYS.privateSongs && !k.startsWith(`${PREFIX}-broken:`)).forEach((k) => { const v = readRaw(s, k); if (v != null) data[k] = v; });
+  keysOf(s).filter((k) => !NOT_BACKED_UP.has(k) && !k.startsWith(`${PREFIX}-broken:`)).forEach((k) => { const v = readRaw(s, k); if (v != null) data[k] = v; });
   return { app: 'chicken-piano', schema: SCHEMA, at: now, data };
 }
 export const backupName = (at: number) => `chicken-piano-backup-${new Date(at).toISOString().slice(0, 10)}.json`;
@@ -261,7 +265,6 @@ export function mergeBackup(s: Store, b: Backup, maxPlayers: number, limits: { r
     if (!lists.length) break;
     lists.sort((x: any[], y: any[]) => x[x.length - 1].at - y[y.length - 1].at)[0].pop();
   }
-  // this device's delay check, if it hasn't done its own (same iPad, other app)
-  if (readRaw(s, KEYS.lag) == null && readRaw(from, KEYS.lag) != null) writeJSON(s, KEYS.lag, cleanProgress(readJSON(from, KEYS.lag, {})));
+  // the delay check is never taken from a backup (older backups carry one): it belongs to the device that made it
   return res;
 }

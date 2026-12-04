@@ -44,6 +44,10 @@ const path = require('path');
   check(/Added Lamb bSong\/b to Level 3/.test(text), `added, with markup stripped from the name (${text.slice(0, 120)})`);
   check(/Added songs \(1 of 50\)/.test(text), 'listed under Added songs');
   await page.screenshot({ path: `${out}/upload-added.png` });
+  check(await page.locator('#btnUpPlay').count() === 1, 'a Play it now button shows after adding');
+  await page.click('#btnUpPlay'); await page.waitForTimeout(400);
+  check(await page.evaluate(() => document.querySelector('#play').classList.contains('active') && /^up-/.test(window.__cp.P.song.id)), 'Play it now opens the song');
+  await page.evaluate(() => window.__cp.show('parent')); await page.waitForTimeout(300);
 
   const s = await page.evaluate(() => { const l = window.__cp.SONGS.filter((x) => x.level === 3); const u = l[l.length - 1]; return u && { id: u.id, title: u.title, priv: u.priv }; });
   check(s && /^up-/.test(s.id) && s.title === 'Lamb bSong/b' && s.priv, `last song in level 3 is the upload (${JSON.stringify(s)})`);
@@ -68,6 +72,10 @@ const path = require('path');
   await pick('lamb.mid');
   check(await page.inputValue('#upTitle') === 'lamb', `MIDI file read (name from the file name: ${await page.inputValue('#upTitle')})`);
   await page.click('#btnUpCancel'); await page.waitForTimeout(200);
+  // the same tune again: a warning before adding a second copy
+  await pick('lamb.musicxml');
+  check(/already added/.test(await card()), 'adding the same tune again warns about a second copy');
+  await page.click('#btnUpCancel'); await page.waitForTimeout(200);
   const [chooser] = await Promise.all([page.waitForEvent('filechooser'), page.click('#btnUpPick')]);
   await chooser.setFiles({ name: 'cat.jpg', mimeType: 'image/jpeg', buffer: Buffer.from([255, 216, 255, 224, 0, 16]) });
   await page.waitForTimeout(300);
@@ -75,6 +83,8 @@ const path = require('path');
 
   // 🗑 removes it from the list and the level
   await page.click(`[data-unsong="${s.id.replace(/^up-/, '')}"]`); await page.waitForTimeout(300);
+  check(await page.evaluate(() => document.querySelector('#ask.show.danger') !== null) && /Added songs/.test(await card()), '🗑 asks first (red question), nothing removed yet');
+  await page.click('#askYes'); await page.waitForTimeout(300);
   check(!/Added songs/.test(await card()) && !(await page.evaluate((id) => window.__cp.SONGS.some((x) => x.id === id), s.id)), '🗑 removes the song');
   check(!errs.length, `no page errors ${errs.join(' | ')}`);
   await browser.close();

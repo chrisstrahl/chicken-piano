@@ -52,7 +52,16 @@ const { chromium } = require('playwright');
   check(/Couldn't reach GitHub/.test(card2) && /copy from last time/.test(card2) && /saved; leave empty to keep/.test(card2), 'says it used the copy from last time; token kept');
   check(await page.evaluate(() => !/github_pat_test/.test(document.body.innerHTML)), 'the token is never shown');
   await page.click('#btnPrivForget'); await page.waitForTimeout(300);
+  check(await page.evaluate(() => document.querySelector('#ask.show.danger') !== null && !!localStorage.getItem('chicken-piano-private-songs')), 'Remove asks first');
+  await page.click('#askYes'); await page.waitForTimeout(300);
   check(await page.evaluate(() => !window.__cp.SONGS.find((s) => s.id === 'priv-hook') && !localStorage.getItem('chicken-piano-private-songs')), 'Remove takes the songs and token off the device');
+  // a first load that fails keeps neither the repo nor the token, and says so once
+  await page.fill('#privRepo', 'chrisstrahl/chicken-piano-songs');
+  await page.fill('#privToken', 'github_pat_bad');
+  await page.click('#btnPrivLoad'); await page.waitForTimeout(600);
+  const card3 = await page.locator('#privCard').innerText();
+  check(await page.evaluate(() => !localStorage.getItem('chicken-piano-private-songs')), 'a failed first load saves no repo or token');
+  check((card3.match(/Couldn't reach GitHub/g) || []).length === 1, `the error shows once (${card3.replace(/\s+/g, ' ').slice(0, 200)})`);
   check(!errs.length, `no page errors ${errs.join(' | ')}`);
   await browser.close();
 })();

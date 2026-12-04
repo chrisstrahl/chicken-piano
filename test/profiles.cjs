@@ -58,17 +58,30 @@ const { chromium } = require('playwright');
   r.backToFirst = await coop();
   await page.screenshot({ path: (process.argv[2] || '.') + '/players-home.png' });
 
-  // removing the second kid deletes their progress and leaves player 1
+  // a kid's editor has no bin any more: removing is on the grown-ups' page
   await page.click('#btnWho'); await page.waitForTimeout(300);
   await page.click(`#players [data-edit="${second}"]`); await page.waitForTimeout(300);
-  await page.click('#edDel'); await page.waitForTimeout(300);
+  r.noBin = await page.locator('#editor #edDel').count() === 0;
+  await page.click('#edNo'); await page.waitForTimeout(300);
+  // grown-ups' page: Remove asks in red, keeps their progress 7 days, and Bring back restores them
+  await page.evaluate(() => window.__cp.parent.open('home')); await page.waitForTimeout(300);
+  await page.evaluate((id) => window.__cp.players.save({ songs: { x: 1 } }, id), second);
+  await page.click(`[data-unkid="${second}"]`); await page.waitForTimeout(300);
+  r.redAsk = await page.evaluate(() => document.querySelector('#ask').classList.contains('danger') && document.querySelector('#askYesWord').textContent);
   await page.click('#askYes'); await page.waitForTimeout(300);
   r.left = await page.evaluate(() => window.__cp.players.list().map((p) => p.id).join(','));
+  r.storedKept = await page.evaluate((id) => localStorage.getItem('chicken-piano-v1:' + id) !== null, second);
+  r.restoreShown = await page.locator(`[data-restore="${second}"]`).count() === 1;
+  await page.screenshot({ path: (process.argv[2] || '.') + '/players-removed.png' });
+  await page.click(`[data-restore="${second}"]`); await page.waitForTimeout(300);
+  r.back = await page.evaluate(() => window.__cp.players.list().map((p) => p.id).join(','));
+  // after 7 days a removed player is deleted for good
+  await page.evaluate((id) => { window.__cp.players.remove(id, Date.now() - 8 * 86400000); window.__cp.players.purge(); }, second);
   r.storedGone = await page.evaluate((id) => localStorage.getItem('chicken-piano-v1:' + id) === null, second);
 
   const ok = r.migrated === '🥚 5' && r.firstScreen1 === 'home' && r.letters === false && r.secondName === 'Sunny' && r.secondEggs === '🥚 0'
     && r.secondColor === '#ffe45c' && r.notesWhileTyping === 0 && r.tiles === 'Clucky,Max' && r.firstScreen2 === 'who'
-    && r.backToFirst === '🥚 5' && r.left === 'p1' && r.storedGone && !r.shortTapOpens && r.placeholder === '✏️' && !errors.length;
+    && r.backToFirst === '🥚 5' && r.noBin && r.redAsk === 'Remove' && r.left === 'p1' && r.storedKept && r.restoreShown && r.back === `p1,${second}` && r.storedGone && !r.shortTapOpens && r.placeholder === '✏️' && !errors.length;
   console.log(`${ok ? 'PASS' : 'FAIL'} ${JSON.stringify(r)}${errors.length ? ' errors: ' + errors.join(' | ') : ''}`);
   await browser.close();
   process.exit(ok ? 0 : 1);

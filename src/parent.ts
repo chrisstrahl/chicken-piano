@@ -1,5 +1,6 @@
-// Grown-ups' page: how each kid is doing, side by side. Opened by holding 📊 in the coop for 1.5 s, so little
-// fingers don't land here. More words than the rest of the app, since it's for the grown-ups.
+// Grown-ups' page: how each kid is doing, their settings, and the grown-up tools (timing check, USB keyboard,
+// home-screen tip, songs, backup). Opened by holding 📊 in the coop or 👪 on the home screen for 3 s
+// (grownup.ts), so little fingers don't land here. More words than the rest of the app, since it's for grown-ups.
 // summarize() is plain data (Node tests use it); setupParent() draws it.
 import { RUSH_STAGES, CLUCK_STAGES, TWINKLE_STAGES } from './barnyard.js';
 import { EAR_STAGES } from './ear.js';
@@ -13,6 +14,18 @@ import type { Draft } from './scoreimport.js';
 import type { Upload } from './uploads.js';
 import type { PrivateSource } from './privatesongs.js';
 import { WHATSNEW } from './whatsnew.generated.js';
+import { holdGate } from './grownup.js';
+import { removeAsk } from './lines.js';
+import { KEEP_DAYS, type Removed } from './profiles.js';
+import type { CalResult } from './calibrate.js';
+import type { Ask, NoteSource } from './types';
+
+// the free app that lets an iPad use a USB keyboard (Safari can't): MIDIWeb Browser by 5of12
+export const MIDIWEB_URL = 'https://apps.apple.com/app/id6757226617';
+// a backup older than this gets a reminder on the grown-ups' page
+export const BACKUP_NAG_DAYS = 30;
+// the per-kid switches a grown-up can set for every kid here
+export type KidSetting = 'all' | 'realNames';
 
 type Saved = {
   songs?: Record<string, number>; lessons?: Record<string, boolean>; days?: Record<string, number>;
@@ -53,6 +66,22 @@ export function summarize(p: Saved, levels: Level[], songs: Song[], recordings: 
 
 export interface ParentApp {
   show: (screen: string) => void;
+  ask: Ask;
+  toast: (text: string, ms?: number) => void;
+  // players: take out of the coop (kept KEEP_DAYS), bring back, and the ones waiting
+  removePlayer: (id: string) => boolean;
+  restorePlayer: (id: string) => Player | null;
+  removedPlayers: () => Removed[];
+  // a kid's switch (open all songs, real song names), for any kid
+  kidSetting: (id: string, key: KidSetting, on: boolean) => void;
+  // the timing check (main.ts calibrate) and its saved delays per input
+  calibrate: (done: (r: CalResult) => void) => void;
+  lags: () => Partial<Record<NoteSource, number>>;
+  resetLag: (source?: NoteSource) => void;
+  // USB keyboards: can this browser use one, and which are plugged in
+  midi: () => { supported: boolean; names: string[] };
+  // open a song to play (after adding one)
+  playSong: (id: string) => void;
   players: () => Player[];
   progressOf: (id: string) => Saved;
   recordingsOf: (id: string) => number;
@@ -93,16 +122,12 @@ const $ = <T extends HTMLElement = HTMLElement>(s: string): T => document.queryS
 const bar = (n: number, of: number) => `<span class="pbar"><i style="width:${of ? Math.round((n / of) * 100) : 0}%"></i></span>`;
 
 export function setupParent(app: ParentApp) {
-  // hold 📊 in the coop
-  const b = $('#btnParent');
-  let t: ReturnType<typeof setTimeout> | null = null;
-  const cancel = () => { clearTimeout(t!); b.classList.remove('holding'); };
-  b.addEventListener('pointerdown', (e) => {
-    e.preventDefault();
-    b.classList.add('holding');
-    t = setTimeout(() => { b.classList.remove('holding'); app.show('parent'); }, 1500);
-  });
-  ['pointerup', 'pointerleave', 'pointercancel'].forEach((ev) => b.addEventListener(ev, cancel));
+  // hold 📊 in the coop, or 👪 on the home screen; the back arrow goes back there
+  let from = 'nest';
+  const open = (where: string) => { from = where; app.show('parent'); };
+  holdGate($('#btnParent'), () => open('nest'), app.toast);
+  holdGate($('#btnGrownups'), () => open('home'), app.toast);
+  $('#parentBack').addEventListener('click', () => app.show(from));
 
   /* ---------- backup card: save everything to a file, load one back (merging, never replacing) ---------- */
   const standalone = () => { try { return matchMedia('(display-mode: standalone)').matches || !!(navigator as any).standalone; } catch (e) { return false; } };
@@ -115,6 +140,7 @@ export function setupParent(app: ParentApp) {
       <div class="phead">💾 <b>Backup</b></div>
       <div class="prow"><span>Last backup</span><b>${at ? ago(at) : 'never'}</b></div>
       <div class="prow"><span>Saved on this ${standalone() ? 'home-screen app' : 'browser tab'}</span><b>${kb} KB</b></div>
+      ${!at || Date.now() - at > BACKUP_NAG_DAYS * 86400000 ? `<div class="pwarn">💡 ${at ? `The last backup is over a month old.` : 'No backup yet.'} Save one now: Safari can clear saved progress, and a backup file is the only copy that survives it.</div>` : ''}
       ${full ? '<div class="pwarn">⚠️ This device ran out of room, so the oldest recordings were removed to keep progress safe.</div>' : ''}
       <div class="pbtns"><button class="btn" id="btnBackup">💾 Save backup file</button><button class="btn blue" id="btnRestore">📂 Load backup</button></div>
       ${note ? `<div class="pnote">${escHtml(note)}</div>` : ''}
@@ -192,18 +218,23 @@ export function setupParent(app: ParentApp) {
     const err = await app.privateSongs.connect(repo, token);
     privBusy = false;
     const r = app.privateSongs.result();
-    privNote = err ? `❌ ${esc(err)}` : `✅ ${r.added} song${r.added === 1 ? '' : 's'} ready.`;
+    // a failure is shown once: the card's warning when a source is kept, this note otherwise
+    privNote = err ? (app.privateSongs.source()?.error ? '' : `❌ ${esc(err)}`) : `✅ ${r.added} song${r.added === 1 ? '' : 's'} ready.`;
     render();
   }
   document.addEventListener('click', (e) => {
     const t = (e.target as Element).closest('#btnPrivLoad, #btnPrivForget');
     if (!t) return;
-    if (t.id === 'btnPrivLoad') { if (!privBusy) privLoad(); } else { app.privateSongs.forget(); privNote = 'Private songs removed from this device.'; render(); }
+    if (t.id === 'btnPrivLoad') { if (!privBusy) privLoad(); return; }
+    app.ask('🗑️ 🔐', 'Remove the private songs from this device?', () => { app.privateSongs.forget(); privNote = 'Private songs removed from this device. Load them again any time with the repo and token.'; render(); }, { danger: true, yes: 'Remove', no: 'Keep' });
   });
 
 
   /* ---------- add a song: a score file (MusicXML or MIDI) becomes a song every kid can play ---------- */
-  let draft: Draft | null = null, upNote = '', playing = false;
+  let draft: Draft | null = null, upNote = '', playing = false, justAdded = '';
+  const norm = (t: string) => t.toLowerCase().replace(/[^a-z0-9]+/g, '');
+  // an added song with the same name or the same notes as the draft
+  const twinOf = (s: SongData) => app.uploads.list().find((u) => norm(u.title) === norm(s.title) || u.notes === s.notes);
   const LEVEL_WORDS = ['', 'C D E', 'C to G', 'rests', 'up high', 'down low', '3/4 time', 'eighth notes', 'sharps and flats', 'bass clef', 'everything'];
   // 'F#m' -> 'F sharp minor' (words, not symbols: the iPad's fonts can lack music signs)
   const keyWords = (k: string) => k[0] + (k[1] === '#' ? ' sharp' : k[1] === 'b' ? ' flat' : '') + (k.endsWith('m') ? ' minor' : ' major');
@@ -220,6 +251,7 @@ export function setupParent(app: ParentApp) {
         <div class="prow"><span>Key, time, speed</span><b>${esc(keyWords(s.key))} · ${s.time} · ${s.tempo} a minute</b></div>
         <div class="prow"><span>Left hand</span><b>${draft.hasLh ? 'from the file' : 'the app makes one'}</b></div>
         ${draft.warnings.map((w) => `<div class="pwarn">${esc(w)}</div>`).join('')}
+        ${twinOf(s) ? `<div class="pwarn">⚠️ This looks like <b>${esc(twinOf(s)!.title)}</b>, which is already added. Adding it again makes a second copy.</div>` : ''}
         ${long ? '<div class="pwarn">This is a long piece. Kids usually do best with songs under 100 notes; an easy arrangement of just the tune works best.</div>' : ''}
         <div class="pbtns"><button class="btn" id="btnUpHear">${playing ? '⏹ Stop' : '▶️ Hear the start'}</button><button class="btn green" id="btnUpAdd">➕ Add song</button><button class="btn blue" id="btnUpCancel">✖ Cancel</button></div>
       </div>`;
@@ -228,6 +260,7 @@ export function setupParent(app: ParentApp) {
       <div class="phead">🎼 <b>Add a song</b></div>
       ${body}
       ${upNote ? `<div class="pnote">${upNote}</div>` : ''}
+      ${justAdded ? `<div class="pbtns"><button class="btn green" id="btnUpPlay">▶️ Play it now</button></div>` : ''}
       ${list.length ? `<div class="psec">Added songs <small>(${list.length} of ${app.uploads.max})</small></div>
       <div class="pups">${list.map((u) => `<div class="prow"><span>🎼 ${esc(u.title)} <small>${levelName(u.level)}</small></span><button class="btn small blue" data-unsong="${esc(u.id)}" aria-label="Remove ${esc(u.title)}">🗑</button></div>`).join('')}</div>` : ''}
       ${skipped.length ? `<div class="pwarn">Couldn't load ${skipped.length}: ${skipped.slice(0, 5).map((x) => `<b>${esc(x.id)}</b> (${esc(x.why)})`).join(', ')}</div>` : ''}
@@ -242,7 +275,7 @@ export function setupParent(app: ParentApp) {
     const f = picker2.files && picker2.files[0];
     picker2.value = '';
     if (!f) return;
-    upNote = ''; draft = null;
+    upNote = ''; draft = null; justAdded = '';
     try {
       if (f.size > 8 * 1024 * 1024) throw new Error('That file is too big to be a score (over 8 MB).');
       draft = app.uploads.read(f.name, new Uint8Array(await f.arrayBuffer()));
@@ -257,35 +290,133 @@ export function setupParent(app: ParentApp) {
     draft.song.level = +($('#upLevel') as HTMLSelectElement).value || draft.song.level;
   }
   document.addEventListener('click', (e) => {
-    const t = (e.target as Element).closest('#btnUpPick, #btnUpHear, #btnUpAdd, #btnUpCancel, [data-unsong]') as HTMLElement | null;
+    const t = (e.target as Element).closest('#btnUpPick, #btnUpHear, #btnUpAdd, #btnUpCancel, #btnUpPlay, [data-unsong]') as HTMLElement | null;
     if (!t) return;
     if (t.id === 'btnUpPick') { picker2.click(); return; }
+    if (t.id === 'btnUpPlay') { const id = justAdded; justAdded = ''; upNote = ''; app.playSong(id); return; }
     if (t.dataset.unsong) {
       const u = app.uploads.list().find((x) => x.id === t.dataset.unsong);
-      app.uploads.remove(t.dataset.unsong);
-      upNote = u ? `Removed ${esc(u.title)}.` : '';
+      if (!u) return;
+      app.ask(`🗑️ 🎼 ${esc(u.title)}`, `Remove ${u.title} for every kid?`, () => {
+        app.uploads.remove(u.id);
+        upNote = `Removed ${esc(u.title)}.`; justAdded = '';
+        render();
+      }, { danger: true, yes: 'Remove', no: 'Keep' });
+      return;
     } else if (t.id === 'btnUpHear' && draft) { readDraftFields(); playing = app.uploads.preview(draft.song); }
     else if (t.id === 'btnUpCancel') { stopHearing(); draft = null; upNote = ''; }
     else if (t.id === 'btnUpAdd' && draft) {
       readDraftFields(); stopHearing();
-      if (app.uploads.add(draft.song)) { upNote = `✅ Added ${esc(draft.song.title)} to ${levelName(draft.song.level)}.`; draft = null; }
+      if (app.uploads.add(draft.song)) { upNote = `✅ Added ${esc(draft.song.title)} to ${levelName(draft.song.level)}, open for every kid at the end of that level.`; justAdded = `up-${draft.song.id}`; draft = null; }
       else upNote = `❌ Couldn't save it: this device is full, or there are already ${app.uploads.max} added songs.`;
     }
     render();
   });
-  /* ---------- what's new card: the newest days of CHANGELOG.md, built in by build.mjs ---------- */
+  /* ---------- what's new card: the newest day of CHANGELOG.md open, older ones folded away ---------- */
   function newsCard() {
     if (!WHATSNEW.length) return '';
+    const day = (d: { date: string; items: string[] }) => `<div class="psec">${d.date}</div><ul class="pnews">${d.items.map((i) => `<li>${i}</li>`).join('')}</ul>`;
+    const [first, ...older] = WHATSNEW;
     return `<div class="pcard" id="newsCard">
       <div class="phead">🆕 <b>What's new</b></div>
-      ${WHATSNEW.map((d) => `<div class="psec">${d.date}</div><ul class="pnews">${d.items.map((i) => `<li>${i}</li>`).join('')}</ul>`).join('')}
+      ${day(first)}
+      ${older.length ? `<details class="pmore"><summary>Earlier changes</summary>${older.map(day).join('')}</details>` : ''}
+    </div>`;
+  }
+
+  /* ---------- players: switches per kid, take a kid out of the coop, bring one back ---------- */
+  const sw = (id: string, key: KidSetting, on: boolean, label: string) =>
+    `<div class="prow pswrow"><span>${label}</span><button class="pswitch${on ? ' on' : ''}" data-kid="${esc(id)}" data-kidset="${key}" role="switch" aria-checked="${on}">${on ? 'On' : 'Off'}</button></div>`;
+  function removedCard() {
+    const list = app.removedPlayers();
+    if (!list.length) return '';
+    const full = app.players().length >= app.maxPlayers;
+    return `<div class="pcard" id="removedCard">
+      <div class="phead">♻️ <b>Removed players</b></div>
+      ${list.map((r) => {
+        const left = Math.max(1, Math.ceil(KEEP_DAYS - (Date.now() - r.at) / 86400000));
+        return `<div class="prow"><span>${app.avatar(r)} ${esc(r.name)} <small>deleted for good in ${left} day${left === 1 ? '' : 's'}</small></span><button class="btn small green" data-restore="${esc(r.id)}"${full ? ' disabled' : ''}>↩️ Bring back</button></div>`;
+      }).join('')}
+      ${full ? `<div class="pwarn">The coop is full (${app.maxPlayers} players). Remove someone else first.</div>` : ''}
+      <p class="ptip">A removed player's eggs, recordings and songs are kept for ${KEEP_DAYS} days, then deleted.</p>
+    </div>`;
+  }
+  document.addEventListener('click', (e) => {
+    const t = (e.target as Element).closest('[data-kidset], [data-unkid], [data-restore]') as HTMLElement | null;
+    if (!t || !t.closest('#parentCards')) return;
+    if (t.dataset.kidset) {
+      app.kidSetting(t.dataset.kid!, t.dataset.kidset as KidSetting, !t.classList.contains('on'));
+      return render();
+    }
+    if (t.dataset.restore) {
+      const p = app.restorePlayer(t.dataset.restore);
+      app.toast(p ? `↩️ ${p.name} is back` : '❌ No room in the coop');
+      return render();
+    }
+    const p = app.players().find((x) => x.id === t.dataset.unkid);
+    if (!p) return;
+    app.ask(`🗑️ ${app.avatar(p)} ${esc(p.name)}`, removeAsk(p.name), () => { app.removePlayer(p.id); render(); }, { danger: true, yes: 'Remove', no: 'Keep' });
+  });
+
+  /* ---------- timing check: this device's delay per input ---------- */
+  const INPUTS: [NoteSource, string][] = [['tap', '👆 Screen taps'], ['mic', '🎤 Piano through the microphone'], ['midi', '🎹 USB keyboard']];
+  let calNote = '';
+  const ms = (v: number) => `${v >= 0 ? '+' : ''}${v} ms`;
+  function timingCard() {
+    const lags = app.lags(), any = INPUTS.some(([k]) => lags[k] != null);
+    return `<div class="pcard" id="timingCard">
+      <div class="phead">⏱️ <b>Timing check</b></div>
+      <p class="ptext">Games played in time judge each note against the chicken's beat. If they call notes late that sound right on time, measure this device's delay: tap Start, then play any key right on each of the chicken's 12 pecks.</p>
+      ${INPUTS.map(([k, label]) => `<div class="prow"><span>${label}</span><b>${lags[k] != null ? `${ms(lags[k]!)} <button class="btn small blue" data-unlag="${k}" aria-label="Reset ${label}">Reset</button>` : 'not measured'}</b></div>`).join('')}
+      <div class="pbtns"><button class="btn" id="btnCal">${any ? '🔁 Check again' : '▶️ Start'}</button>${any ? '<button class="btn blue" id="btnUnlagAll">Reset all</button>' : ''}</div>
+      ${calNote ? `<div class="pnote">${calNote}</div>` : ''}
+      <p class="ptip">Use the same input the kids use. Each input keeps its own delay, on this device only (backups don't carry it, since another device has its own speaker and microphone).</p>
+    </div>`;
+  }
+  function calDone(r: CalResult) {
+    const name = (k: NoteSource) => INPUTS.find(([x]) => x === k)![1];
+    calNote = r.ok ? `✅ Saved: ${name(r.source)} ${ms(r.lag)}. Notes are now counted that much earlier for this input.`
+      : r.why === 'cancelled' ? ''
+      : r.why === 'few' ? `❌ Only ${r.count || 0} of the 10 pecks had a key, so nothing was saved. Try again and play on every peck.`
+      : `❌ The keys were too uneven to measure (they spread over ${r.spread} ms), so nothing was saved. Try again, right on each peck.`;
+    app.show('parent'); // back to this page, scrolled to the card
+    requestAnimationFrame(() => document.querySelector('#timingCard')?.scrollIntoView({ block: 'center' }));
+  }
+  document.addEventListener('click', (e) => {
+    const t = (e.target as Element).closest('#btnCal, #btnUnlagAll, [data-unlag]') as HTMLElement | null;
+    if (!t || !t.closest('#parentCards')) return;
+    if (t.id === 'btnCal') { calNote = ''; app.calibrate(calDone); return; }
+    app.resetLag((t.dataset.unlag as NoteSource) || undefined);
+    calNote = 'Reset. Games use no extra delay for it now.';
+    render();
+  });
+
+  /* ---------- USB keyboard and home-screen tips ---------- */
+  function usbCard() {
+    const m = app.midi();
+    return `<div class="pcard" id="usbCard">
+      <div class="phead">🎹 <b>Use a USB keyboard</b></div>
+      <div class="prow"><span>This browser</span><b>${m.supported ? 'can use one ✅' : "can't use one"}</b></div>
+      ${m.supported ? `<div class="prow"><span>Plugged in</span><b>${m.names.length ? esc(m.names.join(', ')) : 'none'}</b></div>` : ''}
+      <p class="ptext">A keyboard with a USB port (on the Casio CT-S200 it's USB TO HOST) sends every note exactly, with no microphone. Plug it into the iPad with a USB cable or adapter, then tap 🎹 at the top.</p>
+      <p class="ptext">Safari on iPad can't talk to USB keyboards. Open the app in the free <a href="${MIDIWEB_URL}" target="_blank" rel="noopener">MIDIWeb Browser</a> app instead and go to chicken-piano.vercel.app there. (The similar-looking "Web MIDI Browser" app is old and may not work.) Chrome or Edge on a computer, Android tablet or Chromebook work as they are.</p>
+      <p class="ptip">Each browser keeps its own progress: move it across with a backup (save in one, load in the other).</p>
+    </div>`;
+  }
+  function homeCard() {
+    return `<div class="pcard" id="homeCard">
+      <div class="phead">📲 <b>Add to Home Screen</b></div>
+      ${standalone() ? '<p class="ptext">✅ You are using the home-screen app.</p>' : `<p class="ptext">In Safari, tap the Share button (the square with an arrow), then <b>Add to Home Screen</b>. The app then opens full screen with no address bar, remembers the microphone better, and Safari is less likely to clear its saved progress.</p>`}
+      <p class="ptip">The home-screen app and the Safari tab keep separate progress. To move it, save a backup in one and load it in the other.</p>
     </div>`;
   }
 
   function render() {
+    const many = app.players().length > 1;
     $('#parentCards').innerHTML = app.players().map((pl) => {
       const s = summarize(app.progressOf(pl.id), app.levels, app.songs, app.recordingsOf(pl.id));
-      return `<div class="pcard">
+      const pr = app.progressOf(pl.id) as Saved & { all?: boolean; realNames?: boolean };
+      return `<div class="pcard kid">
         <div class="phead">${app.avatar(pl)}<b>${esc(pl.name)}</b></div>
         <div class="prow"><span>🔥 Streak</span><b>${s.streak} day${s.streak === 1 ? '' : 's'}</b></div>
         <div class="prow"><span>📅 Practiced</span><b>${s.practiced} of the last 28 days</b></div>
@@ -299,8 +430,12 @@ export function setupParent(app: ParentApp) {
         <div class="prow"><span>🎙️ Recordings</span><b>${s.recordings}</b></div>
         <div class="psec">Notes missed most <small>(songs and Fresh Tunes)</small></div>
         <div class="pmiss">${s.missed.length ? s.missed.map(([n, c]) => `<span><b>${esc(n)}</b> ${Number(c) || 0}×</span>`).join('') : '<i>Nothing yet</i>'}</div>
+        <div class="psec">Settings</div>
+        ${sw(pl.id, 'all', !!pr.all, '🔓 Every level and song open')}
+        ${sw(pl.id, 'realNames', !!pr.realNames, '🏷️ Real song names')}
+        ${many ? `<div class="pbtns"><button class="btn small red" data-unkid="${esc(pl.id)}">🗑️ Remove player</button></div>` : ''}
       </div>`;
-    }).join('') + uploadCard() + backupCard() + privateCard() + newsCard();
+    }).join('') + removedCard() + timingCard() + usbCard() + homeCard() + uploadCard() + backupCard() + privateCard() + newsCard();
   }
-  return { screens: { parent: () => { note = ''; privNote = ''; upNote = ''; render(); } }, loadBackup, privLoad };
+  return { screens: { parent: () => { note = ''; privNote = ''; upNote = ''; render(); } }, loadBackup, privLoad, open };
 }

@@ -1,12 +1,14 @@
 import { SONGS, LEVELS, PRAISE, COLORS, BEATS, letterOf, nameOf, isBlack, parse, songById, songsForLevel, setUserSongs, userSongs, setPrivateSongs } from './music.js';
-import { coop, openSongsAsk, letsPlay, oopsFind, songDone, lessonDone, noteWords, whoPlays, pickChicken, hello, removeAsk, dayEgg, NAMES_REAL, NAMES_CHICKEN, dayTalk, SPEED_WORDS, BEAT_START, ECHO_START, ECHO_AGAIN, RHYTHM_TURN, RHYTHM_AGAIN, RHYTHM_GOOD, RHYTHM_OK, RHYTHM_HOLD, RHYTHM_SHH, LEARN_CATS, EAR_HINT, NEW_SONGS, SPOT_START, SPOT_FASTER, SPOT_AGAIN, SPOT_FIXED } from './lines.js';
+import { coop, openSongsAsk, letsPlay, oopsFind, songDone, lessonDone, noteWords, whoPlays, pickChicken, hello, removeAsk, dayEgg, NAMES_REAL, NAMES_CHICKEN, dayTalk, SPEED_WORDS, BEAT_START, ECHO_START, ECHO_AGAIN, RHYTHM_TURN, RHYTHM_AGAIN, RHYTHM_GOOD, RHYTHM_OK, RHYTHM_HOLD, RHYTHM_SHH, LEARN_CATS, EAR_HINT, NEW_SONGS, SPOT_START, SPOT_FASTER, SPOT_AGAIN, SPOT_FIXED, UNDO_BACK } from './lines.js';
 import { setRealNames, realNames, songName, otherName, spokenName } from './names.js';
 import { startAudio, playNote, noteDown, noteUp, playSequence, cluck, peck, bawk, silly, say, stopTalking, preloadVoice, startBeat } from './audio.js';
 import { isTalking } from './audio.js';
 import { EARS_ON, EARS_OFF, EARS_TAP, EARS_BLOCKED, EARS_NONE, EARS_QUIET, KB_PLUG, KB_NO, KB_UNPLUGGED, WELCOME, ADD_HOLD } from './lines.js';
 import { BeatJudge, phrases, SPEEDS, barBeats, peckEvery, timeline } from './beat.js';
-import { struckAt, markTap, setLag, reloadLags } from './timing.js';
-import { browserStore } from './storage.js';
+import { struckAt, markTap, setLag, reloadLags, lagOf, clearLag } from './timing.js';
+import { calibration, CAL_N, type CalResult } from './calibrate.js';
+import { holdGate } from './grownup.js';
+import { browserStore, readJSON, KEYS } from './storage.js';
 import { esc, replay } from './dom.js';
 import { readSource, writeSource, forgetSource, download, cleanSong, repoName, DEFAULT_PATH } from './privatesongs.js';
 import { listUploads, addUpload, removeUpload, uploadId, MAX_UPLOADS } from './uploads.js';
@@ -26,7 +28,7 @@ import { setupJam } from './jam.js';
 import { setupQuizzes } from './quizgames.js';
 import { setupFreshTunes } from './freshtunes.js';
 import { setupParent } from './parent.js';
-import { setupWrite } from './write.js';
+import { setupWrite, deleteDraft } from './write.js';
 import { listMySongs, deletePlayerSongs, MAX_MYSONGS } from './mysongs.js';
 import { players, playerId, AVATARS, MAX_PLAYERS, avatarOf } from './profiles.js';
 import { deletePlayerRecordings, listRecordings, makeRecorder, toTokens, guessTempo, MAX_SAVED } from './recorder.js';
@@ -35,7 +37,7 @@ import { startOffline } from './offline.js';
 import { addWin, streak, todayWins, calendar, dayKey, DAILY_GOAL } from './streaks.js';
 import type { Days } from './streaks.ts';
 import type { Drawn, StaffOpts } from './staff.ts';
-import type { Note, Pitch, Song, SongData, Level, LessonStep, NoteSource } from './types.ts';
+import type { Note, Pitch, Song, SongData, Level, LessonStep, NoteSource, AskOpts } from './types.ts';
 
 type Hands = 'rh' | 'lh' | 'both';
 type Part = 'rh' | 'lh';
@@ -498,7 +500,6 @@ function openEditor(id: string | null) {
   ED.id = p ? p.id : null;
   ED.avatar = p ? p.avatar : (AVATARS.find((a) => !used.includes(a.id)) || AVATARS[0]).id;
   $<HTMLInputElement>('#edName').value = p && p.name !== avatarOf(p).name ? p.name : '';
-  $('#edDel').style.display = p && players.list().length > 1 ? '' : 'none';
   paintEditor();
   $('#editor').classList.add('show');
   say(pickChicken);
@@ -524,15 +525,7 @@ $('#edYes').addEventListener('click', () => {
   if (ED.id === players.current().id) lookLikePlayer();
   renderWho();
 });
-$('#edDel').addEventListener('click', () => {
-  const p = players.list().find((x) => x.id === ED.id)!;
-  closeEditor();
-  ask(`🗑️ ${avatarChicken(p.avatar, 'mini')} ${esc(p.name)}`, removeAsk(p.name), () => {
-    players.remove(p.id);
-    usePlayer(players.current().id);
-    renderWho();
-  });
-});
+// Taking a player out of the coop is on the grown-ups' page (parent.ts), not here where any kid can reach it.
 
 // Fade the bottom of a scrolling list while there's more below.
 function moreHint(el: HTMLElement) {
@@ -582,24 +575,13 @@ $('#mapNodes').addEventListener('click', (e) => {
   levelN = +b.dataset.level!;
   show('level');
 });
-// Grown-ups: hold the key for 2 seconds to open (or close) every level.
-{
-  const k = $('#btnKey');
-  let t: ReturnType<typeof setTimeout> | null = null;
-  const cancel = () => { clearTimeout(t!); k.classList.remove('holding'); };
-  k.addEventListener('pointerdown', (e) => {
-    e.preventDefault();
-    k.classList.add('holding');
-    t = setTimeout(() => {
-      k.classList.remove('holding');
-      progress.all = !progress.all;
-      save();
-      toast(progress.all ? '🔓 All songs are open (grown-up mode)' : '🔒 Songs open as lessons are done again');
-      renderMap();
-    }, 2000);
-  });
-  ['pointerup', 'pointerleave', 'pointercancel'].forEach((ev) => k.addEventListener(ev, cancel));
-}
+// Grown-ups: hold the key for 3 seconds to open (or close) every level (also a switch on the grown-ups' page).
+holdGate($('#btnKey'), () => {
+  progress.all = !progress.all;
+  save();
+  toast(progress.all ? '🔓 All songs are open (grown-up mode)' : '🔒 Songs open as lessons are done again');
+  renderMap();
+}, toast);
 
 /* ---------- ONE LEVEL: 4 lessons, 5 songs ---------- */
 const eggRow = (n: number) => [0, 1, 2].map((i) => `<span class="${i < n ? '' : 'no'}">🥚</span>`).join('');
@@ -1442,9 +1424,11 @@ $('#btnLessonHint').addEventListener('click', () => lessonHelp(false));
 
 /* ---------- record and share ---------- */
 // Recordings are kept per player; a removed player's recordings go with them
-const recs = setupRecordings({ show, toast, ask: (...a) => ask(...a), bubble, bigLetter, player: playerId });
+const recs = setupRecordings({ show, toast, ask: (...a) => ask(...a), undo: (f) => offerUndo(f), bubble, bigLetter, player: playerId });
 players.onRemove(deletePlayerRecordings);
 players.onRemove(deletePlayerSongs);
+players.onRemove(deleteDraft);
+players.purge(); // players removed over a week ago are deleted for good now
 recs.button($('#playRec'), () => ({ title: songName(P.song), emoji: P.song.emoji, song: P.song.id }));
 recs.button($('#freeRec'), () => ({ title: 'My song', emoji: '🎹', song: null }));
 
@@ -1500,7 +1484,10 @@ const privateSongs = {
     const r = /^https:\/\//.test(repo.trim()) && !/github\.com\//.test(repo) ? repo.trim() : repoName(repo);
     if (!r) return 'That doesn\'t look like a GitHub repo. Use owner/name, like chrisstrahl/chicken-piano-songs.';
     writeSource(store, { repo: r, path: old?.path || DEFAULT_PATH, token: token.trim() || old?.token || '', at: old?.repo === r ? old.at : 0, songs: old?.repo === r ? old.songs : [], error: '' });
-    return refreshPrivateSongs();
+    const err = await refreshPrivateSongs();
+    // a repo or token that didn't work isn't kept: the one from before stays (or none)
+    if (err) { if (old) writeSource(store, old); else forgetSource(store); }
+    return err;
   },
   forget() { forgetSource(browserStore()); usePrivateSongs([]); },
 };
@@ -1539,14 +1526,32 @@ const uploads = {
 };
 
 const write = setupWrite({
-  show, bubble, bigLetter, act, ask: (...a) => ask(...a), toast, player: () => players.current(),
-  setInput: (f) => { onNote = f; }, noteIn, keyUp, changed: loadMySongs,
+  show, bubble, bigLetter, act, ask: (...a) => ask(...a), undo: (f) => offerUndo(f), toast, player: () => players.current(),
+  setInput: (f) => { onNote = f; }, noteIn, keyUp, changed: () => { loadMySongs(); if (current === 'songs') renderSongs(); },
 });
 document.addEventListener('click', (e) => { if ((e.target as Element).closest('[data-write]')) write.open(); });
 
 /* ---------- grown-ups' page (src/parent.ts) ---------- */
 const parent = setupParent({
-  show, players: () => players.list(), levels: LEVELS, songs: SONGS,
+  show, ask: (...a) => ask(...a), toast, players: () => players.list(), levels: LEVELS, songs: SONGS,
+  removePlayer(id) {
+    if (!players.remove(id)) return false;
+    usePlayer(players.current().id);
+    return true;
+  },
+  restorePlayer: (id) => players.restore(id),
+  removedPlayers: () => players.removedList(),
+  kidSetting(id, key, on) {
+    if (id === playerId()) { progress[key] = on; save(); if (key === 'realNames') setNamesBtn(); return; }
+    const p = players.progress(id);
+    p[key] = on;
+    players.save(p, id);
+  },
+  calibrate,
+  lags: () => readJSON<Partial<Record<NoteSource, number>>>(browserStore(), KEYS.lag, {}),
+  resetLag: (source) => clearLag(source),
+  midi: () => ({ supported: midiSupported(), names: midiNames.slice() }),
+  playSong: (id) => { if (songById(id)) openSong(id, 'songs'); },
   progressOf: (id) => (id === playerId() ? progress : players.progress(id)),
   recordingsOf: (id) => listRecordings(id).length,
   avatar: (p) => `<span class="av">${avatarChicken(p.avatar)}</span>`,
@@ -1571,14 +1576,34 @@ recs.button($('#jamRec'), () => ({ title: 'Black-key Jam', emoji: '⚫', song: n
 document.querySelectorAll<HTMLElement>('#learn [data-cat]').forEach((b) => b.addEventListener('click', () => say(LEARN_CATS[+b.dataset.cat!])));
 
 /* ---------- yes / no question ---------- */
-function ask(html: string, words: string, onYes: () => void) {
+// danger: the yes answer throws something away. The box turns red, yes becomes a red 🗑️ with words under it,
+// and the safe answer is the green one where yes usually sits (kids who can't read press the green button).
+function ask(html: string, words: string, onYes: () => void, opts: AskOpts = {}) {
   $('#askText').innerHTML = html;
+  $('#ask').classList.toggle('danger', !!opts.danger);
+  $('#askYes').textContent = opts.danger ? '🗑️' : '✔️';
+  $('#askNo').textContent = opts.danger ? '✋' : '✖️';
+  $('#askYesWord').textContent = opts.yes || (opts.danger ? 'Throw away' : 'Yes');
+  $('#askNoWord').textContent = opts.no || (opts.danger ? 'Keep it' : 'No');
+  $('#askYes').setAttribute('aria-label', $('#askYesWord').textContent!);
+  $('#askNo').setAttribute('aria-label', $('#askNoWord').textContent!);
   $('#ask').classList.add('show');
   say(words);
   const close = () => { $('#ask').classList.remove('show'); stopTalking(); };
   $('#askYes').onclick = () => { close(); onYes(); };
   $('#askNo').onclick = close;
 }
+
+/* ---------- undo: after something was thrown away, a button brings it back for a few seconds ---------- */
+let undoTimer: ReturnType<typeof setTimeout> | null = null;
+function offerUndo(restore: () => void, ms = 10000) {
+  const box = $('#undo');
+  clearTimeout(undoTimer!);
+  box.classList.add('show');
+  $('#undoBtn').onclick = () => { hideUndo(); restore(); cluck(2); say(UNDO_BACK); };
+  undoTimer = setTimeout(hideUndo, ms);
+}
+function hideUndo() { clearTimeout(undoTimer!); $('#undo').classList.remove('show'); }
 
 /* ---------- CELEBRATION ---------- */
 // eggs won (a lesson gives 1, a song up to 3); chick: a level was just finished
@@ -2282,70 +2307,60 @@ const FREE_W = 560; // room for 8 notes, so the staff stays the same size as it 
 const FREE_BPM = 90;
 let freeBeat: ReturnType<typeof startBeat> | null = null;
 function stopFreeBeat() { if (freeBeat) freeBeat.stop(); freeBeat = null; $('#btnFreeBeat').classList.remove('on'); }
-// Grown-ups: hold 🥁 for 2 s for the tap-along check (calibrate below).
-let freeBeatHeld = false;
-{
-  const b = $('#btnFreeBeat');
-  let t: ReturnType<typeof setTimeout> | null = null;
-  b.addEventListener('pointerdown', () => { freeBeatHeld = false; t = setTimeout(() => { freeBeatHeld = true; calibrate(); }, 2000); });
-  ['pointerup', 'pointerleave', 'pointercancel'].forEach((ev) => b.addEventListener(ev, () => clearTimeout(t!)));
-}
 $('#btnFreeBeat').addEventListener('click', () => {
-  if (freeBeatHeld) return;
   if (freeBeat) return stopFreeBeat();
   $('#btnFreeBeat').classList.add('on');
   freeBeat = startBeat({ bpm: FREE_BPM, onBeat: () => act($('#freeChicken'), 'peck', 250) });
 });
-// Tap-along check: the chicken pecks 12 beats and a grown-up plays any key on each one, with the input the
-// kids use (screen, microphone or USB keyboard). The usual gap between peck and key is this device's delay
-// for that input (speaker, mic, keyboard app), and every game played in time takes it off from then on.
-const CAL_N = 12, CAL_BPM = 80;
-function calibrate() {
+// Tap-along check (grown-ups' page, parent.ts): the chicken pecks 12 beats and a grown-up plays any key on each
+// one, with the input the kids use (screen, microphone or USB keyboard). The usual gap between peck and key is
+// this device's delay for that input (speaker, mic, keyboard app), and every game played in time takes it off
+// from then on. Too few keys, or keys all over the place, are refused rather than saved (src/calibrate.ts).
+const CAL_BPM = 80;
+function calibrate(done: (r: CalResult) => void) {
   stopFreeBeat();
   startAudio();
   const g = gen;
   const ov = document.createElement('div');
   ov.className = 'calib';
-  ov.style.cssText = 'position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2vh;background:rgba(255,248,225,.96);font-size:min(8vw,8vh);touch-action:none;user-select:none';
-  ov.innerHTML = `<div class="chicken" style="font-size:2.4em">🐔</div><div>🥁 👆 🎹 🎤</div><div class="dots" style="letter-spacing:.15em;font-size:.6em">${'○'.repeat(CAL_N)}</div>`;
+  ov.innerHTML = `<div class="chicken">🐔</div>
+    <h3>Timing check</h3>
+    <p>Play any key right on each peck of the chicken, 12 times.<br>Use what the kids use: the screen, the piano (with the ears on) or the USB keyboard.</p>
+    <div class="dots">${'○'.repeat(CAL_N)}</div>
+    <button class="btn red" id="calCancel">✖ Cancel</button>`;
   document.body.appendChild(ov);
   const hen = ov.querySelector('.chicken'), dots = ov.querySelector<HTMLElement>('.dots')!;
   const hits: { t: number; source: NoteSource }[] = [];
   const prev = { onNote, onRelease };
   onNote = (_m, source) => hits.push({ t: struckAt(source, true), source });
   onRelease = null;
-  ov.addEventListener('pointerdown', (e) => { e.preventDefault(); hits.push({ t: e.timeStamp, source: 'tap' }); });
+  ov.addEventListener('pointerdown', (e) => {
+    if ((e.target as Element).closest('#calCancel')) return;
+    e.preventDefault();
+    hits.push({ t: e.timeStamp, source: 'tap' });
+  });
   const beat = startBeat({
     bpm: CAL_BPM,
     accent: (k) => k % 4 === 0,
     onBeat: (k) => {
       act(hen, 'peck', 250);
       dots.textContent = '●'.repeat(Math.min(k + 1, CAL_N)) + '○'.repeat(Math.max(0, CAL_N - k - 1));
-      if (k === CAL_N) finish();
+      if (k === CAL_N) finish(false);
     },
   });
-  function finish() {
+  let over = false;
+  function finish(cancelled: boolean) {
+    if (over) return;
+    over = true;
     beat.stop();
     ov.remove();
     if (g === gen) { onNote = prev.onNote; onRelease = prev.onRelease; }
+    if (cancelled) return done({ ok: false, why: 'cancelled' });
     const r = calibration(hits, beat.t0, beat.gap);
-    if (!r) { toast('🤷 🥁 👆 🔁', 5000); return; }
-    setLag(r.source, r.lag);
-    toast(`✅ ${{ tap: '👆', mic: '🎤', midi: '🎹' }[r.source]} ${r.lag >= 0 ? '+' : ''}${r.lag} ms`, 6000);
+    if (r.ok) setLag(r.source, r.lag);
+    done(r);
   }
-}
-// The usual (median) gap between peck and key, for the input used most; the first two pecks are for listening.
-function calibration(hits: { t: number; source: NoteSource }[], t0: number, gap: number): { source: NoteSource; lag: number } | null {
-  const by: Partial<Record<NoteSource, number[]>> = {};
-  hits.forEach((h) => {
-    const k = Math.round((h.t - t0) / gap);
-    const d = h.t - (t0 + k * gap);
-    if (k >= 2 && k < CAL_N && Math.abs(d) < gap * 0.4) (by[h.source] = by[h.source] || []).push(d);
-  });
-  const best = (Object.entries(by) as [NoteSource, number[]][]).sort((a, b) => b[1].length - a[1].length)[0];
-  if (!best || best[1].length < 5) return null;
-  const xs = best[1].sort((a, b) => a - b);
-  return { source: best[0], lag: Math.round(xs[Math.floor(xs.length / 2)]) };
+  ov.querySelector('#calCancel')!.addEventListener('click', () => finish(true));
 }
 function openFree() {
   leaveHooks.push(stopFreeBeat, () => { micEnd = null; clearInterval(F.iv); F.rec.stop(); });

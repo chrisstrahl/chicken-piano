@@ -162,3 +162,7 @@ export interface Player { id: string; avatar: string; name: string }
 
 // Ear game nests (ear.js): the keys the chicken may play (MIDI numbers) and how many it plays at once
 export interface EarStage { id: string; emoji: string; pool: number[]; len: number }
+
+// the yes/no question box (main.ts ask()); danger: yes throws something away
+export interface AskOpts { danger?: boolean; yes?: string; no?: string }
+export type Ask = (html: string, words: string, onYes: () => void, opts?: AskOpts) => void;

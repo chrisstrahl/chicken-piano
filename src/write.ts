@@ -7,8 +7,9 @@ import { drawStaff, focusNote } from './staff.js';
 import { makeKeyboard } from './keyboard.js';
 import { listMySongs, saveMySong, deleteMySong, MAX_NOTES } from './mysongs.js';
 import type { MySong } from './mysongs.ts';
-import { WRITE_START, WRITE_SAVED, WRITE_EMPTY, WRITE_FULL, throwAwayAsk } from './lines.js';
-import type { NoteSource } from './types';
+import { WRITE_START, WRITE_SAVED, WRITE_EMPTY, WRITE_FULL, WRITE_DRAFT, throwAwayAsk } from './lines.js';
+import type { NoteSource, Ask } from './types';
+import { KEYS, readJSON, writeJSON, browserStore, type Store } from './storage.js';
 import { esc } from './dom.js';
 
 const $ = <T extends HTMLElement = HTMLElement>(s: string): T => document.querySelector<T>(s)!;
@@ -22,7 +23,9 @@ export interface WriteApp {
   bubble: (el: HTMLElement, html: string) => void;
   bigLetter: (m: number) => string;
   act: (chicken: Element | null, cls: string, ms?: number) => void;
-  ask: (icon: string, question: string, onYes: () => void) => void;
+  ask: Ask;
+  // after a throw-away: offer to bring it back
+  undo: (restore: () => void) => void;
   toast: (text: string) => void;
   player: () => { id: string; name: string };
   setInput: (onNote: (m: number, source: NoteSource) => void) => void;
@@ -32,6 +35,20 @@ export interface WriteApp {
   changed: () => void;
 }
 
+// The song being written is kept per kid as it changes, so the back arrow (or a closed app) never loses it.
+// id: the saved song it is a change of, or null for a new one. Saving or throwing away clears it.
+export type WriteDraft = { id: string | null; emoji: string; title: string; tokens: string[]; at: number };
+export const readDraft = (pid: string, s: Store = browserStore()): WriteDraft | null => {
+  const d = readJSON<Record<string, WriteDraft>>(s, KEYS.writeDraft, {})[pid];
+  return d && Array.isArray(d.tokens) ? d : null;
+};
+export function writeDraft(pid: string, d: WriteDraft | null, s: Store = browserStore()) {
+  const all = readJSON<Record<string, WriteDraft>>(s, KEYS.writeDraft, {});
+  if (d) all[pid] = d; else if (pid in all) delete all[pid]; else return;
+  writeJSON(s, KEYS.writeDraft, all);
+}
+export const deleteDraft = (pid: string) => writeDraft(pid, null);
+
 export function setupWrite(app: WriteApp) {
   const onRelease = ((m: number) => app.keyUp(m)) as unknown as () => void;
   const kb = makeKeyboard($('#writeKb'), (m: number) => app.noteIn(m, 'tap'), onRelease);
@@ -39,24 +56,41 @@ export function setupWrite(app: WriteApp) {
   const chicken = () => document.querySelector('#writeChicken');
   const W = { id: null as string | null, emoji: PICTURES[0], title: '', tokens: [] as string[], len: 'q', stop: null as null | (() => void) };
 
+  let fromDraft = false;
   function open(id: string | null = null) {
     const s = id ? listMySongs(app.player().id).find((x) => x.id === id) : null;
-    W.id = s ? s.id : null;
-    W.emoji = s ? s.emoji : PICTURES[Math.floor(Math.random() * PICTURES.length)];
-    W.title = s ? s.title : '';
-    W.tokens = s ? s.notes.split(' ') : [];
+    const d = readDraft(app.player().id);
+    // an unsaved song (or unsaved changes to this song) from last time comes back
+    fromDraft = !!d && d.tokens.length > 0 && d.id === (s ? s.id : null);
+    if (fromDraft) { W.id = d!.id; W.emoji = d!.emoji; W.title = d!.title; W.tokens = d!.tokens.slice(); }
+    else {
+      W.id = s ? s.id : null;
+      W.emoji = s ? s.emoji : PICTURES[Math.floor(Math.random() * PICTURES.length)];
+      W.title = s ? s.title : '';
+      W.tokens = s ? s.notes.split(' ') : [];
+    }
     app.show('write');
   }
+  // keep the song as it is now (called after every change)
+  function keep() {
+    const pid = app.player().id;
+    if (!W.tokens.length && !W.id) writeDraft(pid, null);
+    else writeDraft(pid, { id: W.id, emoji: W.emoji, title: W.title, tokens: W.tokens.slice(), at: Date.now() });
+    paintDel();
+  }
+  // the bin: for a saved song, or an unsaved one with notes in it
+  const paintDel = () => { $('#writeDel').style.display = W.id || W.tokens.length ? '' : 'none'; };
   function render() {
     stopPlay();
     W.len = 'q';
     paintLen();
     $('#writePic').textContent = W.emoji;
-    $('#writeDel').style.display = W.id ? '' : 'none';
+    paintDel();
     app.setInput(input);
     draw();
-    app.bubble($('#writeBubble'), '♩ 🎹 ✏️');
-    if (!W.tokens.length) say(WRITE_START);
+    app.bubble($('#writeBubble'), fromDraft ? `✏️ ${esc(W.emoji)} 🎵` : '♩ 🎹 ✏️');
+    if (fromDraft) say(WRITE_DRAFT); else if (!W.tokens.length) say(WRITE_START);
+    fromDraft = false;
   }
   function paintLen() {
     document.querySelectorAll<HTMLElement>('#write [data-len]').forEach((b) => b.classList.toggle('on', b.dataset.len === W.len));
@@ -73,6 +107,7 @@ export function setupWrite(app: WriteApp) {
     if (W.tokens.length >= MAX_NOTES) { say(WRITE_FULL); return false; }
     W.tokens.push(token);
     draw();
+    keep();
     return true;
   }
   function input(m: number) {
@@ -97,7 +132,8 @@ export function setupWrite(app: WriteApp) {
     };
     if (!saveMySong(pl.id, song)) { app.toast('✏️ 📦 ❌'); return; }
     W.id = song.id; W.title = song.title;
-    $('#writeDel').style.display = '';
+    writeDraft(pl.id, null);
+    paintDel();
     app.changed();
     cluck(2);
     app.act(chicken(), 'happy', 900);
@@ -107,12 +143,27 @@ export function setupWrite(app: WriteApp) {
 
   document.querySelectorAll<HTMLElement>('#write [data-len]').forEach((b) => b.addEventListener('click', () => { W.len = b.dataset.len!; paintLen(); cluck(1); }));
   $('#writeRest').addEventListener('click', () => { if (!W.stop && add(`R:${W.len}`)) app.bubble($('#writeBubble'), '✏️ 🤫'); });
-  $('#writeUndo').addEventListener('click', () => { if (W.stop || !W.tokens.length) return; W.tokens.pop(); draw(); app.bubble($('#writeBubble'), '⌫'); });
-  $('#writePic').addEventListener('click', () => { W.emoji = PICTURES[(PICTURES.indexOf(W.emoji) + 1) % PICTURES.length]; $('#writePic').textContent = W.emoji; });
+  $('#writeUndo').addEventListener('click', () => { if (W.stop || !W.tokens.length) return; W.tokens.pop(); draw(); keep(); app.bubble($('#writeBubble'), '⌫'); });
+  $('#writePic').addEventListener('click', () => { W.emoji = PICTURES[(PICTURES.indexOf(W.emoji) + 1) % PICTURES.length]; $('#writePic').textContent = W.emoji; if (W.tokens.length || W.id) keep(); });
   $('#writeSave').addEventListener('click', save);
+  // Throws away the song (saved, or still being written). The undo button brings back both.
   $('#writeDel').addEventListener('click', () => {
-    if (!W.id) return;
-    app.ask('🗑️', throwAwayAsk, () => { deleteMySong(app.player().id, W.id!); app.changed(); W.id = null; W.tokens = []; app.show('songs'); });
+    if (!W.id && !W.tokens.length) return;
+    stopPlay();
+    const pid = app.player().id;
+    const saved = W.id ? listMySongs(pid).find((x) => x.id === W.id) || null : null;
+    const draft: WriteDraft = { id: W.id, emoji: W.emoji, title: W.title, tokens: W.tokens.slice(), at: Date.now() };
+    app.ask(`🗑️ ${esc(W.emoji)}`, throwAwayAsk, () => {
+      if (saved) { deleteMySong(pid, saved.id); app.changed(); }
+      writeDraft(pid, null);
+      W.id = null; W.tokens = [];
+      app.show(saved ? 'songs' : 'learn');
+      app.undo(() => {
+        if (saved) { saveMySong(pid, saved); app.changed(); }
+        // unsaved notes come back as the draft (a saved song's draft only if it had changes)
+        if (!saved || draft.tokens.join(' ') !== saved.notes) writeDraft(pid, { ...draft, id: saved ? saved.id : null });
+      });
+    }, { danger: true });
   });
   $('#writePlay').addEventListener('click', () => {
     if (W.stop) return stopPlay();
