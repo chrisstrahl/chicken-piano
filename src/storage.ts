@@ -8,6 +8,7 @@
 //   chicken-piano-rec-trimmed      { [player id]: recordings dropped for room }  (recorder.ts; grown-ups' page)
 //   chicken-piano-uploads-v1      songs a grown-up uploaded from score files: (SongData & { at })[] (uploads.ts); every kid sees them
 //   chicken-piano-private-songs    private song source: repo, token, downloaded songs (privatesongs.ts); not backed up
+//   chicken-piano-names           { real: boolean }: traditional (real) or chicken song names and words, for the whole app
 //   chicken-piano-schema           which layout the keys above are in (SCHEMA); migrate() brings old ones up to date
 //   chicken-piano-backup-at        when a grown-up last saved a backup file
 //   chicken-piano-broken:<key>     a value that couldn't be read, kept instead of being overwritten
@@ -35,10 +36,11 @@ export const KEYS = {
   uploads: 'chicken-piano-uploads-v1',
   writeDraft: 'chicken-piano-writedraft-v1',
   recTrimmed: 'chicken-piano-rec-trimmed',
+  names: 'chicken-piano-names',
 } as const;
 export const progressKey = (id: string) => `${KEYS.oldProgress}:${id}`;
 const brokenKey = (k: string) => `${PREFIX}-broken:${k}`;
-export const SCHEMA = 2;
+export const SCHEMA = 3;
 
 /* ---------- the browser's storage, or a stand-in ---------- */
 export function memoryStore(): Store {
@@ -125,6 +127,21 @@ const MIGRATIONS: Record<number, (s: Store) => void> = {
     }
     keysOf(s).filter((k) => k.startsWith(KEYS.oldProgress + ':') && !ids.has(k.slice(KEYS.oldProgress.length + 1))).forEach((k) => remove(s, k));
     if (readRaw(s, progressKey('p1')) != null || !ids.has('p1')) remove(s, KEYS.oldProgress);
+  },
+  // 3: song names. "Real song names" used to be a switch per kid (progress.realNames); now it is one choice for
+  // the whole app. If any kid had it on, the app starts with traditional names. The old switches are dropped.
+  3: (s) => {
+    const pl = readJSON<Players | null>(s, KEYS.players, null);
+    const ids = pl && Array.isArray(pl.list) ? pl.list.map((p) => p.id) : [];
+    let real = false;
+    for (const id of ids) {
+      const prog = readJSON<Record<string, unknown> | null>(s, progressKey(id), null);
+      if (!prog || !('realNames' in prog)) continue;
+      if (prog.realNames === true) real = true;
+      delete prog.realNames;
+      writeJSON(s, progressKey(id), prog);
+    }
+    if (readRaw(s, KEYS.names) == null && real) writeJSON(s, KEYS.names, { real: true });
   },
 };
 
@@ -271,6 +288,9 @@ export function mergeBackup(s: Store, b: Backup, maxPlayers: number, limits: { r
     if (!lists.length) break;
     lists.sort((x: any[], y: any[]) => x[x.length - 1].at - y[y.length - 1].at)[0].pop();
   }
+  // the song-names choice belongs to this device; a fresh one (never chosen here) takes the backup's
+  const namesThere = readJSON<{ real?: unknown } | null>(from, KEYS.names, null);
+  if (readRaw(s, KEYS.names) == null && namesThere && typeof namesThere.real === 'boolean') writeJSON(s, KEYS.names, { real: namesThere.real });
   // the delay check is never taken from a backup (older backups carry one): it belongs to the device that made it
   return res;
 }

@@ -221,5 +221,35 @@ check(parseBackup(J({ app: 'chicken-piano', schema: SCHEMA + 1, at: 1, data: {} 
   }
 }
 
+// song names: the old per-kid "real song names" switch becomes one choice for the whole app (schema 3)
+{
+  const s = memoryStore();
+  s.setItem(KEYS.schema, '2');
+  s.setItem(KEYS.players, J({ current: 'p1', list: [{ id: 'p1', avatar: 'clucky', name: 'Max' }, { id: 'p2', avatar: 'sunny', name: 'Ada' }] }));
+  s.setItem(progressKey('p1'), J({ songs: { eggs: 2 }, realNames: false }));
+  s.setItem(progressKey('p2'), J({ realNames: true }));
+  migrate(s);
+  check(readJSON(s, KEYS.names, {}).real === true, 'a kid with real names on makes the app start with traditional names');
+  check(!('realNames' in readJSON(s, progressKey('p1'), {})) && readJSON(s, progressKey('p1'), {}).songs.eggs === 2, 'the old switch leaves progress, the rest stays');
+  const t = memoryStore();
+  t.setItem(KEYS.schema, '2');
+  t.setItem(KEYS.players, J({ current: 'p1', list: [{ id: 'p1', avatar: 'clucky', name: 'Max' }] }));
+  t.setItem(progressKey('p1'), J({ realNames: false }));
+  migrate(t);
+  check(t.getItem(KEYS.names) === null, 'nobody had real names: nothing chosen, so chicken names');
+  // a backup carries the choice to a device that never made one, and never overrides one that did
+  const fresh = memoryStore(); makePlayers(fresh);
+  mergeBackup(fresh, parseBackup(J(makeBackup(s))), 6);
+  check(readJSON(fresh, KEYS.names, {}).real === true, 'a fresh device takes the backup\'s song-names choice');
+  const chose = memoryStore(); makePlayers(chose); writeJSON(chose, KEYS.names, { real: false });
+  mergeBackup(chose, parseBackup(J(makeBackup(s))), 6);
+  check(readJSON(chose, KEYS.names, {}).real === false, "a device's own song-names choice wins over a backup's");
+  // an old backup (schema 2, switch per kid) still brings it
+  const old = { app: 'chicken-piano', schema: 2, at: 1, data: { [KEYS.players]: J({ current: 'p1', list: [{ id: 'p1', avatar: 'clucky', name: 'Max' }] }), [progressKey('p1')]: J({ realNames: true }) } };
+  const fresh2 = memoryStore(); makePlayers(fresh2);
+  mergeBackup(fresh2, parseBackup(J(old)), 6);
+  check(readJSON(fresh2, KEYS.names, {}).real === true && !('realNames' in readJSON(fresh2, progressKey('p1'), {})), 'an older backup with the per-kid switch still brings traditional names');
+}
+
 console.log(fails ? `${fails} FAILED` : 'all passed');
 process.exit(fails ? 1 : 0);
