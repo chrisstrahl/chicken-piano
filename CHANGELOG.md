@@ -14,6 +14,10 @@ home screen (or 📊 in the coop) for 3 seconds and scroll to 🆕 What's new.
 
 ## 4 December 2026
 
+- 🎼 **One big staff for one hand**: playing a song with just the right hand shows one staff again, not two with a faded left hand, so the notes are as big as before. With the microphone or a USB keyboard on, the extra room goes to the staff.
+- 🧰 **Toolbox below the music**: the open 🧰 toolbox now drops down over the falling notes instead of covering the staff.
+- ✊ **No eggs for fists**: songs give no egg and no daily credit when wrong keys outnumber right ones, and right notes that land in a fist or a flat hand (three or more keys held at once that the song doesn't ask for) don't count.
+- 🧹 **Small song-screen fixes**: leaving free play with a finger still on a key works on the first tap. The clef on the clef button is drawn, so it shows on iPad. A try with no egg no longer cheers "BAWK!". The finger number no longer stays on a key in echo and beat modes, and the tricky-spot result shows just 🎯 hits and 🙈 misses.
 - 🎵 **A song after a level's lessons**: after the last lesson of a level, the arrow now opens one of that level's songs you haven't played yet (or the one with the fewest eggs), instead of the next level's lesson list.
 - 🔍 **Bigger music in play-in-time lessons**: the keyboard is a bit smaller in these steps so the staff, and the two-hand staff most of all, is drawn bigger. Level 1's High and Low no longer shows a bass staff before the staff is taught: only the falling notes.
 - 🎁 **Mystery Melodies uses open songs only**: the answers never include a locked song. A brand new player may see two pictures instead of three until more songs open.

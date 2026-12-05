@@ -17,7 +17,7 @@ import { importScore } from './scoreimport.js';
 import { startMic, stopMic, micOn, micSupported, expectNote, micHealth } from './mic.js';
 import { startMidi, midiSupported, midiAllowed } from './midi.js';
 import { drawStaff, focusX } from './staff.js';
-import { watchGlyphs } from './glyphs.js';
+import { watchGlyphs, glyphSvg } from './glyphs.js';
 import { makeKeyboard, LOW, HIGH, releaseAllKeys } from './keyboard.js';
 import { makeLane } from './highway.js';
 import type { LaneResult } from './highway.ts';
@@ -148,6 +148,8 @@ let onRelease: ((m: number) => void) | null = null; // ...and for a tapped key b
 let leaveHooks: (() => void)[] = [];
 let gen = 0; // bumps on every screen or step change, so late callbacks know they are stale
 function show(id: string) {
+  // a finger still on a key: let it go first, while the screen it was played on is still set up
+  releaseAllKeys();
   jam.leave(); // first: it may drop a jam that is too short to keep, before recs.leave saves it
   recs.leave(id);
   ears.leave();
@@ -157,7 +159,6 @@ function show(id: string) {
   fresh.leave();
   leaveHooks.forEach((f) => f());
   leaveHooks = [];
-  releaseAllKeys();
   stopTalking();
   gen++;
   $$('.screen').forEach((s) => s.classList.toggle('active', s.id === id));
@@ -175,6 +176,7 @@ document.addEventListener('click', (e) => {
 document.addEventListener('pointerdown', () => { startAudio(); }, { capture: true });
 
 function keyUp(m: number) {
+  midiHeld.delete(m);
   recs.up(m);
   noteUp(m);
   onRelease && onRelease(m);
@@ -186,6 +188,7 @@ function noteIn(m: number, source: NoteSource, vel?: number) {
   notesSeen++;
   recs.down(m, source, vel, struckAt(source, true));
   if (source === 'tap') noteDown(m);
+  if (source === 'midi') midiHeld.set(m, performance.now());
   const hd = $('#mic .heard');
   if (source === 'mic') heardCount++;
   if (source === 'mic') { hd.textContent = nameOf(m); hd.style.background = isBlack(m) ? '#ddd' : COLORS[letterOf(m)]; }
@@ -702,7 +705,7 @@ const playKb = makeKeyboard($('#playKb'), (m) => noteIn(m, 'tap'), keyUp);
 // song is set by openSong before anything reads it
 const P: PlayState = { song: null as unknown as Song, e: 0, events: [], hands: 'rh', mistakes: 0, missed: false, wrongRow: 0, drawn: null, stopDemo: null, back: 'songs',
   // play-with-the-beat and echo follow the melody note by note (P.i)
-  i: 0, mode: null, tok: null, beat: null, loop: null, judge: null, stopEcho: null, phrases: [], ph: 0, turn: false, echoWrong: 0, wrongKeys: 0, rightKeys: 0 };
+  i: 0, mode: null, tok: null, beat: null, loop: null, judge: null, stopEcho: null, phrases: [], ph: 0, turn: false, echoWrong: 0, wrongKeys: 0, rightKeys: 0, chordHits: 0, burst: { last: 0, n: 0, right: 0 } };
 const playCard = $('#playStaff');
 // the note lane: notes fall onto their keys (src/highway.ts). In 🥁 and 🔁 they fall in time; in plain
 // play they wait on the line for the right key, then the next ones slide down.
@@ -728,6 +731,8 @@ type PlayState = {
   phrases: [number, number][]; ph: number; turn: boolean; echoWrong: number;
   // every key pressed this try, right and wrong (slapping the whole keyboard must not win eggs)
   wrongKeys: number; rightKeys: number;
+  // keys struck together (a fist or a flat hand): right notes inside such a burst count as wrong
+  chordHits: number; burst: { last: number; n: number; right: number };
   solo?: Part | null; soloNotes?: Note[] | null; shown?: number; grade?: string;
 };
 const playChicken = () => $('#playChicken');
@@ -813,11 +818,12 @@ function drawSong() {
   const flip = one && !!progress.clefFlip;
   const clef = flip ? (home === 'bass' ? 'treble' : 'bass') : home;
   $('#btnClef').style.display = one ? '' : 'none';
-  $('#btnClef').textContent = clef === 'bass' ? '𝄢' : '𝄞';
+  $('#btnClef').innerHTML = glyphSvg(clef === 'bass' ? 'bass' : 'treble');
   $('#btnClef').dataset.clef = clef;
   // On a phone the grand staff is tiny, so one hand alone gets just its own staff; so does a flipped clef.
   // P.solo names the hand drawn on its own (beat and echo modes follow it); P.soloNotes are its notes as shown.
-  const grand = twoHands() && !flip && (P.hands === 'both' || playCard.clientHeight > 220);
+  // only both hands draws the grand staff: one hand gets one big staff
+  const grand = twoHands() && !flip && P.hands === 'both';
   P.solo = !grand && (flip || hand === 'lh') ? hand : null;
   P.soloNotes = null;
   if (P.solo) {
@@ -873,7 +879,7 @@ function openSong(id: string, back = 'songs') {
 function restartSong(first: boolean) {
   stopDemo();
   stopMode();
-  P.e = 0; P.i = 0; P.mistakes = 0; P.missed = false; P.wrongRow = 0; P.wrongKeys = 0; P.rightKeys = 0;
+  P.e = 0; P.i = 0; P.mistakes = 0; P.missed = false; P.wrongRow = 0; P.wrongKeys = 0; P.rightKeys = 0; P.chordHits = 0; P.burst = { last: 0, n: 0, right: 0 };
   markUpTo(0);
   setLetters();
   setCurrent();
@@ -959,6 +965,26 @@ function jumpToBeat(beat: number) {
   const ev = evNow();
   if (ev) { playNote(ev.need.map((k) => k.m), 0.7); act(playChicken(), 'peck', 300); }
 }
+// Three or more keys held down at once that the music doesn't ask for is a fist or a flat hand: the right
+// notes in that handful don't count (also the ones pressed just before it reached three).
+const midiHeld = new Map<number, number>(); // key -> when it went down (a lost note-off expires after 2 s)
+function heldNow(source: NoteSource) {
+  if (source !== 'midi') return playKb.held;
+  const now = performance.now();
+  midiHeld.forEach((t, m) => { if (now - t > 2000) midiHeld.delete(m); });
+  return midiHeld.size;
+}
+function pressed(source: NoteSource, right: boolean, many: boolean) {
+  if (source === 'mic') return; // the mic hears one note at a time
+  const held = heldNow(source), b = P.burst;
+  if (held <= 1) { b.n = 0; b.right = 0; b.last = 0; }
+  b.n = held;
+  if (right) b.right++;
+  if (held >= 3 && !many) {
+    P.chordHits += b.last ? (right ? 1 : 0) : b.right; // b.last: this handful was already counted
+    b.last = 1;
+  }
+}
 function playInput(m: number, source: NoteSource) {
   if (P.mode === 'beat') return beatInput(m, source);
   if (P.mode === 'echo') return echoInput(m);
@@ -967,6 +993,7 @@ function playInput(m: number, source: NoteSource) {
   const ev = evNow();
   if (!ev) return;
   const hit = ev.need.find((k) => pc(k.m) === pc(m) && !ev.got.has(k));
+  pressed(source, !!hit, ev.need.length >= 3);
   if (hit) {
     ev.got.add(hit);
     P.rightKeys++;
@@ -995,9 +1022,9 @@ function playInput(m: number, source: NoteSource) {
 // Eggs come from the share of notes played right, so a long song with a few slips still earns two.
 // No egg (and no practice credit) when nothing was played in time, or when wrong keys far outnumber the
 // right ones (a flat hand slapping the keyboard).
-const MASH_MIN = 8;
+const MASH_MIN = 4;
 function songResult(): { eggs: number; score?: string; words?: string } {
-  const mashed = (right: number) => P.wrongKeys >= MASH_MIN && P.wrongKeys > 2 * right;
+  const mashed = (right: number) => { const w = P.wrongKeys + P.chordHits, r = right - P.chordHits; return w >= MASH_MIN && w > r; };
   if (P.mode === 'beat' && P.judge) {
     const c = P.judge.counts(), n = P.judge.items.length || 1;
     const hits = c.good + c.early + c.late;
@@ -1142,6 +1169,7 @@ function startMode(mode: 'beat' | 'echo') {
   $(mode === 'beat' ? '#btnBeat' : '#btnEcho').classList.add('on');
   setMoreBadge();
   playKb.setTarget(null);
+  playKb.setFingers({});
   expectNote(null);
   return P.tok;
 }
@@ -1211,6 +1239,7 @@ function beatInput(m: number, source: NoteSource) {
   if (!j) return; // still counting in
   const r = j.input(m, struckAt(source));
   if (!r || r.grade === 'wrong') P.wrongKeys++;
+  pressed(source, !!r && r.grade !== 'wrong', false);
   if (!r) return;
   if (r.grade === 'wrong') { playKb.flash(m, 'bad', 400); act(playChicken(), 'oops'); return; }
   const i = j.items[r.k].i;
@@ -1440,7 +1469,7 @@ function spotPassDone() {
   // after three tries at one speed it goes up anyway (practice still counts)
   if (clean || sp.tries >= 3) { sp.lvl++; sp.tries = 0; cluck(2); act(playChicken(), 'happy', 700); }
   else act(playChicken(), 'oops');
-  bubble($('#playBubble'), `🎯 ${c.good} · 👍 ${c.early + c.late} · 🙈 ${c.miss} → ${SPOT_ICON[sp.lvl]}`);
+  bubble($('#playBubble'), `🎯 ${c.good + c.early + c.late} · 🙈 ${c.miss}`);
   say(sp.tries === 0 ? SPOT_FASTER : SPOT_AGAIN, () => tok === P.tok && spotRound());
 }
 $('#btnSpot').addEventListener('click', () => {
@@ -1503,7 +1532,7 @@ function setNormalBtn() {
   const n = notNormal();
   const icons: string[] = [];
   if (n.hands) icons.push(`<span>${HANDS[(progress.hands || 'rh') as Hands]}</span>`);
-  if (n.clef) icons.push(`<span>${$('#btnClef').textContent}</span>`);
+  if (n.clef) icons.push(`<span>${glyphSvg($('#btnClef').dataset.clef === 'bass' ? 'bass' : 'treble')}</span>`);
   if (n.letters) icons.push('<span class="nope">🔤</span>');
   if (n.speed) icons.push(`<span>${SPEED_ICON[SPEEDS.indexOf(speed())]}</span>`);
   const b = $('#btnNormal');
@@ -1782,7 +1811,8 @@ function party(eggs: number, { again, next, words, chick = false, rec = null, da
   eggs = Math.max(0, Math.min(max, eggs));
   $('#partyEggs').innerHTML = chick ? '<span>🥚</span><span>🐣</span>'
     : '<span>🥚</span>'.repeat(eggs) + '<span style="filter:grayscale(1) opacity(.25)">🥚</span>'.repeat(max - eggs);
-  $('#partyTitle').textContent = eggs === max ? 'BAWK-TASTIC!' : 'BAWK!';
+  $('#partyTitle').textContent = eggs === max ? 'BAWK-TASTIC!' : eggs || chick ? 'BAWK!' : '🔁 🎹';
+  $('#party').classList.toggle('noegg', !eggs && !chick);
   $('#partyScore').textContent = score || '';
   $('#party').classList.add('show');
   $('#partyChicken').classList.toggle('dance', eggs > 0 || chick);
