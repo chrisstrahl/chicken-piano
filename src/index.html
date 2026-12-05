@@ -346,7 +346,7 @@ body.midi #mic:not(.on){opacity:.6}
 .morebtn[aria-expanded="true"]{background:#fff;box-shadow:0 0 0 4px var(--accent) inset,0 5px 0 var(--yolk-d)}
 .morebtn .badge{position:absolute;top:-4px;right:-4px;font-size:.55em;line-height:1;display:none;background:#fff;border-radius:999px;padding:3px;box-shadow:0 2px 0 rgba(0,0,0,.15)}
 .morebtn .badge:not(:empty){display:block}
-.moretools{position:absolute;right:0;bottom:calc(100% + 8px);z-index:30;display:grid;grid-template-columns:repeat(4,auto);gap:12px;padding:14px;
+.moretools{position:absolute;right:0;top:calc(100% + 8px);z-index:30;display:grid;grid-template-columns:repeat(4,auto);gap:12px;padding:14px;
   background:var(--card);border-radius:24px;box-shadow:0 8px 0 rgba(0,0,0,.15),0 0 0 4px var(--accent);animation:bpop .25s}
 .moretools[hidden]{display:none}
 .moretools .btn.tool{width:clamp(60px,11vh,80px);height:clamp(60px,11vh,80px);border-radius:22px;padding:0;justify-content:center;font-size:clamp(28px,5.4vh,40px);position:relative}
@@ -368,6 +368,7 @@ body.midi #mic:not(.on){opacity:.6}
 @media (orientation:portrait){#play .coach{flex-wrap:wrap;row-gap:1vh}#play .playtools{flex:1 0 100%;justify-content:center}#play .coach .spacer{display:none}#play .bubble{max-width:none;flex:1}}
 /* a real piano is playing (mic or USB): the on-screen keys shrink to a strip and the music gets the room */
 #play.realkeys .kbwrap{flex:0 0 12%;min-height:56px}
+#play.realkeys .stage.laneOn .staffcard{flex-grow:2.4}
 #play.realkeys .kbwrap .kl{width:clamp(18px,3.4vh,30px);height:clamp(18px,3.4vh,30px);font-size:clamp(12px,2.2vh,20px)}
 #play.realkeys .wkey{padding-bottom:4px}
 #play.realkeys .wkey.target:after,#play.realkeys .bkey.target:after{font-size:clamp(14px,2.6vh,24px);top:2%}
@@ -519,6 +520,7 @@ body.midi #mic:not(.on){opacity:.6}
 #party .dayrow{display:flex;align-items:center;gap:14px;font-size:min(6vh,4.5vw);font-weight:700}
 #party .score{font-size:min(5vh,4vw);font-weight:700}
 #party .score:empty{display:none}
+#party.noegg h3{color:var(--muted)}
 /* today's practice: a filled yolk-yellow egg for each song or lesson done, a dashed empty one for each still to do */
 #party .pips{gap:.4em}
 #party .pips i{width:.75em;height:.95em;background:transparent;box-shadow:none;border:3px dashed rgba(60,35,10,.35)}

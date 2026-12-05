@@ -36,6 +36,8 @@ const { chromium } = require('playwright');
       const r = await box(page, '#' + id);
       check(r.w >= 44 && r.x >= 0 && r.r <= w && r.y >= 0 && r.b <= h, `${w}x${h}: 🧰 #${id} ${Math.round(r.w)} px, on screen`);
     }
+    const st = await box(page, '#playStaff'), mt = await box(page, '#moreTools');
+    check(mt.y >= st.b - 1, `${w}x${h}: the open 🧰 does not cover the staff (${Math.round(mt.y)} >= ${Math.round(st.b)})`);
     await page.mouse.click(w / 2, h - 5); // a tap elsewhere closes it
     check(await page.evaluate(() => document.querySelector('#moreTools').hidden), `${w}x${h}: a tap elsewhere closes the 🧰`);
     const staff = (await box(page, '#playStaff')).h;
@@ -47,6 +49,11 @@ const { chromium } = require('playwright');
   }
 
   const page = await open(1024, 768);
+  // right hand only: one staff, no faded left hand
+  await page.evaluate(() => { window.__cp.progress.hands = 'rh'; window.__cp.openSong('twinkle', 'songs'); });
+  check(await page.evaluate(() => !window.__cp.P.drawn.lh), 'right hand only draws one staff');
+  // the clef is drawn, never typed
+  check(await page.evaluate(() => !!document.querySelector('#btnClef svg') && !/[\u{1D11E}\u{1D122}]/u.test(document.querySelector('#play').textContent)), 'the clef button draws its clef');
   // speed is for one song; hand, clef, letters show a pill and one tap resets them
   await page.evaluate(() => { window.__cp.progress.hands = 'rh'; window.__cp.openSong('twinkle', 'songs'); });
   await page.click('#btnTools'); await page.click('#btnSpeed');
@@ -90,7 +97,25 @@ const { chromium } = require('playwright');
   await page.evaluate(() => { const { noteIn } = window.__cp; for (let r = 0; r < 40 && !document.querySelector('#party.show'); r++) [60, 62, 64, 65, 67, 69, 71, 72].forEach((m) => noteIn(m, 'tap')); });
   const slap = await result();
   check(slap.eggs === 0 && slap.days === days, `slapping the keyboard: ${slap.eggs} eggs, no daily credit`);
+  check(!/BAWK/.test(await page.textContent('#partyTitle')), 'no egg: the card does not cheer');
   await closeParty();
+  // a three-finger fist (C D E together) over and over: the right notes inside it don't count
+  await page.evaluate(() => window.__cp.openSong('eggs', 'songs'));
+  await page.evaluate(async () => {
+    const key = (m) => document.querySelector(`#playKb [data-m="${m}"]`);
+    for (let r = 0; r < 60 && !document.querySelector('#party.show'); r++) {
+      [60, 62, 64].forEach((m, f) => key(m).dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, pointerId: 20 + f, pointerType: 'touch' })));
+      await new Promise((ok) => setTimeout(ok, 60));
+      [60, 62, 64].forEach((m, f) => key(m).dispatchEvent(new PointerEvent('pointerup', { bubbles: true, pointerId: 20 + f, pointerType: 'touch' })));
+      await new Promise((ok) => setTimeout(ok, 80));
+    }
+  });
+  await page.waitForTimeout(300);
+  check(await page.evaluate(() => !!document.querySelector('#party.show')), 'the fist reached the end of the song');
+  const fist = await result();
+  check(fist.eggs === 0 && fist.days === days, `C D E fist: ${fist.eggs} eggs, no daily credit`);
+  await closeParty();
+  // a careful kid playing chords the song asks for is not a fist: plain twinkle above already gave 2 eggs
 
   // a key held down while leaving is let go
   await page.evaluate(() => window.__cp.openSong('peck', 'songs'));
@@ -99,6 +124,12 @@ const { chromium } = require('playwright');
   await page.evaluate(() => window.__cp.openSong('peck', 'songs'));
   check(await page.evaluate(() => !document.querySelector('#playKb .held')), 'a key held while leaving is not drawn pressed on return');
 
+  // free play: back with a finger still on a key leaves cleanly
+  await page.evaluate(() => window.__cp.show('free')); await page.waitForTimeout(300);
+  await page.evaluate(() => document.querySelector('#freeKb [data-m="60"]').dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, pointerId: 11, pointerType: 'touch' })));
+  await page.waitForTimeout(300);
+  await page.evaluate(() => document.querySelector('#free [data-go]').click()); await page.waitForTimeout(300);
+  check(await page.evaluate(() => !document.querySelector('#free').classList.contains('active')), 'free play: one back tap leaves with a key held');
   check(!errs.length, 'no page errors ' + errs.join(' | '));
   await browser.close();
   process.exit(ok ? 0 : 1);

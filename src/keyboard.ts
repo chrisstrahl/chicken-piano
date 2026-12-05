@@ -113,6 +113,8 @@ export function makeKeyboard(root: HTMLElement, onPress: (m: number) => void, on
   const api = {
     get keys() { return keys; },
     get range(): [number, number] { return [lo, hi]; },
+    // how many keys fingers are holding down right now
+    get held() { return Object.keys(down).length; },
     keyFor,
     flash: (m: number, cls: string, ms?: number) => { const k = keyFor(m); if (k !== null) flash(k, cls, ms); },
     setRange(a: number, b: number) {
