@@ -67,5 +67,16 @@ const { chromium } = require('/opt/node22/lib/node_modules/playwright');
   await page.waitForTimeout(800);
   for (const m of [60, 64, 67, 72]) { await page.evaluate((m) => window.__cp.noteIn(m, 'tap'), m); await page.waitForTimeout(500); }
   await shot('ipad-free-play', 300);
+
+  // the grown-ups' page (hold 👪 Grown-ups for 3 seconds)
+  await page.evaluate(() => window.__cp.show('home'));
+  await page.waitForTimeout(500);
+  await page.locator('#btnGrownups').dispatchEvent('pointerdown'); await page.waitForTimeout(3300);
+  await page.locator('#btnGrownups').dispatchEvent('pointerup');
+  await page.evaluate(() => { // then the grown-ups' sum
+    const [x, y] = document.querySelector('[data-sum]').closest('.box').querySelector('b').textContent.split('+').map(Number);
+    document.querySelector(`[data-sum="${x + y}"]`).click();
+  });
+  await shot('ipad-grownups', 800);
   await browser.close();
 })();
