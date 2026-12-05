@@ -2,6 +2,7 @@
 // and each song only uses what its level has taught. Also builds every note in VexFlow.
 // Run: node test/songlib.mjs
 import { SONG_DATA } from '../src/songs.js';
+import { TRAD_WORDS } from '../src/tradwords.js';
 import { difficulty } from '../tools/difficulty.mjs';
 
 const STEP = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
@@ -215,6 +216,18 @@ for (const s of SONG_DATA) {
       if (!n.getTicks()) throw new Error('no ticks');
     } catch (e) { errors.push(`${s.id}: VexFlow rejects "${tok}": ${e.message}`); }
   }
+}
+
+// Traditional words (src/tradwords.js): one word per sounding note, only for songs that have a real tune name,
+// and no music symbols (iPads show them as empty boxes)
+for (const [id, text] of Object.entries(TRAD_WORDS)) {
+  const s = SONG_DATA.find((x) => x.id === id);
+  if (!s) { errors.push(`tradwords: no song "${id}"`); continue; }
+  if (!s.sub || /^(New song|Old rhyme)/.test(s.sub) || s.sub === s.title) errors.push(`tradwords ${id}: the song has no real tune name`);
+  const sounding = s.notes.trim().split(/\s+/).filter((t) => !t.startsWith('R')).length;
+  const words = text.trim().split(/\s+/);
+  if (words.length !== sounding) errors.push(`tradwords ${id}: ${words.length} words for ${sounding} notes`);
+  if (/[\u{1D100}-\u{1D1FF}\u266D-\u266F]/u.test(text)) errors.push(`tradwords ${id}: music symbols in the words`);
 }
 
 console.log('songs per level:', Object.keys(perLevel).sort((a, b) => a - b).map((l) => `L${l}=${perLevel[l]}`).join(' '), 'total', SONG_DATA.length);

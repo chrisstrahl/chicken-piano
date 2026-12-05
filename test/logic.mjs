@@ -8,6 +8,7 @@ import { parse, LEVELS, SONGS, BEATS, songsForLevel, songById, lessonById, lette
 import { mysteryPuzzle, moodPuzzle, opening, knownSongs, quizEggs, MYSTERY_STAGES, MOOD_STAGES } from '../src/quiz.ts';
 import { freshTune, freshEggs, FRESH_STAGES } from '../src/sightread.ts';
 import { songName, otherName, setRealNames } from '../src/names.ts';
+import { wordOf } from '../src/wordmode.ts';
 import { esc } from '../src/dom.ts';
 import { cleanProgress, cleanPlayer } from '../src/storage.ts';
 
@@ -147,7 +148,14 @@ const seeded = (seed) => () => { seed = (seed * 16807) % 2147483647; return seed
   setRealNames(true);
   check(chickenName === withReal.title && songName(withReal) === small && otherName(withReal) === withReal.title, 'real names swap the big and small name');
   check(!made || (songName(made) === made.title && otherName(made) === null), 'a song written for the app keeps its chicken name');
+  // the words under the notes follow the same choice
+  const eggs = SONGS.find((s) => s.id === 'eggs'), elise = SONGS.find((s) => s.id === 'elise'), walk = SONGS.find((s) => s.id === 'walk');
+  const words = (s) => s.notes.filter((n) => !n.r).map(wordOf).filter(Boolean).join(' ');
+  check(words(eggs).startsWith('Hot cross buns!'), `traditional words for Hot Cross Buns (${words(eggs).slice(0, 30)})`);
+  check(words(elise) === '', 'a piece with no traditional words shows none');
+  check(words(walk) === walk.notes.filter((n) => !n.r).map((n) => n.lyric).filter(Boolean).join(' ') && words(walk) !== '', 'a song written for the app keeps its own words');
   setRealNames(false);
+  check(words(eggs).startsWith('Scram- bled eggs'), 'chicken words again when switched back');
 }
 
 /* ---------- text that goes on the page ---------- */

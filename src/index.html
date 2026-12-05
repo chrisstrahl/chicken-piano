@@ -241,7 +241,6 @@ body.midi #mic:not(.on){opacity:.6}
 .card.lesson.done{background:#eefbe9}
 .keybtn{margin-left:auto;opacity:.5;transition:background .2s}
 .keybtn.on{opacity:1}
-.namesbtn.on{background:#fff3c4;box-shadow:0 0 0 3px var(--accent,#ffb703) inset}
 .keybtn.holding,.grownbtn.holding{background:var(--good);transition:background var(--hold,3s) linear}
 
 /* one level */
@@ -602,6 +601,11 @@ body.midi #mic:not(.on){opacity:.6}
 .pswrow{border-top:none}
 .pswitch{min-width:72px;min-height:44px;border:none;border-radius:999px;background:#e3dccb;color:var(--ink);font:inherit;font-weight:700;padding:0 16px;cursor:pointer}
 .pswitch.on{background:var(--good);color:#fff}
+.pchoices{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:6px 0 8px}
+.pchoice{display:flex;flex-direction:column;align-items:center;gap:2px;min-height:96px;padding:10px 8px;border:3px solid #e3dccb;border-radius:16px;background:#fffaf0;color:var(--ink);font:inherit;cursor:pointer;text-align:center}
+.pchoice .pci{font-size:34px;line-height:1.1}
+.pchoice small{font-size:12px;opacity:.75;line-height:1.25}
+.pchoice.on{border-color:var(--good);background:#eaf8e6;box-shadow:0 0 0 3px var(--good) inset}
 .btn.small.red,.btn.red.small{background:#e5484d;color:#fff}
 .pmore summary{cursor:pointer;font-weight:700;color:var(--muted);padding:8px 0;min-height:44px;display:flex;align-items:center}
 /* home screen: the grown-ups' door (hold 3 s) */
@@ -816,8 +820,7 @@ body.midi #mic:not(.on){opacity:.6}
 </section>
 
 <section id="songs" class="screen">
-  <div class="topbar"><button class="btn round" data-go="home" aria-label="Home">🏠</button><h2>🎵 Songs</h2>
-    <button class="btn round namesbtn" aria-label="Chicken names or real song names">🏷️</button></div>
+  <div class="topbar"><button class="btn round" data-go="home" aria-label="Home">🏠</button><h2>🎵 Songs</h2></div>
   <div class="lvjump" id="songJump"></div>
   <div class="songlist" id="songCards"></div>
 </section>
@@ -831,7 +834,6 @@ body.midi #mic:not(.on){opacity:.6}
 
 <section id="level" class="screen">
   <div class="topbar"><button class="btn round" data-go="map" aria-label="Back">⬅️</button><h2 id="levelTitle">Level</h2>
-    <button class="btn round namesbtn" aria-label="Chicken names or real song names">🏷️</button>
     <button class="btn round" id="levelPrev" aria-label="Easier level">◀️</button><button class="btn round orange" id="levelNext" aria-label="Next level">▶️</button></div>
   <div class="lvbody">
     <div class="lvsec"><span class="lvlbl">🥚</span><div class="lvrowc" id="levelLessons"></div></div>

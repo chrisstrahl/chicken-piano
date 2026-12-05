@@ -59,10 +59,20 @@ const { chromium } = require('playwright');
   check(/Egg Rush ?2 \//.test(cards[0]) && /Fresh Tunes ?3 \//.test(cards[0]), 'game eggs per game');
   check(/F♯ 7×/.test(cards[0]) && cards[0].indexOf('F♯') < cards[0].indexOf(first.label + ' 1×'), 'notes missed most, most first');
   check(/Nothing yet/.test(cards[1]), 'second kid: nothing missed yet');
-  // per-kid switches: Robin's real names set from here, without switching kids
-  const robin = await page.evaluate(() => window.__cp.players.list()[1].id);
-  await page.click(`[data-kid="${robin}"][data-kidset="realNames"]`); await page.waitForTimeout(200);
-  check(await page.evaluate((id) => window.__cp.players.progress(id).realNames === true && !window.__cp.progress.realNames, robin), "a kid's real-names switch is set from the grown-ups' page");
+  // song names and words: one choice for the whole app, here only (no 🏷️ buttons on the song screens)
+  check(await page.evaluate(() => !document.querySelector('.namesbtn') && !document.querySelector('[data-kidset="realNames"]')), 'no per-screen or per-kid names switch any more');
+  check(await page.evaluate(() => document.querySelector('[data-names="chicken"]').classList.contains('on')), 'chicken names and words to start');
+  await page.click('[data-names="real"]'); await page.waitForTimeout(200);
+  check(await page.evaluate(() => JSON.parse(localStorage.getItem('chicken-piano-names')).real === true && document.querySelector('[data-names="real"]').classList.contains('on')), 'traditional names and words chosen and saved');
+  // the song screen follows it: title and the words under the notes
+  await page.evaluate(() => window.__cp.openSong('eggs')); await page.waitForTimeout(500);
+  const trad = await page.evaluate(() => ({ title: document.querySelector('#playTitle').textContent, words: [...document.querySelectorAll('.ly')].map((t) => t.textContent).join(' ') }));
+  check(/^\S+ Hot Cross Buns/.test(trad.title) && /Scrambled Eggs/.test(trad.title) && /^Hot cross buns!/.test(trad.words), `song screen shows the traditional name and words (${trad.title} / ${trad.words.slice(0, 24)})`);
+  await page.evaluate(() => window.__cp.show('parent')); await page.waitForTimeout(300);
+  await page.click('[data-names="chicken"]'); await page.waitForTimeout(200);
+  await page.evaluate(() => window.__cp.openSong('eggs')); await page.waitForTimeout(500);
+  check(await page.evaluate(() => /^Scram- bled eggs/.test([...document.querySelectorAll('.ly')].map((t) => t.textContent).join(' '))), 'back to the chicken words');
+  await page.evaluate(() => window.__cp.show('parent')); await page.waitForTimeout(300);
   await page.click(`[data-kid="${await page.evaluate(() => window.__cp.players.current().id)}"][data-kidset="all"]`); await page.waitForTimeout(200);
   check(await page.evaluate(() => window.__cp.progress.all === true), "the open-all switch works for the kid who is playing");
   // the layout: one vertical scrolling column of cards, kids first, What's new last

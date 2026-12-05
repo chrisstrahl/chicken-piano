@@ -12,6 +12,10 @@ home screen (or 📊 in the coop) for 3 seconds and scroll to 🆕 What's new.
      (tests, tidying) go in one "Behind the scenes" line, or nowhere. Never type music symbols here;
      the in-app card can't draw them on iPad. -->
 
+## 5 December 2026
+
+- 🏷️ **Chicken or traditional names and words**: one choice for the whole app, on the grown-ups' page. Chicken shows Scrambled Eggs with chicken words; traditional shows Hot Cross Buns with the real old words under the notes (36 folk songs, nursery rhymes and carols). The 🏷️ buttons on the song lists are gone, so kids can't flip it by accident. (#66)
+
 ## 4 December 2026
 
 - 🎼 **One big staff for one hand**: playing a song with just the right hand shows one staff again, not two with a faded left hand, so the notes are as big as before. With the microphone or a USB keyboard on, the extra room goes to the staff.

@@ -1,5 +1,5 @@
 import { SONGS, LEVELS, PRAISE, COLORS, BEATS, letterOf, nameOf, isBlack, parse, songById, songsForLevel, setUserSongs, userSongs, setPrivateSongs } from './music.js';
-import { coop, openSongsAsk, letsPlay, oopsFind, songDone, lessonDone, noteWords, whoPlays, pickChicken, hello, removeAsk, dayEgg, NAMES_REAL, NAMES_CHICKEN, dayTalk, SPEED_WORDS, BEAT_START, ECHO_START, ECHO_AGAIN, RHYTHM_TURN, RHYTHM_AGAIN, RHYTHM_GOOD, RHYTHM_OK, RHYTHM_HOLD, RHYTHM_SHH, LEARN_CATS, EAR_HINT, NEW_SONGS, levelIntro, SPOT_START, SPOT_FASTER, SPOT_AGAIN, SPOT_FIXED, UNDO_BACK } from './lines.js';
+import { coop, openSongsAsk, letsPlay, oopsFind, songDone, lessonDone, noteWords, whoPlays, pickChicken, hello, removeAsk, dayEgg, dayTalk, SPEED_WORDS, BEAT_START, ECHO_START, ECHO_AGAIN, RHYTHM_TURN, RHYTHM_AGAIN, RHYTHM_GOOD, RHYTHM_OK, RHYTHM_HOLD, RHYTHM_SHH, LEARN_CATS, EAR_HINT, NEW_SONGS, levelIntro, SPOT_START, SPOT_FASTER, SPOT_AGAIN, SPOT_FIXED, UNDO_BACK } from './lines.js';
 import { HAND_WORDS, CLEF_WORDS, LETTER_WORDS, BACK_TO_NORMAL, FROM_THE_TOP, NO_NOTES, TOO_MANY_KEYS } from './lines.js';
 import { setRealNames, realNames, songName, otherName, spokenName } from './names.js';
 import { startAudio, playNote, noteDown, noteUp, playSequence, cluck, peck, bawk, silly, say, stopTalking, preloadVoice, startBeat } from './audio.js';
@@ -9,7 +9,7 @@ import { BeatJudge, phrases, SPEEDS, barBeats, peckEvery, timeline } from './bea
 import { struckAt, markTap, setLag, reloadLags, lagOf, clearLag } from './timing.js';
 import { calibration, CAL_N, type CalResult } from './calibrate.js';
 import { holdGate } from './grownup.js';
-import { browserStore, readJSON, KEYS } from './storage.js';
+import { browserStore, readJSON, writeJSON, KEYS } from './storage.js';
 import { esc, replay } from './dom.js';
 import { readSource, writeSource, forgetSource, download, cleanSong, repoName, DEFAULT_PATH } from './privatesongs.js';
 import { listUploads, addUpload, removeUpload, uploadId, MAX_UPLOADS } from './uploads.js';
@@ -47,7 +47,7 @@ type Step<T extends LessonStep['type']> = Extract<LessonStep, { type: T }>;
 // what a player has done, saved per player (profiles.ts)
 type Progress = {
   songs: Record<string, number>; lessons: Record<string, boolean>; days: Days; letters: boolean; all: boolean;
-  open?: Record<number, boolean>; earsAsked?: number; hands?: Hands; clefFlip?: boolean; realNames?: boolean; speed?: number; ears?: Record<string, number>;
+  open?: Record<number, boolean>; earsAsked?: number; hands?: Hands; clefFlip?: boolean; speed?: number; ears?: Record<string, number>;
   games?: Record<string, number>; rushBest?: Record<string, number>;
   missed?: Record<string, number>; // note name -> wrong keys when it was wanted (songs, Fresh Tunes), for the grown-ups' page
   lessonAt?: { id: string; step: number; day: string }; // the step a kid backed out of today, to pick up again
@@ -470,7 +470,6 @@ function usePlayer(id: string) {
   progress = loadProgress();
   window.__cp.progress = progress;
   lookLikePlayer();
-  setNamesBtn();
   loadMySongs();
 }
 $('#btnWho').addEventListener('click', () => { show('who'); say(whoPlays); });
@@ -664,19 +663,13 @@ function songTap(e: Event) {
 }
 $('#levelSongs').addEventListener('click', songTap);
 
-/* ---------- chicken names or real names (per kid) ---------- */
-function setNamesBtn() {
-  setRealNames(!!progress.realNames);
-  document.querySelectorAll<HTMLElement>('.namesbtn').forEach((b) => { b.textContent = '🏷️'; b.classList.toggle('on', !!progress.realNames); });
+/* ---------- chicken or traditional song names and words (whole app; set on the grown-ups' page) ---------- */
+const loadRealNames = () => setRealNames(readJSON<{ real?: boolean }>(browserStore(), KEYS.names, {}).real === true);
+loadRealNames();
+function useRealNames(real: boolean) {
+  setRealNames(real);
+  writeJSON(browserStore(), KEYS.names, { real });
 }
-document.querySelectorAll('.namesbtn').forEach((b) => b.addEventListener('click', () => {
-  progress.realNames = !progress.realNames;
-  save();
-  setNamesBtn();
-  say(progress.realNames ? NAMES_REAL : NAMES_CHICKEN);
-  if (current === 'level') renderLevel(); else renderSongs();
-}));
-setNamesBtn();
 
 /* ---------- ALL SONGS ---------- */
 // the kid's own songs (Write a Song) come first, with a ➕ to write another
@@ -1733,8 +1726,10 @@ const parent = setupParent({
   },
   restorePlayer: (id) => players.restore(id),
   removedPlayers: () => players.removedList(),
+  realNames,
+  setRealNames: useRealNames,
   kidSetting(id, key, on) {
-    if (id === playerId()) { progress[key] = on; save(); if (key === 'realNames') setNamesBtn(); return; }
+    if (id === playerId()) { progress[key] = on; save(); return; }
     const p = players.progress(id);
     p[key] = on;
     players.save(p, id);
@@ -1750,7 +1745,7 @@ const parent = setupParent({
   recordingsOf: (id) => listRecordings(id).length,
   avatar: (p) => `<span class="av">${avatarChicken(p.avatar)}</span>`,
   store: browserStore(), maxPlayers: MAX_PLAYERS, limits: { recordings: MAX_SAVED, mysongs: MAX_MYSONGS, uploads: MAX_UPLOADS },
-  reload: () => { players.reload(); reloadLags(); usePlayer(players.current().id); },
+  reload: () => { players.reload(); reloadLags(); loadRealNames(); usePlayer(players.current().id); },
   privateSongs,
   uploads,
 });

@@ -14,9 +14,8 @@ const ACC_WORD: Record<string, string> = { '': '', '#': ' sharp', 'b': ' flat', 
 
 // "C", "F sharp", "B flat" from a note label like F♯
 export const noteWords = (label: string): string => label[0] + ACC_WORD[label.slice(1)];
-// The tune a chicken song comes from ("Twinkle Twinkle Little Star"), or null for songs written for the app
-// ("New song (G position)" and "Old rhyme, new tune" are notes about songs written for the app, not tune names)
-export const originalName = (song: Pick<Song, 'sub' | 'title'>): string | null => (song.sub && !/^(New song|Old rhyme)/.test(song.sub) && song.sub !== song.title ? song.sub : null);
+import { originalName } from './original.ts';
+export { originalName };
 export const spokenOriginal = (sub: string) => sub.replace(/\s*\(.*?\)/g, '');
 // said on its own, "Pachelbel: Canon" reads better as "Canon by Pachelbel"
 export const spokenTune = (sub: string) => spokenOriginal(sub).replace(/^([^:]+):\s*(.+)$/, '$2 by $1');
@@ -26,9 +25,6 @@ export const letsPlay = (song: Pick<Song, 'sub' | 'title'>, label: string, real 
   if (real && orig) return [`Let's play ${spokenTune(orig)}!`, startOn(label)];
   return [`Let's play ${song.title}!`, ...(orig ? [`That's ${spokenOriginal(orig)}!`] : []), startOn(label)];
 };
-// the 🐔/🎵 names button on the song screens
-export const NAMES_REAL = 'Real song names!';
-export const NAMES_CHICKEN = 'Chicken song names!';
 export const startOn = (label: string) => `Start on ${noteWords(label)}.`;
 export const oopsFind = (label: string) => `Oops! Find ${noteWords(label)}.`;
 export const openSongsAsk = (level: number) => `Open all the songs in level ${level}?`;
@@ -151,7 +147,6 @@ export function templatedLines(songs: Song[], levels: Level[]): string[] {
   const out = [
     ...songs.flatMap((s) => letsPlay(s, firstLabel(s))),
     ...songs.flatMap((s) => letsPlay(s, firstLabel(s), true)),
-    NAMES_REAL, NAMES_CHICKEN,
     ...labels.map(startOn),
     ...songs.map((s) => `New song: ${s.title}!`),
     ...songs.filter(originalName).map((s) => `New song: ${spokenTune(originalName(s)!)}!`),

@@ -48,13 +48,26 @@ export function parse(notes: string, lyrics = ''): Note[] {
 }
 
 import { SONG_DATA } from './songs.js';
+import { TRAD_WORDS } from './tradwords.js';
+import { originalName } from './original.ts';
 import { arrange } from './arrange.ts';
+
+// The traditional words (src/tradwords.js) go on each note as n.trad, shown when a grown-up picks traditional
+// names and words. A tune with a real name but no traditional words (most classical pieces) shows no words then;
+// a song written for the app keeps its own words either way (no n.trad).
+export function addTradWords(notes: Note[], s: { id: string; sub: string; title: string }, words?: string) {
+  if (!originalName(s)) return notes;
+  const ws = (words || '').trim().split(/\s+/).map((w) => (w === '_' ? '' : w));
+  let i = 0;
+  notes.forEach((n) => { if (!n.r) n.trad = ws[i++] ?? ''; });
+  return notes;
+}
 
 // lh / chords given in songs.js are kept as lhData / chordsData; arrange() works out the rest
 type SongOpts = Partial<Omit<SongData, 'id' | 'level' | 'emoji' | 'title' | 'sub' | 'notes' | 'lyrics'>> & { priv?: boolean };
 const song = (id: string, level: number, emoji: string, title: string, sub: string, notes: string, lyrics: string, { lh, chords, fingers, lhFingers, ...opts }: SongOpts = {}): Song => arrange({
   id, level, emoji, title, sub, tempo: 100, time: '4/4', clef: 'treble', key: 'C', pickup: 0, bars: true, ...opts,
-  lhData: lh, chordsData: chords, fingersData: fingers, lhFingersData: lhFingers, notes: parse(notes, lyrics),
+  lhData: lh, chordsData: chords, fingersData: fingers, lhFingersData: lhFingers, notes: opts.priv ? parse(notes, lyrics) : addTradWords(parse(notes, lyrics), { id, sub, title }, (TRAD_WORDS as Record<string, string>)[id]),
 }, parse);
 
 // Songs live in songs.js (raw strings, grouped by level, easiest first).

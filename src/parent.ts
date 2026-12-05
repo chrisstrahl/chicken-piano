@@ -27,7 +27,7 @@ export const BACKUP_NAG_DAYS = 30;
 // lines of What's new shown before "Show more"
 export const NEWS_LINES = 5;
 // the per-kid switches a grown-up can set for every kid here
-export type KidSetting = 'all' | 'realNames';
+export type KidSetting = 'all';
 
 type Saved = {
   songs?: Record<string, number>; lessons?: Record<string, boolean>; days?: Record<string, number>;
@@ -74,8 +74,11 @@ export interface ParentApp {
   removePlayer: (id: string) => boolean;
   restorePlayer: (id: string) => Player | null;
   removedPlayers: () => Removed[];
-  // a kid's switch (open all songs, real song names), for any kid
+  // a kid's switch (open all songs), for any kid
   kidSetting: (id: string, key: KidSetting, on: boolean) => void;
+  // song names and words for the whole app: traditional (real) or chicken
+  realNames: () => boolean;
+  setRealNames: (real: boolean) => void;
   // the timing check (main.ts calibrate) and its saved delays per input
   calibrate: (done: (r: CalResult) => void) => void;
   lags: () => Partial<Record<NoteSource, number>>;
@@ -381,6 +384,29 @@ export function setupParent(app: ParentApp) {
     app.ask(`🗑️ ${app.avatar(p)} ${esc(p.name)}`, removeAsk(p.name), () => { app.removePlayer(p.id); render(); }, { danger: true, yes: 'Remove', no: 'Keep' });
   });
 
+  /* ---------- song names and words: chicken or traditional, for every kid ---------- */
+  function namesCard() {
+    const real = app.realNames();
+    const pick = (on: boolean, val: string, icon: string, label: string, eg: string) =>
+      `<button class="pchoice${on ? ' on' : ''}" data-names="${val}" role="radio" aria-checked="${on}"><span class="pci">${icon}</span><b>${label}</b><small>${eg}</small></button>`;
+    return `<div class="pcard" id="namesCard">
+      <div class="phead">🏷️ <b>Song names and words</b></div>
+      <div class="pchoices" role="radiogroup" aria-label="Song names and words">
+        ${pick(!real, 'chicken', '🐔', 'Chicken', 'Scrambled Eggs: "Scram- bled eggs, Scram- bled eggs..."')}
+        ${pick(real, 'real', '🎵', 'Traditional', 'Hot Cross Buns: "Hot cross buns! Hot cross buns!..."')}
+      </div>
+      <p class="ptext">One choice for the whole app and every kid: song cards, the song screen, the words under the notes, games and what the chicken says.</p>
+      <p class="ptip">Traditional words are the old public-domain ones (nursery rhymes, folk songs, carols). Pieces with no words of their own, like Für Elise, show no words then. Songs written for the app keep their chicken names and words either way.</p>
+    </div>`;
+  }
+  document.addEventListener('click', (e) => {
+    const t = (e.target as Element).closest('[data-names]') as HTMLElement | null;
+    if (!t || !t.closest('#parentCards')) return;
+    const real = t.dataset.names === 'real';
+    if (real !== app.realNames()) { app.setRealNames(real); app.toast(real ? '🎵 Traditional names and words' : '🐔 Chicken names and words'); }
+    render();
+  });
+
   /* ---------- timing check: this device's delay per input ---------- */
   const INPUTS: [NoteSource, string][] = [['tap', '👆 Screen taps'], ['mic', '🎤 Piano through the microphone'], ['midi', '🎹 USB keyboard']];
   let calNote = '';
@@ -438,7 +464,7 @@ export function setupParent(app: ParentApp) {
     const many = app.players().length > 1;
     $('#parentCards').innerHTML = app.players().map((pl) => {
       const s = summarize(app.progressOf(pl.id), app.levels, app.songs, app.recordingsOf(pl.id));
-      const pr = app.progressOf(pl.id) as Saved & { all?: boolean; realNames?: boolean };
+      const pr = app.progressOf(pl.id) as Saved & { all?: boolean };
       return `<div class="pcard kid">
         <div class="phead">${app.avatar(pl)}<b>${esc(pl.name)}</b></div>
         <div class="prow"><span>🔥 Streak</span><b>${s.streak} day${s.streak === 1 ? '' : 's'}</b></div>
@@ -456,10 +482,9 @@ export function setupParent(app: ParentApp) {
         <div class="pmiss">${s.missed.length ? s.missed.map(([n, c]) => `<span><b>${esc(n)}</b> ${Number(c) || 0}×</span>`).join('') : '<i>Nothing yet</i>'}</div>
         <div class="psec">Settings</div>
         ${sw(pl.id, 'all', !!pr.all, '🔓 Every level and song open')}
-        ${sw(pl.id, 'realNames', !!pr.realNames, '🏷️ Real song names')}
         ${many ? `<div class="pbtns"><button class="btn small red" data-unkid="${esc(pl.id)}">🗑️ Remove player</button></div>` : ''}
       </div>`;
-    }).join('') + removedCard() + timingCard() + usbCard() + homeCard() + uploadCard() + backupCard() + privateCard() + newsCard();
+    }).join('') + namesCard() + removedCard() + timingCard() + usbCard() + homeCard() + uploadCard() + backupCard() + privateCard() + newsCard();
   }
   return { screens: { parent: () => { note = ''; privNote = ''; upNote = ''; render(); } }, loadBackup, privLoad, open };
 }

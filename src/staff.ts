@@ -4,6 +4,7 @@
 // key signatures and sharps/flats.
 import { Renderer, Stave, StaveNote, StaveConnector, Voice, Formatter, BarNote, Accidental, Barline, Beam, Dot, StaveTie } from 'vexflow/bravura';
 import { BEATS, INK, BLACK_INK, COLORS } from './music.js';
+import { wordOf } from './wordmode.ts';
 import type { Note, Pitch, KeySig, Finger, ChordSpan } from './types.ts';
 
 // One hand built for VexFlow: its voice, a StaveNote per note, eighth pairs to beam, ties, and each note's beat
@@ -155,9 +156,9 @@ function labels(svg: SVGSVGElement, part: Part, notes: Note[], y: number, { lett
       }
       out.letterEls[i] = g;
     }
-    if (lyricsY && n.lyric) {
+    if (lyricsY && wordOf(n)) {
       const t = svgEl('text', { x, y: lyricsY, 'text-anchor': 'middle', 'font-size': 15, class: 'ly' }, svg);
-      t.textContent = n.lyric;
+      t.textContent = wordOf(n);
       out.lyricEls[i] = t;
     }
   });
@@ -287,9 +288,9 @@ export function drawStaff(card: HTMLElement, notes: Note[], opts: StaffOpts = {}
       // the words go with the melody, which is the left hand in bass-clef songs
       const [src, part]: [Note[], DrawnPart] = !notes.some((n) => n.lyric) && Lh && lh ? [lh, Lh] : [notes, R];
       src.forEach((n, i) => {
-        if (!n.lyric) return;
+        if (!wordOf(n)) return;
         const t = svgEl('text', { x: part.xs[i], y: H - 12, 'text-anchor': 'middle', 'font-size': 15, class: 'ly' }, svg);
-        t.textContent = n.lyric;
+        t.textContent = wordOf(n);
         part.lyricEls[i] = t;
       });
     }
