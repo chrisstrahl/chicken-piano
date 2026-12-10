@@ -12,6 +12,10 @@ home screen (or 📊 in the coop) for 3 seconds and scroll to 🆕 What's new.
      (tests, tidying) go in one "Behind the scenes" line, or nowhere. Never type music symbols here;
      the in-app card can't draw them on iPad. -->
 
+## 10 December 2026
+
+- 🐔 **Sharper home-screen icon on iPad**: the chicken icon now comes in the exact sizes iPads ask for, and a copy sits where Safari looks when it can't find the page's own, so Add to Home Screen always gets the chicken.
+
 ## 5 December 2026
 
 - 🏷️ **Chicken or traditional names and words**: one choice for the whole app, on the grown-ups' page. Chicken shows Scrambled Eggs with chicken words; traditional shows Hot Cross Buns with the real old words under the notes (36 folk songs, nursery rhymes and carols). The 🏷️ buttons on the song lists are gone, so kids can't flip it by accident. (#66)
