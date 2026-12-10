@@ -18,7 +18,7 @@ import { startMic, stopMic, micOn, micSupported, expectNote, micHealth } from '.
 import { startMidi, midiSupported, midiAllowed } from './midi.js';
 import { drawStaff, focusX } from './staff.js';
 import { watchGlyphs, glyphSvg } from './glyphs.js';
-import { makeKeyboard, LOW, HIGH, releaseAllKeys } from './keyboard.js';
+import { makeKeyboard, LOW, HIGH, releaseAllKeys, realKeyDown, realKeyUp } from './keyboard.js';
 import { makeLane } from './highway.js';
 import type { LaneResult } from './highway.ts';
 import type { Keyboard } from './keyboard.ts';
@@ -320,8 +320,9 @@ async function connectMidi(asked: boolean) {
   if (midiStarted) return;
   try {
     await startMidi({
-      onDown: (m, vel) => { midiCount++; [playKb, lessonKb, freeKb].forEach((kb) => kb.flash(m, 'down', 180)); noteIn(m, 'midi', vel); },
-      onUp: (m) => keyUp(m),
+      // shown held (right or wrong against the key wanted now) BEFORE the note is judged and the target moves on
+      onDown: (m, vel) => { midiCount++; realKeyDown(m); noteIn(m, 'midi', vel); },
+      onUp: (m) => { realKeyUp(m); keyUp(m); },
       onChange: (names) => {
         const was = midiNames.length;
         midiNames = names;
