@@ -422,6 +422,20 @@ body.midi #mic:not(.on){opacity:.6}
 .bkey.target{background:#ffe45c;box-shadow:inset 0 0 0 4px var(--violet);animation:glow 1s ease-in-out infinite;--c:var(--violet)}
 .bkey.target:after{content:"🐣";position:absolute;left:50%;bottom:8%;transform:translateX(-50%);font-size:clamp(16px,3.6vh,32px)}
 .bkey.good{background:var(--good)!important}
+.wkey.ok,.bkey.ok{background:var(--good)!important;box-shadow:inset 0 0 0 5px #fff8}
+.wkey.nope,.bkey.nope{background:#cfc6bb!important}
+.wkey.nope:before,.bkey.nope:before{content:"✖";position:absolute;left:50%;top:22%;transform:translateX(-50%);font-size:clamp(26px,5.5vh,46px);font-weight:900;color:#e8322f;text-shadow:0 2px 0 #fff;z-index:4;line-height:1}
+.bkey.nope:before{font-size:clamp(18px,3.8vh,32px);top:30%}
+.kb .wkey.nope:after,.kb .bkey.nope:after{position:absolute;left:50%;bottom:12%;font-size:clamp(22px,4.6vh,40px);z-index:4;line-height:1;transform:translateX(-50%)}
+.kb .bkey.nope:after{font-size:clamp(16px,3.4vh,30px);bottom:6%}
+.kb .wayR:after{content:"👉";animation:wayR .6s ease-in-out infinite}
+.kb .wayL:after{content:"👈";animation:wayL .6s ease-in-out infinite}
+@keyframes wayR{50%{transform:translateX(-10%)}}
+@keyframes wayL{50%{transform:translateX(-90%)}}
+.kb.lookhere .target{animation:lookK .5s ease-in-out infinite}
+@keyframes lookK{50%{filter:brightness(1.15) saturate(1.4);box-shadow:inset 0 0 0 9px var(--c),0 0 18px 6px #ffe45c}}
+#play.realkeys .kb .wkey.nope:after{font-size:clamp(14px,2.6vh,24px);bottom:auto;top:2%}
+#play.realkeys .wkey.nope:before{font-size:clamp(16px,3vh,28px);top:auto;bottom:4px}
 .fg{position:absolute;top:8%;left:50%;transform:translateX(-50%);font-weight:700;font-size:clamp(16px,3.6vh,30px);color:var(--ink)}
 .bkey .fg{color:#fff;font-size:clamp(12px,2.6vh,22px)}
 .mid{position:absolute;bottom:calc(1.2vh + clamp(28px,6vh,52px) + 2px);font-size:clamp(10px,2vh,16px)}

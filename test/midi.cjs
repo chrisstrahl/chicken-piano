@@ -56,6 +56,27 @@ const btn = (page) => page.evaluate(() => { const b = document.querySelector('#m
   await page.waitForTimeout(200);
   check(await page.evaluate(() => window.__cp.P.e) === 2, 'wrong MIDI note does not advance');
 
+  // pressed vs expected: a held real key shows on screen, green when right, ✖ + a finger toward the right key when wrong
+  const cls = (m) => page.evaluate((m) => { const k = document.querySelector(`#playKb [data-m="${m}"]`); return ['held', 'ok', 'nope', 'wayL', 'wayR', 'target'].filter((c) => k.classList.contains(c)).join(' ') + (k.closest('.kb').classList.contains('lookhere') ? ' look' : ''); }, m);
+  await page.evaluate(() => __fake.on(62)); await page.waitForTimeout(100);
+  check(await cls(62) === 'held nope wayR look', `held wrong D under wanted E -> ${await cls(62)} (want held nope wayR look)`);
+  check((await cls(64)).includes('target'), 'the wanted E keeps glowing');
+  await page.screenshot({ path: (process.argv[2] || '.') + '/midi-wrong-held.png' });
+  await page.evaluate(() => __fake.off(62)); await page.waitForTimeout(100);
+  check(await cls(62) === '', `let go -> D back to normal (${await cls(62)})`);
+  await page.evaluate(() => __fake.on(67)); await page.waitForTimeout(100);
+  check(await cls(67) === 'held nope wayL look', `held wrong G above wanted E -> ${await cls(67)} (want 👈)`);
+  await page.evaluate(() => __fake.off(67));
+  await page.evaluate(() => __fake.on(64)); await page.waitForTimeout(100);
+  check((await cls(64)).startsWith('held ok'), `held right E -> green (${await cls(64)})`);
+  await page.screenshot({ path: (process.argv[2] || '.') + '/midi-right-held.png' });
+  await page.evaluate(() => __fake.off(64)); await page.waitForTimeout(100);
+  check(!(await cls(64)).includes('held'), 'let go -> E not held');
+  await page.evaluate(() => __fake.on(62)); await page.waitForTimeout(50);
+  await page.evaluate(() => window.__cp.show('home')); await page.waitForTimeout(100);
+  check(!/held|nope|look/.test(await cls(62)), `leaving the screen with a key down -> nothing left drawn held (${await cls(62)})`);
+  await page.evaluate(() => __fake.off(62));
+
   // free play: how long the real key is held becomes the note length
   await page.evaluate(() => window.__cp.show('free'));
   await page.waitForTimeout(300);
@@ -66,6 +87,8 @@ const btn = (page) => page.evaluate(() => { const b = document.querySelector('#m
   await page.evaluate(() => { __fake.on(60); __fake.on(64); __fake.on(67); });
   await page.waitForTimeout(100);
   check(await page.evaluate(() => window.__cpFree().slice(-1)[0].keys.map((k) => k.m).join(' ')) === '60 64 67', 'chord C E G -> one chord of three keys');
+  const freeCls = await page.evaluate(() => document.querySelector('#freeKb [data-m="60"]').className);
+  check(/held/.test(freeCls) && !/nope|ok/.test(freeCls), `free play (nothing wanted) -> held key shown plainly, no ✖ (${freeCls})`);
   await page.evaluate(() => { __fake.unplug(); });
   await page.waitForTimeout(100);
   check(await btn(page) === 'hidden', 'unplugged -> 🎹 hidden (nothing to tap)');

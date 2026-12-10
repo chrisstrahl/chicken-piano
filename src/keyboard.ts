@@ -23,6 +23,12 @@ export type Keyboard = ReturnType<typeof makeKeyboard>;
 // every keyboard's "let go of all keys", for releaseAllKeys()
 const releasers: (() => void)[] = [];
 export const releaseAllKeys = () => releasers.forEach((f) => f());
+// Keys pressed on a real keyboard (USB / MIDI) are shown held on every on-screen keyboard: green when the
+// key is one the music wants right now, grey with a red ✖ and a 👈/👉 pointing at the right key when it isn't.
+// A keyboard with no target (free play, echo, ear games before a hint) shows plain held keys, giving nothing away.
+const boards: { press: (m: number) => void; lift: (m: number) => void }[] = [];
+export const realKeyDown = (m: number) => boards.forEach((b) => b.press(m));
+export const realKeyUp = (m: number) => boards.forEach((b) => b.lift(m));
 export function makeKeyboard(root: HTMLElement, onPress: (m: number) => void, onRelease: (m: number) => void = () => {}) {
   root.className = 'kb';
   root.dataset.letters = 'all';
@@ -32,6 +38,8 @@ export function makeKeyboard(root: HTMLElement, onPress: (m: number) => void, on
   let state: { target: number | number[] | null | undefined; hl: number[]; fingers: FingerMap } = { target: null, hl: [], fingers: {} };
 
   function build() {
+    real.clear();
+    root.classList.remove('lookhere');
     root.innerHTML = '';
     keys = {};
     timers.clear();
@@ -89,6 +97,39 @@ export function makeKeyboard(root: HTMLElement, onPress: (m: number) => void, on
   window.addEventListener('pointerup', up);
   // leaving the screen with a finger still on a key: let it go, so it is not drawn pressed on return
   releasers.push(() => Object.keys(down).forEach((id) => up({ pointerId: +id } as PointerEvent)));
+
+  // real-keyboard keys held down: played note -> the on-screen key showing it
+  const real = new Map<number, HTMLElement>();
+  const REAL = ['held', 'ok', 'nope', 'wayL', 'wayR'];
+  const lookHere = () => root.classList.toggle('lookhere', [...real.values()].some((k) => k.classList.contains('nope')));
+  function realPress(m: number) {
+    realLift(m);
+    const at = keyFor(m);
+    if (at === null) return;
+    const k = keys[at];
+    const want = state.target == null ? [] : (Array.isArray(state.target) ? state.target : [state.target]);
+    k.classList.add('held');
+    if (want.length) {
+      if (want.some((t) => (t - m) % 12 === 0)) k.classList.add('ok');
+      else {
+        // point toward the nearest wanted key
+        const near = want.map((t) => keyFor(t) ?? t).reduce((a, b) => (Math.abs(b - at) < Math.abs(a - at) ? b : a));
+        k.classList.add('nope', near > at ? 'wayR' : 'wayL');
+      }
+    }
+    real.set(m, k);
+    lookHere();
+  }
+  function realLift(m: number) {
+    const k = real.get(m);
+    if (!k) return;
+    real.delete(m);
+    // the same on-screen key may still be held for another octave of the same note
+    if (![...real.values()].includes(k)) k.classList.remove(...REAL);
+    lookHere();
+  }
+  boards.push({ press: realPress, lift: realLift });
+  releasers.push(() => [...real.keys()].forEach(realLift));
 
   // key -> class -> timer, so a key flashed again keeps its color for the full time of the newest flash
   const timers = new Map<HTMLElement, Record<string, ReturnType<typeof setTimeout>>>();
