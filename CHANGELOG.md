@@ -14,11 +14,8 @@ home screen (or 📊 in the coop) for 3 seconds and scroll to 🆕 What's new.
 
 ## 10 December 2026
 
-- 🐔 **Sharper home-screen icon on iPad**: the chicken icon now comes in the exact sizes iPads ask for, and a copy sits where Safari looks when it can't find the page's own, so Add to Home Screen always gets the chicken.
-
-## 10 December 2026
-
 - 🎹 **See what your hands are doing on a real keyboard**: with a USB keyboard plugged in, the key your child is holding now lights up on the screen while it's down. Green means right. A wrong key turns grey with a red ✖ and a little 👈 or 👉 pointing the way to the right key, which glows brighter until the wrong key is let go. In free play and guessing games keys just light up, so no answers are given away. (#68)
+- 🐔 **Sharper home-screen icon on iPad**: the chicken icon now comes in the exact sizes iPads ask for, and a copy sits where Safari looks when it can't find the page's own, so Add to Home Screen always gets the chicken.
 
 ## 5 December 2026
 
