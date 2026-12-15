@@ -12,6 +12,10 @@ home screen (or 📊 in the coop) for 3 seconds and scroll to 🆕 What's new.
      (tests, tidying) go in one "Behind the scenes" line, or nowhere. Never type music symbols here;
      the in-app card can't draw them on iPad. -->
 
+## 15 December 2026
+
+- 📈 **Visit counts for grown-ups**: the website now counts page visits with Vercel's simple analytics (no cookies, no names, nothing about who is playing), so we can see how often the app gets used.
+
 ## 10 December 2026
 
 - 🎹 **See what your hands are doing on a real keyboard**: with a USB keyboard plugged in, the key your child is holding now lights up on the screen while it's down. Green means right. A wrong key turns grey with a red ✖ and a little 👈 or 👉 pointing the way to the right key, which glows brighter until the wrong key is let go. In free play and guessing games keys just light up, so no answers are given away. (#68)

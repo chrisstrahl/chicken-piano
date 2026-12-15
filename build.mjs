@@ -31,7 +31,10 @@ const html = fs.readFileSync('src/index.html', 'utf8').replace('<!--APP-->', () 
   // the bundled libraries' licenses travel with the built page
   .replace('</body>', () => `<!--\nChicken Piano, MIT License, Copyright (c) 2026 Chris Strahl\n\n${fs.readFileSync('THIRD_PARTY_NOTICES.md', 'utf8').replace(/--/g, '- -')}-->\n</body>`);
 fs.mkdirSync('dist', { recursive: true });
-fs.writeFileSync('dist/index.html', html);
+// Vercel Web Analytics (page views only: no cookies, nothing about who's playing). Only the hosted
+// site loads it, so local tests and the claude.ai Artifact copy never call out.
+const ANALYTICS = `<script>if(/(^|\\.)vercel\\.app$/.test(location.hostname)){window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments)};var va=document.createElement('script');va.defer=true;va.src='/_vercel/insights/script.js';document.head.appendChild(va)}</script>`;
+fs.writeFileSync('dist/index.html', html.replace('</head>', () => ANALYTICS + '\n</head>'));
 // Home-screen app: manifest and the offline service worker (icons come from tools/icons.cjs)
 fs.writeFileSync('dist/manifest.webmanifest', JSON.stringify({
   name: 'Chicken Piano', short_name: 'Chicken Piano', id: './', start_url: './', scope: './',
